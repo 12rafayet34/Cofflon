@@ -14,7 +14,7 @@ import org.matrix.vector.manager.BuildConfig
  * translations only made it possible for them to disagree.
  */
 fun logArchiveName(extension: String): String =
-    "Vector-logs-${BuildConfig.BUILD_TYPE}-${LocalDateTime.now().format(ARCHIVE_STAMP)}.$extension"
+    "Cofflon-logs-${BuildConfig.BUILD_TYPE}-${LocalDateTime.now().format(ARCHIVE_STAMP)}.$extension"
 
 /**
  * Which build wrote an archive, for the archive itself to carry.
@@ -27,7 +27,7 @@ fun logArchiveName(extension: String): String =
  * verbatim; a backup is our own document and carries it as a field.
  */
 fun archiveBuildStamp(): String =
-    "Vector ${BuildConfig.BUILD_TYPE} ${BuildConfig.VERSION_NAME} " +
+    "Cofflon ${BuildConfig.BUILD_TYPE} ${BuildConfig.VERSION_NAME} " +
         "(${BuildConfig.VERSION_CODE}) ${BuildConfig.VERSION_HASH}"
 
 /** Sortable, no separators a file manager or a shell would have to be told about. */
