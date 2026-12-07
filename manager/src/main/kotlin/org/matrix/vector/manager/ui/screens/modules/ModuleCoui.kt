@@ -1,76 +1,64 @@
 package org.matrix.vector.manager.ui.screens.modules
 
 import android.os.Build
-import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.layout.CouiPageDefaults
-import com.itos.coui.search.SearchBar
-import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.shape.CouiCapsuleShape
-import com.itos.coui.shape.CouiShape
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.topappbar.TopAppBarButton
-import org.matrix.vector.ui.R as UiR
 
 internal val moduleBarInsets: WindowInsets
     @Composable get() = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
 
 @Composable
 internal fun ModuleToolbarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val content: @Composable () -> Unit = {
-        Icon(icon, contentDescription = label, tint = CouiTheme.colorScheme.onSurface)
+    if (Build.VERSION.SDK_INT >= 34) {
+        TopAppBarButton(onClick = onClick) {
+            Image(icon, label, Modifier.size(CouiPageDefaults.iconSize), colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurface))
+        }
+    } else {
+        ModuleIconButton(icon, label, onClick)
     }
-    if (Build.VERSION.SDK_INT >= 34) TopAppBarButton(onClick = onClick) { content() }
-    else IconButton(onClick = onClick, content = content)
 }
 
 @Composable
-internal fun ModuleSearch(query: String, onQueryChange: (String) -> Unit, label: String, modifier: Modifier = Modifier) {
-    var searching by rememberSaveable { mutableStateOf(false) }
-    val closeSearch = {
-        searching = false
-        onQueryChange("")
-    }
-    BackHandler(searching, closeSearch)
-    SearchBar(
-        modifier = modifier.semantics { contentDescription = label },
-        state = rememberCouiSearchBarState(searching),
-        query = query,
-        onQueryChange = onQueryChange,
-        onExpandedChange = { if (it) searching = true else closeSearch() },
-        placeholder = if (searching) label else "",
-        cancelText = stringResource(UiR.string.store_cancel),
-        clearDescription = stringResource(UiR.string.store_clear_search),
-    )
-}
-
-@Composable
-internal fun ModuleTonalCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(CouiShape(18.dp)).background(CouiPageDefaults.themeColors().card).then(modifier)) {
-        content()
+internal fun ModuleIconButton(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    tint: Color = CouiTheme.colorScheme.onSurface,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    Box(
+        Modifier.size(CouiPageDefaults.rowMinHeight).clip(CouiCapsuleShape)
+            .couiButtonFeedback(CouiTheme.isDark, interaction, enabled = true)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(icon, label, Modifier.size(CouiPageDefaults.iconSize), colorFilter = ColorFilter.tint(tint))
     }
 }
 

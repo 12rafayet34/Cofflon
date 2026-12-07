@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.itos.coui.layout.CouiPageDefaults
@@ -30,13 +31,14 @@ import com.itos.coui.theme.LocalCouiContentColor
 import com.itos.coui.topappbar.TopAppBarButton
 
 @Composable
-internal fun TonalCard(
+fun TonalCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    shape: Shape = CouiShape(18.dp),
     content: @Composable () -> Unit,
 ) {
     Column(
-        modifier.fillMaxWidth().clip(CouiShape(18.dp))
+        modifier.fillMaxWidth().clip(shape)
             .background(CouiPageDefaults.themeColors().card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
     ) { content() }

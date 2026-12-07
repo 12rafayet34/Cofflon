@@ -1,5 +1,6 @@
 package org.matrix.vector.manager.ui.screens.modules
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -12,13 +13,17 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.unit.DpOffset
 import com.itos.coui.checkbox.Checkbox as CouiCheckbox
 import com.itos.coui.button.Button as CouiButton
+import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog
+import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.Item
 import com.itos.coui.layout.Scaffold as CouiScaffold
 import com.itos.coui.layout.rememberCouiImeInsets
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu
-import com.itos.coui.shape.CouiShape
 import com.itos.coui.switch.Switch as CouiSwitch
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text as CouiText
@@ -54,15 +59,10 @@ import org.matrix.vector.ui.contextClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.automirrored.rounded.Sort
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +72,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -88,14 +89,15 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
-import org.matrix.vector.ui.SharedAlertDialog
 import org.matrix.vector.manager.R
 import org.matrix.vector.manager.data.model.AppInfo
 import org.matrix.vector.manager.di.ServiceLocator
 import org.matrix.vector.ui.AppIcon
 import org.matrix.vector.ui.SnackbarTone
 import org.matrix.vector.ui.SharedSnackbarHost
+import org.matrix.vector.ui.components.CouiSearchField
 import org.matrix.vector.ui.show
+import org.matrix.vector.ui.store.TonalCard
 import org.matrix.vector.manager.ui.components.PackageActionResult
 import org.matrix.vector.manager.ui.components.PackageActionSheet
 
@@ -284,22 +286,26 @@ fun ScopeScreen(
             )
             Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
                 val canToggle = daemon != null && !state.loading && !applying
-                ModuleTonalCard(Modifier.toggleable(
-                    value = state.isEnabled,
-                    enabled = canToggle,
-                    role = Role.Switch,
-                    onValueChange = { enable ->
-                        haptics.performHapticFeedback(if (enable) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
-                        viewModel.setModuleEnabled(enable)
-                    },
-                )) {
-                    Item(trailing = { CouiSwitch(checked = state.isEnabled, onCheckedChange = null, enabled = canToggle) }) {
-                        CouiText(text = stringResource(R.string.scope_enable_module), kind = CouiTextKind.ItemTitle)
+                TonalCard(shape = CouiPageDefaults.shape) {
+                    Item(
+                        modifier = Modifier.toggleable(
+                            value = state.isEnabled,
+                            enabled = canToggle,
+                            role = Role.Switch,
+                            onValueChange = { enable ->
+                                haptics.performHapticFeedback(if (enable) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                                viewModel.setModuleEnabled(enable)
+                            },
+                        ),
+                        trailing = { CouiSwitch(checked = state.isEnabled, onCheckedChange = null, enabled = canToggle) },
+                    ) {
+                        val colors = CouiPageDefaults.themeColors()
+                        CouiText(text = stringResource(R.string.scope_enable_module), kind = CouiTextKind.ItemTitle,
+                            color = if (canToggle) colors.title else colors.disabled)
                     }
                 }
             }
-            ModuleSearch(query, { viewModel.searchQuery.value = it }, stringResource(R.string.scope_search_hint),
-                Modifier.padding(vertical = 8.dp))
+            CouiSearchField(query, { viewModel.searchQuery.value = it }, stringResource(R.string.scope_search_hint))
           }
         },
         floatingActionButton = { SharedSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) },
@@ -334,7 +340,7 @@ fun ScopeScreen(
             // the module's targets scrolled off the top, which reads as though they are not there.
             if (state.loading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = CouiTheme.colorScheme.controlAccent)
                 }
                 return@Column
             }
@@ -415,114 +421,57 @@ fun ScopeScreen(
     // Asked after the apply has already succeeded, so it is not a confirmation — the scope is
     // stored either way. It exists because system_server is the one target that cannot pick a
     // scope up by itself.
-    if (frameworkRestartNeeded) {
-        SharedAlertDialog(
-            onDismissRequest = { viewModel.dismissFrameworkRestart() },
-            icon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null) },
-            title = { Text(stringResource(R.string.scope_framework_restart_title)) },
-            text = { Text(stringResource(R.string.scope_framework_restart_body)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.softRebootForFramework() }) {
-                    Text(
-                        stringResource(R.string.action_soft_reboot),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.dismissFrameworkRestart() }) {
-                    Text(stringResource(R.string.scope_framework_restart_later))
-                }
-            },
-        )
-    }
+    Dialog(
+        visible = frameworkRestartNeeded,
+        onDismissRequest = viewModel::dismissFrameworkRestart,
+        title = stringResource(R.string.scope_framework_restart_title),
+        message = stringResource(R.string.scope_framework_restart_body),
+        confirmAction = CouiDialogAction(
+            text = stringResource(R.string.action_soft_reboot),
+            onClick = { viewModel.softRebootForFramework() },
+            colors = CouiButtonDefaults.secondaryColors().copy(content = CouiDialogDefaults.themeColors().destructive),
+        ),
+        dismissAction = CouiDialogAction(stringResource(R.string.scope_framework_restart_later), viewModel::dismissFrameworkRestart),
+    )
 
-    if (confirmStranded) {
-        // Three things the reader might mean and two slots to say them in — `SharedAlertDialog`
-        // wraps Material's `AlertDialog`, which has a confirm button and a dismiss button and
-        // nothing else. Which two are offered depends on whether the module asked for anything,
-        // and the third is always reachable by cancelling the dialog.
-        //
-        // A module with a recommendation is the interesting case: the useful answer there is not
-        // "switch it off" but "give it what it asked for", which is what the pre-Compose manager
-        // offered as its positive button whenever a recommendation existed, keeping disable for
-        // the negative one. Offering to disable a module that has told us exactly which apps it
-        // wants is offering to throw away the answer while holding it.
-        val hasRecommended = !state.recommended.isEmpty
-        // Written once and dropped into whichever slot is free: the same act — turn the module off
-        // and leave — is the positive answer when there is nothing better to offer and the
-        // negative one when there is.
-        val disableAndLeave: @Composable () -> Unit = {
-            TextButton(
-                onClick = {
-                    viewModel.setModuleEnabled(false)
-                    confirmStranded = false
-                    onNavigateBack()
-                }
-            ) {
-                Text(stringResource(R.string.scope_empty_disable))
-            }
-        }
-        SharedAlertDialog(
-            // Tapping outside, or the system back the dialog handles itself, is a cancel and not
-            // an answer — so it goes back to the list being edited rather than off the screen.
-            // It is also the only way to say "leave it exactly as it is" when the buttons are
-            // taken, which is why it records that the question has now been asked; see
-            // [strandWarned].
-            onDismissRequest = {
-                strandWarned = true
+    val hasRecommended = !state.recommended.isEmpty
+    val disableAndLeave = CouiDialogAction(stringResource(R.string.scope_empty_disable), {
+        viewModel.setModuleEnabled(false)
+        confirmStranded = false
+        onNavigateBack()
+    })
+    Dialog(
+        visible = confirmStranded,
+        onDismissRequest = {
+            strandWarned = true
+            confirmStranded = false
+        },
+        title = stringResource(R.string.scope_empty_title),
+        message = stringResource(R.string.scope_empty_message),
+        confirmAction = if (hasRecommended) {
+            CouiDialogAction(stringResource(R.string.scope_use_recommended), {
+                viewModel.useRecommended()
                 confirmStranded = false
-            },
-            title = { Text(stringResource(R.string.scope_empty_title)) },
-            text = { Text(stringResource(R.string.scope_empty_message)) },
-            confirmButton = {
-                if (hasRecommended) {
-                    // Ticks the recommendation and returns the reader to the list, deliberately
-                    // without leaving: this is an edit like every other on this screen and still
-                    // has to be applied, and navigating away from it would drop the draft on the
-                    // floor a moment after offering it.
-                    TextButton(
-                        onClick = {
-                            viewModel.useRecommended()
-                            confirmStranded = false
-                        }
-                    ) {
-                        Text(stringResource(R.string.scope_use_recommended))
-                    }
-                } else {
-                    disableAndLeave()
-                }
-            },
-            dismissButton = {
-                if (hasRecommended) {
-                    disableAndLeave()
-                } else {
-                    // Leaves, which the label has always promised and the button never did:
-                    // dismissing the dialog alone put the reader back on the page they were trying
-                    // to leave, where pressing back asked them the same question again.
-                    TextButton(
-                        onClick = {
-                            confirmStranded = false
-                            onNavigateBack()
-                        }
-                    ) {
-                        Text(stringResource(R.string.scope_empty_keep))
-                    }
-                }
-            },
-        )
-    }
+            }, style = CouiButtonStyle.Primary)
+        } else disableAndLeave,
+        dismissAction = if (hasRecommended) disableAndLeave else {
+            CouiDialogAction(stringResource(R.string.scope_empty_keep), {
+                confirmStranded = false
+                onNavigateBack()
+            })
+        },
+    )
 }
 
 @Composable
 private fun ScopeEmptyState(message: Int = R.string.scope_no_match) {
     Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
+            Image(
                 Icons.Rounded.Search,
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
-                tint = MaterialTheme.colorScheme.outline,
+                colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurfaceVariant),
             )
             Spacer(Modifier.height(12.dp))
             CouiText(
@@ -552,8 +501,10 @@ private fun AppRow(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
-    ModuleTonalCard(
-        Modifier.contextClickable(
+    TonalCard(shape = CouiPageDefaults.shape) {
+        val secondary = CouiTheme.colorScheme.onSurfaceVariant
+        Item(
+            modifier = Modifier.contextClickable(
                     onClick = { if (enabled) onToggle(!app.isSelectedInScope) },
                     onLongClick = {
                         // The long press is where re-optimize lives, and re-optimize is the fix
@@ -562,14 +513,11 @@ private fun AppRow(
                         menuOpen = true
                     },
                 )
-            .semantics {
-                role = Role.Checkbox
-                toggleableState = ToggleableState(app.isSelectedInScope)
-            },
-    ) {
-        val secondary = CouiTheme.colorScheme.onSurfaceVariant
-        Item(
-            icon = { AppIcon(app.applicationInfo, null, Modifier.clip(CouiShape(12.dp)), 48.dp) },
+                .semantics {
+                    role = Role.Checkbox
+                    toggleableState = ToggleableState(app.isSelectedInScope)
+                },
+            icon = { AppIcon(app.applicationInfo, null, Modifier.clip(CouiPageDefaults.shape), 48.dp) },
             iconSize = 48.dp,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
             summary = {
@@ -617,7 +565,7 @@ private fun ApplyBar(
     onDiscard: () -> Unit,
     onApply: () -> Unit,
 ) {
-    ModuleTonalCard {
+    TonalCard(shape = CouiPageDefaults.shape) {
         Row(
             // The bar is the last child of the window, and this screen is a detail screen: the
             // navigation container is hidden here, so nothing above has reserved the system bars

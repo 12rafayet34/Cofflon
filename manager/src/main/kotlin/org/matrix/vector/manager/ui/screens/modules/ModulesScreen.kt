@@ -1,6 +1,7 @@
 package org.matrix.vector.manager.ui.screens.modules
 
 import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -13,7 +14,17 @@ import com.itos.coui.layout.rememberCouiImeInsets
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu
 import com.itos.coui.segmentbutton.SegmentedControl
-import com.itos.coui.shape.CouiShape
+import com.itos.coui.shape.CouiCapsuleShape
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.checkbox.Checkbox
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog
+import com.itos.coui.effect.couiButtonFeedback
+import com.itos.coui.layout.Item
+import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiColor
@@ -34,13 +45,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.SettingsBackupRestore
@@ -54,31 +64,26 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,27 +92,19 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
-import org.matrix.vector.ui.SharedAlertDialog
 import org.matrix.vector.manager.ui.theme.LocalizedOverlay
 import android.text.format.Formatter
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.rounded.ArrowCircleUp
 import androidx.compose.material.icons.rounded.ErrorOutline
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import org.matrix.vector.ui.store.ReleaseAsset
 import org.matrix.vector.ui.store.RepoVersion
 import org.matrix.vector.ui.store.StoreEntry
 import org.matrix.vector.manager.data.repository.ModuleUpdateQueue
-import org.matrix.vector.ui.SheetHeading
-import org.matrix.vector.ui.sheetRowColors
 import org.matrix.vector.ui.store.StoreChannel
 import org.matrix.vector.ui.store.releasesOn
+import org.matrix.vector.ui.store.TonalCard
 import org.matrix.vector.ipc.IManagerService
 import org.matrix.vector.manager.R
 import org.matrix.vector.ui.R as UiR
@@ -118,9 +115,9 @@ import org.matrix.vector.ui.contextClickable
 import org.matrix.vector.manager.ui.components.PackageActionSheet
 import org.matrix.vector.ui.SnackbarTone
 import org.matrix.vector.ui.SharedSnackbarHost
+import org.matrix.vector.ui.components.CouiSearchField
 import org.matrix.vector.ui.show
 import org.matrix.vector.manager.ui.components.PackageActionResult
-import androidx.compose.material3.Surface
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 
@@ -158,7 +155,7 @@ fun ModulesScreen(
     val storeEntries by viewModel.storeEntries.collectAsStateWithLifecycle()
     val updateChannel by viewModel.updateChannel.collectAsStateWithLifecycle()
     var confirmUninstall by remember { mutableStateOf(false) }
-    var showUpdates by remember { mutableStateOf(false) }
+    val showUpdates = remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val snackbars = remember { SnackbarHostState() }
@@ -273,27 +270,12 @@ fun ModulesScreen(
                     },
                     windowInsets = moduleBarInsets,
                 )
-                ModuleSearch(
-                    query, viewModel::setQuery, stringResource(R.string.modules_search_hint),
-                    Modifier.padding(vertical = 8.dp),
-                )
+                CouiSearchField(query, viewModel::setQuery, stringResource(R.string.modules_search_hint))
             }
         },
         floatingActionButton = { SharedSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) },
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding).fillMaxSize()) {
-            if (showUpdates) {
-                val present = tabs.getOrNull(currentPage)?.modules?.map { it.packageName }?.toSet().orEmpty()
-                ModuleUpdatesSheet(
-                    entries = storeEntries,
-                    upgradable = upgradable intersect present,
-                    mutedUpgradable = mutedUpgradable intersect present,
-                    channel = StoreChannel.of(updateChannel),
-                    onStart = viewModel::startUpdates,
-                    onDismiss = { showUpdates = false },
-                )
-            }
-
             if (selection.isNotEmpty()) {
                 SelectionBar(
                     count = selection.size,
@@ -331,7 +313,7 @@ fun ModulesScreen(
             // a full-screen spinner on every route in made the list flash.
             if (isLoading && tabs.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = CouiTheme.colorScheme.controlAccent)
                 }
                 return@Column
             }
@@ -396,7 +378,7 @@ fun ModulesScreen(
                             // then be empty, or worse, install into the wrong profile.
                             updates = modules.count { it.packageName in upgradable },
                             queue = updateQueue,
-                            onOpen = { showUpdates = true },
+                            onOpen = { showUpdates.value = true },
                             onAcknowledge = viewModel::acknowledgeUpdates,
                         )
                     }
@@ -413,55 +395,42 @@ fun ModulesScreen(
         }
     }
 
-    if (confirmUninstall) {
-        SharedAlertDialog(
-            onDismissRequest = { confirmUninstall = false },
-            icon = { Icon(Icons.Rounded.Delete, contentDescription = null) },
-            title = { Text(stringResource(R.string.modules_uninstall_title)) },
-            // Names the consequence rather than asking "are you sure". The backup on this screen
-            // holds the enabled flag and the scope; the module's own stored settings go with it
-            // and nothing here can bring them back.
-            text = {
-                Text(
-                    pluralStringResource(
-                        R.plurals.modules_uninstall_body,
-                        selection.size,
-                        selection.size,
-                    )
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmUninstall = false
-                        viewModel.uninstallSelected { outcome ->
-                            reportBatch(
-                                batchResult(
-                                    R.plurals.modules_batch_uninstalled,
-                                    // Nothing is ever "already uninstalled" here: the list only
-                                    // holds what is installed, so these two are unreachable and
-                                    // are the same string rather than an invented sentence.
-                                    R.plurals.modules_batch_uninstalled,
-                                    R.plurals.modules_batch_uninstalled,
-                                    outcome,
-                                )
-                            )
-                        }
-                    }
-                ) {
-                    Text(
-                        stringResource(R.string.action_uninstall),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmUninstall = false }) {
-                    Text(stringResource(UiR.string.logs_cancel))
-                }
-            },
-        )
+    val present = remember(tabs, currentPage) {
+        tabs.getOrNull(currentPage)?.modules?.map { it.packageName }?.toSet().orEmpty()
     }
+    ModuleUpdatesSheet(
+        visible = showUpdates,
+        entries = storeEntries,
+        upgradable = upgradable intersect present,
+        mutedUpgradable = mutedUpgradable intersect present,
+        channel = StoreChannel.of(updateChannel),
+        onStart = viewModel::startUpdates,
+    )
+
+    Dialog(
+        visible = confirmUninstall,
+        onDismissRequest = { confirmUninstall = false },
+        title = stringResource(R.string.modules_uninstall_title),
+        message = pluralStringResource(R.plurals.modules_uninstall_body, selection.size, selection.size),
+        confirmAction = CouiDialogAction(
+            text = stringResource(R.string.action_uninstall),
+            colors = CouiButtonDefaults.secondaryColors().copy(content = CouiDialogDefaults.themeColors().destructive),
+            onClick = {
+                confirmUninstall = false
+                viewModel.uninstallSelected { outcome ->
+                    reportBatch(
+                        batchResult(
+                            R.plurals.modules_batch_uninstalled,
+                            R.plurals.modules_batch_uninstalled,
+                            R.plurals.modules_batch_uninstalled,
+                            outcome,
+                        )
+                    )
+                }
+            },
+        ),
+        dismissAction = CouiDialogAction(stringResource(UiR.string.logs_cancel), { confirmUninstall = false }),
+    )
 }
 
 /**
@@ -485,58 +454,32 @@ private fun SelectionBar(
     onUninstall: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    TonalCard(
         modifier = modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        tonalElevation = 3.dp,
+        shape = CouiPageDefaults.shape,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onClose) {
-                Icon(
-                    Icons.Rounded.Close,
-                    contentDescription = stringResource(R.string.modules_selection_clear),
-                )
-            }
-            Text(
+            ModuleIconButton(Icons.Rounded.Close, stringResource(R.string.modules_selection_clear), onClose)
+            CouiText(
                 text = pluralStringResource(R.plurals.modules_selected, count, count),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                kind = CouiTextKind.ItemTitle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).padding(start = 2.dp),
             )
-            SelectionAction(Icons.Rounded.CheckCircle, R.string.modules_batch_enable, onEnable)
-            SelectionAction(Icons.Rounded.Block, R.string.modules_batch_disable, onDisable)
-            SelectionAction(Icons.Rounded.SaveAlt, R.string.modules_backup, onBackup)
-            SelectionAction(
+            ModuleIconButton(Icons.Rounded.CheckCircle, stringResource(R.string.modules_batch_enable), onEnable)
+            ModuleIconButton(Icons.Rounded.Block, stringResource(R.string.modules_batch_disable), onDisable)
+            ModuleIconButton(Icons.Rounded.SaveAlt, stringResource(R.string.modules_backup), onBackup)
+            ModuleIconButton(
                 Icons.Rounded.Delete,
-                R.string.action_uninstall,
+                stringResource(R.string.action_uninstall),
                 onUninstall,
-                tint = MaterialTheme.colorScheme.error,
+                tint = CouiDialogDefaults.themeColors().destructive,
             )
         }
-    }
-}
-
-@Composable
-private fun SelectionAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    descriptionRes: Int,
-    onClick: () -> Unit,
-    tint: Color? = null,
-) {
-    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
-        Icon(
-            icon,
-            contentDescription = stringResource(descriptionRes),
-            tint = tint ?: LocalContentColor.current,
-            modifier = Modifier.size(26.dp),
-        )
     }
 }
 
@@ -551,7 +494,7 @@ private fun ModuleUserSegments(
     val cardColor = CouiPageDefaults.themeColors().card
     if (Build.VERSION.SDK_INT >= 34) {
         SegmentedControl(
-            modifier = modifier.border(1.dp, colors.outlineVariant, CouiShape(24.dp)),
+            modifier = modifier.border(1.dp, colors.outlineVariant, CouiCapsuleShape),
             labels = tabs.map { it.user.name },
             selectedIndex = selectedIndex,
             onSelected = onSelected,
@@ -562,7 +505,7 @@ private fun ModuleUserSegments(
         Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tabs.forEachIndexed { index, tab ->
                 val selected = index == selectedIndex
-                val shape = CouiShape(16.dp)
+                val shape = CouiPageDefaults.shape
                 Box(
                     Modifier.weight(1f).clip(shape)
                         .then(if (selected) Modifier.background(cardColor) else Modifier.border(1.dp, colors.outlineVariant, shape))
@@ -676,13 +619,16 @@ private fun ModuleRow(
             }
         } else null
 
-    ModuleTonalCard(Modifier.contextClickable(onClick = onClick, onLongClick = onLongClick)) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    TonalCard(shape = CouiPageDefaults.shape) {
+        Column(
+            Modifier.fillMaxWidth().contextClickable(onClick = onClick, onLongClick = onLongClick).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 AppIcon(
                     applicationInfo = module.applicationInfo,
                     contentDescription = null,
-                    modifier = Modifier.clip(CouiShape(12.dp)).combinedClickable(
+                    modifier = Modifier.clip(CouiPageDefaults.shape).combinedClickable(
                         onClick = onIconClick, onLongClick = onLongClick, role = Role.Checkbox,
                         onClickLabel = stringResource(R.string.modules_select_module),
                     ),
@@ -705,7 +651,10 @@ private fun ModuleRow(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                if (selected) Icon(Icons.Rounded.CheckCircle, null, tint = CouiTheme.colorScheme.accentOnSurface)
+                if (selected) {
+                    Image(Icons.Rounded.CheckCircle, null, Modifier.size(CouiPageDefaults.iconSize),
+                        colorFilter = ColorFilter.tint(colors.accentOnSurface))
+                }
                 ModulePill(
                     when {
                         module.isLegacy -> "legacy"
@@ -733,11 +682,11 @@ private fun EmptyState(
 ) {
     Box(modifier = modifier.padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
+            Image(
                 Icons.Rounded.Extension,
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
-                tint = CouiTheme.colorScheme.onSurfaceVariant,
+                colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurfaceVariant),
             )
             Spacer(Modifier.height(12.dp))
             CouiText(
@@ -881,34 +830,29 @@ private fun UpdateLine(
     onOpen: () -> Unit,
     onAcknowledge: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = CouiTheme.colorScheme
     val running = queue.running
     val settled = !running && queue.total > 0
     if (!running && !settled && updates == 0) return
 
-    Row(
-        modifier =
-            Modifier.fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(colors.primary.copy(alpha = 0.09f))
-                .clickable(onClick = if (settled) onAcknowledge else onOpen)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector =
-                when {
+    val color = if (settled && queue.failed.isNotEmpty()) CouiDialogDefaults.themeColors().destructive else colors.accentOnSurface
+    Item(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            .clip(CouiPageDefaults.shape).background(colors.accent.copy(alpha = 0.09f)),
+        onClick = if (settled) onAcknowledge else onOpen,
+        icon = {
+            Image(
+                imageVector = when {
                     settled && queue.failed.isNotEmpty() -> Icons.Rounded.ErrorOutline
                     settled -> Icons.Rounded.CheckCircle
                     else -> Icons.Rounded.ArrowCircleUp
                 },
-            contentDescription = null,
-            tint = if (settled && queue.failed.isNotEmpty()) colors.error else colors.primary,
-            modifier = Modifier.size(18.dp),
-        )
-        Spacer(Modifier.width(10.dp))
-        Text(
+                contentDescription = null,
+                colorFilter = ColorFilter.tint(color),
+            )
+        },
+    ) {
+        CouiText(
             text =
                 when {
                     running ->
@@ -932,8 +876,8 @@ private fun UpdateLine(
                         )
                     else -> pluralStringResource(R.plurals.modules_updates, updates, updates)
                 },
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (settled && queue.failed.isNotEmpty()) colors.error else colors.primary,
+            kind = CouiTextKind.ItemSummary,
+            color = color,
         )
     }
 }
@@ -951,19 +895,15 @@ private fun UpdateLine(
  * — it is also the only way to find what you muted six months ago without going through the store
  * one module at a time.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ModuleUpdatesSheet(
+    visible: MutableState<Boolean>,
     entries: Map<String, StoreEntry>,
     upgradable: Set<String>,
     mutedUpgradable: Set<String>,
     channel: StoreChannel,
     onStart: (List<ModuleUpdateQueue.Item>) -> Unit,
-    onDismiss: () -> Unit,
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
-    val colors = MaterialTheme.colorScheme
-    val context = LocalContext.current
 
     // One APK is installable from here; several is a choice this sheet has no room to make, so
     // those keep their row, uncheckable, pointing at the store page that does.
@@ -985,40 +925,48 @@ private fun ModuleUpdatesSheet(
                 .sortedWith(compareBy({ it.muted }, { it.entry.module.title.lowercase() }))
         }
 
-    var chosen by
-        remember(rows) {
-            mutableStateOf(
-                rows.filter { !it.muted && it.asset != null }.map { it.entry.module.name }.toSet()
-            )
-        }
-
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    val title = stringResource(R.string.modules_updates_title)
+    BottomSheet(
+        visible = visible,
+        titleContent = { CouiText(text = title, kind = CouiTextKind.SheetTitle) },
+        showDragHandle = true,
+        nestedScrollEnabled = true,
+        scrollableContent = false,
+    ) {
         LocalizedOverlay {
+            val context = LocalContext.current
+            val colors = CouiPageDefaults.themeColors()
+            val initiallyChosen = remember(rows) {
+                rows.filter { !it.muted && it.asset != null }.map { it.entry.module.name }.toSet()
+            }
+            var chosen by remember(rows) { mutableStateOf(initiallyChosen) }
+            LaunchedEffect(visible.value) {
+                if (visible.value) chosen = initiallyChosen
+            }
             Column(Modifier.padding(bottom = 24.dp)) {
-                SheetHeading(
-                    stringResource(R.string.modules_updates_title),
-                    Icons.Rounded.ArrowCircleUp,
-                )
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                     rows.forEach { row ->
                         val name = row.entry.module.name
                         val selectable = row.asset != null
-                        ListItem(
+                        val interaction = key(name) { remember { MutableInteractionSource() } }
+                        Item(
                             // Toggleable rather than clickable, for the same reason the checkbox
                             // takes no callback: the row *is* the tick. A plain clickable is
                             // announced as a button carrying the module's name, saying nothing
                             // about whether it is going to be updated.
                             modifier =
-                                Modifier.toggleable(
+                                Modifier.couiButtonFeedback(CouiTheme.isDark, interaction, selectable, list = true).toggleable(
                                     value = name in chosen,
+                                    interactionSource = interaction,
+                                    indication = null,
                                     enabled = selectable,
                                     role = Role.Checkbox,
                                     onValueChange = { checked ->
                                         chosen = if (checked) chosen + name else chosen - name
                                     },
                                 ),
-                            supportingContent = {
-                                Text(
+                            summary = {
+                                CouiText(
                                     text =
                                         when {
                                             row.asset == null ->
@@ -1043,35 +991,38 @@ private fun ModuleUpdatesSheet(
                                                         row.asset.size,
                                                     ),
                                                 )
-                                        }
+                                        },
+                                    kind = CouiTextKind.ItemSummary,
+                                    color = if (selectable) colors.summary else colors.disabled,
                                 )
                             },
-                            leadingContent = {
+                            icon = {
                                 Checkbox(
                                     checked = name in chosen,
-                                    onCheckedChange = null,
                                     enabled = selectable,
                                 )
                             },
-                            trailingContent =
-                                if (!row.muted) null
-                                else {
-                                    {
-                                        Text(
-                                            text = stringResource(R.string.modules_update_ignored),
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = colors.onSurfaceVariant,
-                                        )
-                                    }
-                                },
-                            colors = sheetRowColors,
-                        ) { Text(row.entry.module.title) }
+                            trailing = {
+                                if (row.muted) {
+                                    CouiText(
+                                        text = stringResource(R.string.modules_update_ignored),
+                                        kind = CouiTextKind.GroupFooter,
+                                        color = colors.summary,
+                                    )
+                                }
+                            },
+                        ) {
+                            CouiText(text = row.entry.module.title, kind = CouiTextKind.ItemTitle,
+                                color = if (selectable) colors.title else colors.disabled)
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
                 Button(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                    text = stringResource(R.string.modules_update_selected, chosen.size),
                     enabled = chosen.isNotEmpty(),
+                    style = CouiButtonStyle.Primary,
                     onClick = {
                         onStart(
                             rows
@@ -1085,11 +1036,9 @@ private fun ModuleUpdatesSheet(
                                     )
                                 }
                         )
-                        onDismiss()
+                        visible.value = false
                     },
-                ) {
-                    Text(stringResource(R.string.modules_update_selected, chosen.size))
-                }
+                )
             }
         }
     }
