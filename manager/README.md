@@ -68,8 +68,8 @@ them from, in both of the manager's homes.
 ## Strings
 
 `res/values/strings.xml`, `strings_logs.xml` and `strings_store.xml`, translated into 18 locales.
-`crowdin.yml` points at this module and at the daemon's, and `manager/build.gradle.kts` merges
-`../daemon/src/main/res`, so a name collision between the two is a build error.
+`manager/build.gradle.kts` merges `../daemon/src/main/res`, so a name collision between the two is
+a build error.
 
 Nothing user-visible is hard-coded in a composable, and identifiers that must not be translated
 carry `translatable="false"`. The build scans `values-*` folders containing a `strings.xml` to

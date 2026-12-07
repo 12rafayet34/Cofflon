@@ -1,21 +1,21 @@
-The following release notes are from upstream Vector 2.2, a hotfix for 2.1 that brings libxposed API 102 — where a module can be swapped out without taking the process down with it.
+Cofflon 2.3 is the first release under this name. The framework underneath is the same ART hooking core; the manager that drives it has been rebuilt from the ground up for ColorOS 17.
 
 > [!IMPORTANT]
-> If you installed the manager as a separate app, uninstall it before updating: a 2.1 manager cannot talk to a 2.2 daemon. A parasitic manager needs nothing.
+> The manager keeps its package name and the module keeps its id, so an installed module stays where it is. A manager signed with the development key has to be uninstalled before this one: releases are signed with the project's own key from now on.
 
-### 🩹 What 2.1 got wrong
-*   🪝 **No hooks in release builds.** Modules loaded, and then nothing happened. R8 had merged `XResources` into a shared class that `XposedHelpers.findClass` touches on its way in, and `XResources` cannot resolve until the device has generated its super class. One failure is permanent, so every `findClass` in `system_server` failed for the rest of the boot.
-*   🔗 **Canaries installed the wrong build.** Press install on a canary, get the newest release. The page is rebuilt around the builds themselves: each row a head commit, with its author, its pull request, and the issues closed since the build you are running.
+### 🎨 The manager, rebuilt
+*   Every screen is drawn with the COUI kit: home with the framework state card and the log and about entries, the module list, per-app scopes, the module store, logs and their trace view, settings, system status, canary and the framework updater.
+*   Material 3 is gone from the dependency tree. Progress, pull to refresh and prompts are drawn and animated by the app itself, from the same colour scheme as everything else.
+*   The about screen answers which build this is: icon, version, build stamp and package name, links to the project and its licence, and the upstream projects this one stands on.
+*   Detail pages slide in with the back gesture, and the bottom bar stays out of their way.
 
-### 🔁 libxposed API 102
-Hot reload — a module's code replaced inside a process that is already running it. No more killing every process you are injected into to try a change, and no more reboot when the module hooks the system, taking with it the state you were trying to reproduce. Updates can reach processes still running the old code, if the module agrees to it. Around that: an entry class can step out of lifecycle callbacks while its siblings carry on, hookers swap atomically, and a module targeting 102 leaves the legacy API alone.
+### 🔗 Links leave the app
+*   Project, issue, licence and channel links now open in your own browser, so the page keeps its session and history. The manager no longer carries a second browser.
 
-### 👥 One module, one configuration
-A module is one package and one binary for the whole device, so its configuration belongs to the package; only its presence varies per user. Nothing enforced that, and a module installed in one user could run inside another user's applications. It now runs only in the users that installed it — `system_server` excepted, since it belongs to none of them.
-
-### 🧹 Everything else
-The IPC interfaces moved into Vector's own namespace, and the refactor shook out a run of unrelated bugs: JNI exceptions left pending across the native boundary, one of which left a process without Xposed while the log announced success; "Install as an app" going green for a copy that was a different build; an unbounded wait on a binder thread; a health flag latched before the work it reports. And the monochrome icon now carries the statue's own line work, so the themed launcher icon finally says what it is.
+### 📦 Distribution
+*   The module zip is named after the project: `Cofflon-v<version>-<build>-Release.zip`.
+*   Release announcements and discussion are in the [Telegram channel](https://t.me/Cofflon).
 
 ---
 
-*The two fixes at the top exist because you reported them. Thank you — please keep telling us what breaks.*
+*Please report what breaks, with the debug build that shows it.*
