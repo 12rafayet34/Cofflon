@@ -20,7 +20,7 @@
     <string name="status_mismatched">Несовпадение версий</string>
     <string name="status_checking">Проверка…</string>
     <string name="issue_sepolicy_title">Политика SELinux не загружена</string>
-    <string name="issue_sepolicy_summary">Часть возможностей не будет работать. Обычно это значит, что root-решение не применило правила Vector.</string>
+    <string name="issue_sepolicy_summary">Часть возможностей не будет работать. Обычно это значит, что root-решение не применило правила Cofflon.</string>
     <string name="issue_system_server_title">Не удалось внедриться в системный фреймворк</string>
     <string name="issue_system_server_summary">Модули не могут перехватывать системные службы. Это редкость, и обычно причина — вмешательство другого root-модуля.</string>
     <string name="issue_dex2oat_title">Обёртка оптимизатора dex недоступна</string>
@@ -42,7 +42,7 @@
     <string name="info_injected">Внедрён</string>
     <string name="info_not_injected">Не внедрён</string>
     <string name="status_notification">Уведомление о состоянии</string>
-    <string name="status_notification_summary">Постоянное уведомление о том, что Vector работает.</string>
+    <string name="status_notification_summary">Постоянное уведомление о том, что Cofflon работает.</string>
     <string name="home_open_issue">Сообщить о проблеме</string>
     <string name="home_with_coauthor">%1$s и %2$s</string>
     <string name="home_with_coauthors">%1$s и ещё %2$d</string>
@@ -84,11 +84,11 @@
     <string name="modules_incompatible">Требуется libxposed API %1$d, которого этот фреймворк не предоставляет.</string>
     <string name="modules_incompatible_legacy">Требуется Xposed API %1$d, которого этот фреймворк не предоставляет.</string>
     <string name="modules_api_behind">Собран под libxposed API %1$d. В API %2$d интерфейс изменился, поэтому модуль может работать не полностью.</string>
-    <string name="modules_no_daemon">Vector не запущен, поэтому список модулей недоступен. Откройте состояние системы с главного экрана, чтобы узнать причину.</string>
+    <string name="modules_no_daemon">Cofflon не запущен, поэтому список модулей недоступен. Откройте состояние системы с главного экрана, чтобы узнать причину.</string>
     <string name="web_open_external">Открыть в браузере</string>
 
     <string name="settings_open_externally">Открывать ссылки в браузере</string>
-    <string name="settings_open_externally_summary">Выключено: страницы GitHub открываются внутри Vector.</string>
+    <string name="settings_open_externally_summary">Выключено: страницы GitHub открываются внутри Cofflon.</string>
     <string name="scope_use_recommended">Взять то, что просит модуль</string>
     <string name="scope_select_visible">Выбрать всё показанное</string>
     <string name="scope_clear_visible">Снять со всего показанного</string>
@@ -205,7 +205,7 @@
     <string name="update_none">Обновлений нет.</string>
     <string name="update_no_notes">К этому выпуску нет описания.</string>
     <string name="update_no_root">Не найдено ни одной реализации root — прошить нечем.</string>
-    <string name="update_root_multiple">Найдены две реализации root. Vector не станет гадать, какая из них управляет модулем.</string>
+    <string name="update_root_multiple">Найдены две реализации root. Cofflon не станет гадать, какая из них управляет модулем.</string>
     <string name="update_failed_start">Не удалось запустить установщик.</string>
     <string name="update_failed_download">Не удалось загрузить обновление.</string>
     <string name="update_failed_exit">Установщик завершился с ошибкой (код %1$d).</string>
@@ -294,7 +294,7 @@
     <string name="crash_message">Сообщение</string>
     <string name="crash_where">Где</string>
     <string name="crash_when">Когда</string>
-    <string name="crash_where_unknown">Нигде в коде самого Vector</string>
+    <string name="crash_where_unknown">Нигде в коде самого Cofflon</string>
     <string name="crash_when_value">%1$s в потоке %2$s</string>
     <string name="crash_open_trace">Посмотреть трассировку</string>
     <string name="crash_trace">Сбой</string>
@@ -320,8 +320,8 @@
     <string name="scope_framework_restart_title">Фреймворк ещё не применил это</string>
     <string name="scope_framework_restart_body">Системный фреймворк загружается один раз, при запуске Android. Это изменение дойдёт до него только при перезапуске фреймворка — все работающие приложения закроются, а телефон останется включённым.</string>
     <string name="scope_framework_restart_later">Позже</string>
-    <string name="launcher_title">Как открыть Vector</string>
-    <string name="launcher_body">Vector не установлен как приложение, поэтому лаунчеру нечего показывать. Вот как в него вернуться.</string>
+    <string name="launcher_title">Как открыть Cofflon</string>
+    <string name="launcher_body">Cofflon не установлен как приложение, поэтому лаунчеру нечего показывать. Вот как в него вернуться.</string>
     <string name="launcher_shortcut">Ярлык на главном экране</string>
     <string name="launcher_shortcut_create">Создать</string>
     <string name="launcher_shortcut_unsupported">Ваш лаунчер не принимает закреплённые ярлыки.</string>
@@ -330,13 +330,13 @@
     <string name="launcher_install">Установить как приложение</string>
     <string name="launcher_install_action">Установить</string>
     <string name="launcher_install_reinstall">Переустановить</string>
-    <string name="launcher_install_done">Vector установлен. Откройте его из лаунчера.</string>
-    <string name="launcher_install_failed">Не удалось установить Vector.</string>
-    <string name="launcher_install_conflict">Уже установлена копия Vector, подписанная другим ключом. Её нужно удалить, прежде чем встанет эта.</string>
+    <string name="launcher_install_done">Cofflon установлен. Откройте его из лаунчера.</string>
+    <string name="launcher_install_failed">Не удалось установить Cofflon.</string>
+    <string name="launcher_install_conflict">Уже установлена копия Cofflon, подписанная другим ключом. Её нужно удалить, прежде чем встанет эта.</string>
     <string name="launcher_install_remove">Удалить её</string>
-    <string name="launcher_install_diverged">Установленная копия — другая сборка Vector, не та, что запущена здесь. Переустановка заменит её.</string>
+    <string name="launcher_install_diverged">Установленная копия — другая сборка Cofflon, не та, что запущена здесь. Переустановка заменит её.</string>
     <string name="launcher_route_available">Доступно</string>
-    <string name="launcher_note">Ещё можно набрать %1$s или открыть Vector кнопкой действия в %2$s.</string>
+    <string name="launcher_note">Ещё можно набрать %1$s или открыть Cofflon кнопкой действия в %2$s.</string>
     <string name="launcher_root_generic">вашем root-менеджере</string>
     <string name="action_install_other_user">Установить для другого пользователя</string>
     <string name="action_install_other_user_summary">Добавляет модуль в профиль, где его нет, чтобы задать там его область действия</string>
@@ -351,7 +351,7 @@
     <string name="scope_enable_module">Включить модуль</string>
     <string name="scope_more_actions">Другие действия</string>
     <string name="scope_recommended_app">Рекомендуется</string>
-    <string name="scope_no_daemon">Vector не запущен, поэтому область недоступна.</string>
+    <string name="scope_no_daemon">Cofflon не запущен, поэтому область недоступна.</string>
     <string name="modules_select_module">Выбрать модуль</string>
     <string name="modules_card_version">Версия: %1$s (%2$d)</string>
     <string name="settings_title">Настройки</string>
@@ -382,4 +382,7 @@
     <string name="update_build_stamp">Идентификатор сборки</string>
     <string name="update_catalog_unavailable">История выпусков недоступна.</string>
     <string name="help_framework_disconnected">Менеджер не подключён к фреймворку.</string>
+    <string name="home_status_partial">Частично активировано</string>
+    <string name="home_status_disconnected">Менеджер не подключён к фреймворку</string>
+    <string name="home_info_unavailable">Недоступно</string>
 </resources>

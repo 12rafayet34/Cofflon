@@ -23,7 +23,7 @@
     <string name="status_checking">Denetleniyor…</string>
 
     <string name="issue_sepolicy_title">SELinux ilkesi yüklenmedi</string>
-    <string name="issue_sepolicy_summary">Bazı özellikler çalışmayacak. Bu genellikle root uygulamasının Vector\'ün ilke kurallarını uygulamadığı anlamına gelir.</string>
+    <string name="issue_sepolicy_summary">Bazı özellikler çalışmayacak. Bu genellikle root uygulamasının Cofflon\'ün ilke kurallarını uygulamadığı anlamına gelir.</string>
     <string name="issue_system_server_title">Sistem çatısına enjeksiyon başarısız</string>
     <string name="issue_system_server_summary">Modüller sistem servislerine hook takamıyor. Nadirdir; genellikle araya giren başka bir root modülünden kaynaklanır.</string>
     <string name="issue_dex2oat_title">dex2oat sarmalayıcısı kullanılamıyor</string>
@@ -46,7 +46,7 @@
     <string name="info_injected">Enjekte edildi</string>
     <string name="info_not_injected">Enjekte edilmedi</string>
     <string name="status_notification">Durum bildirimi</string>
-    <string name="status_notification_summary">Vector\'ün çalıştığını gösteren kalıcı bir bildirim.</string>
+    <string name="status_notification_summary">Cofflon\'ün çalıştığını gösteren kalıcı bir bildirim.</string>
     <string name="home_open_issue">Sorun bildir</string>
 
     <string name="home_with_coauthor">%1$s ve %2$s</string>
@@ -91,14 +91,14 @@
     <string name="modules_incompatible">libxposed API %1$d gerekiyor; bu çerçeve onu sağlamıyor.</string>
     <string name="modules_incompatible_legacy">Xposed API %1$d gerekiyor; bu çatı onu sağlamıyor.</string>
     <string name="modules_api_behind">libxposed API %1$d için derlendi. API %2$d arayüzü değiştirdi; bu modül tam çalışmayabilir.</string>
-    <string name="modules_no_daemon">Vector çalışmıyor, bu yüzden modül listesi alınamıyor. Nedenini görmek için Ana sayfadan sistem durumunu açın.</string>
+    <string name="modules_no_daemon">Cofflon çalışmıyor, bu yüzden modül listesi alınamıyor. Nedenini görmek için Ana sayfadan sistem durumunu açın.</string>
 
     <string name="web_open_external">Tarayıcıda aç</string>
 
 
 
     <string name="settings_open_externally">Bağlantıları tarayıcıda aç</string>
-    <string name="settings_open_externally_summary">Kapalı: GitHub sayfaları Vector içinde açılır.</string>
+    <string name="settings_open_externally_summary">Kapalı: GitHub sayfaları Cofflon içinde açılır.</string>
 
     <string name="scope_use_recommended">Modülün istediğini kullan</string>
     <string name="scope_select_visible">Görünenlerin tümünü seç</string>
@@ -212,7 +212,7 @@
     <string name="update_none">Kullanılabilir güncelleme yok.</string>
     <string name="update_no_notes">Bu sürüm için not yayımlanmamış.</string>
     <string name="update_no_root">Hiçbir root uygulaması bulunamadı, dolayısıyla kurulacak bir şey yok.</string>
-    <string name="update_root_multiple">İki root uygulaması bulundu. Vector modülü hangisinin yönettiğini tahmin etmez.</string>
+    <string name="update_root_multiple">İki root uygulaması bulundu. Cofflon modülü hangisinin yönettiğini tahmin etmez.</string>
     <string name="update_failed_start">Kurulum programı başlatılamadı.</string>
     <string name="update_failed_download">Güncelleme indirilemedi.</string>
     <string name="update_failed_exit">Kurulum programı başarısız oldu (çıkış %1$d).</string>
@@ -301,7 +301,7 @@
     <string name="crash_message">İleti</string>
     <string name="crash_where">Nerede</string>
     <string name="crash_when">Ne zaman</string>
-    <string name="crash_where_unknown">Vector\'ün kendi kodunun hiçbir yerinde</string>
+    <string name="crash_where_unknown">Cofflon\'ün kendi kodunun hiçbir yerinde</string>
     <string name="crash_when_value">%1$s, %2$s iş parçacığında</string>
     <string name="crash_open_trace">Yığın izini gör</string>
     <string name="crash_trace">Çökme</string>
@@ -325,8 +325,8 @@
     <string name="scope_framework_restart_title">Çatı bunu henüz almadı</string>
     <string name="scope_framework_restart_body">Sistem çatısı yalnızca bir kez, Android başlarken yüklenir. Bu değişiklik ona ancak çatı yeniden başlatıldığında ulaşır — çalışan tüm uygulamalar kapanır, telefonun kendisi açık kalır.</string>
     <string name="scope_framework_restart_later">Daha sonra</string>
-    <string name="launcher_title">Vector nasıl açılır</string>
-    <string name="launcher_body">Vector uygulama olarak kurulu değil, bu yüzden başlatıcınızın gösterecek bir şeyi yok. Geri dönmenin yolları şunlar.</string>
+    <string name="launcher_title">Cofflon nasıl açılır</string>
+    <string name="launcher_body">Cofflon uygulama olarak kurulu değil, bu yüzden başlatıcınızın gösterecek bir şeyi yok. Geri dönmenin yolları şunlar.</string>
     <string name="launcher_shortcut">Ana ekran kısayolu</string>
     <string name="launcher_shortcut_create">Oluştur</string>
     <string name="launcher_shortcut_unsupported">Başlatıcınız sabitlenmiş kısayolları kabul etmiyor.</string>
@@ -335,13 +335,13 @@
     <string name="launcher_install">Uygulama olarak kur</string>
     <string name="launcher_install_action">Kur</string>
     <string name="launcher_install_reinstall">Yeniden kur</string>
-    <string name="launcher_install_done">Vector kuruldu. Başlatıcınızdan açabilirsiniz.</string>
-    <string name="launcher_install_failed">Vector kurulamadı.</string>
-    <string name="launcher_install_conflict">Farklı bir anahtarla imzalanmış bir Vector kopyası zaten kurulu. Bunun sığması için önce o kaldırılmalı.</string>
+    <string name="launcher_install_done">Cofflon kuruldu. Başlatıcınızdan açabilirsiniz.</string>
+    <string name="launcher_install_failed">Cofflon kurulamadı.</string>
+    <string name="launcher_install_conflict">Farklı bir anahtarla imzalanmış bir Cofflon kopyası zaten kurulu. Bunun sığması için önce o kaldırılmalı.</string>
     <string name="launcher_install_remove">Kaldır</string>
-    <string name="launcher_install_diverged">Kurulu kopya Vector\'ün farklı bir derlemesi — burada çalışan değil. Yeniden kurmak onu değiştirir.</string>
+    <string name="launcher_install_diverged">Kurulu kopya Cofflon\'ün farklı bir derlemesi — burada çalışan değil. Yeniden kurmak onu değiştirir.</string>
     <string name="launcher_route_available">Kullanılabilir</string>
-    <string name="launcher_note">Ayrıca %1$s numarasını çevirebilir ya da Vector\'ü %2$s içindeki eylem düğmesinden açabilirsiniz.</string>
+    <string name="launcher_note">Ayrıca %1$s numarasını çevirebilir ya da Cofflon\'ü %2$s içindeki eylem düğmesinden açabilirsiniz.</string>
     <string name="launcher_root_generic">root yöneticiniz</string>
     <string name="action_install_other_user">Başka kullanıcı için yükle</string>
     <string name="action_install_other_user_summary">Bu modülü, onda olmayan bir profile ekler; böylece orada kapsam verilebilir</string>
@@ -356,7 +356,7 @@
     <string name="scope_enable_module">Modülü etkinleştir</string>
     <string name="scope_more_actions">Diğer işlemler</string>
     <string name="scope_recommended_app">Önerilen</string>
-    <string name="scope_no_daemon">Vector çalışmıyor, bu yüzden kapsam kullanılamıyor.</string>
+    <string name="scope_no_daemon">Cofflon çalışmıyor, bu yüzden kapsam kullanılamıyor.</string>
     <string name="modules_select_module">Modül seç</string>
     <string name="modules_card_version">Sürüm: %1$s (%2$d)</string>
     <string name="settings_title">Ayarlar</string>
@@ -385,4 +385,7 @@
     <string name="update_build_stamp">Derleme kimliği</string>
     <string name="update_catalog_unavailable">Sürüm geçmişi kullanılamıyor.</string>
     <string name="help_framework_disconnected">Yönetici çerçeveye bağlı değil.</string>
+    <string name="home_status_partial">Kısmen etkin</string>
+    <string name="home_status_disconnected">Yönetici çerçeveye bağlı değil</string>
+    <string name="home_info_unavailable">Kullanılamıyor</string>
 </resources>

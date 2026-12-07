@@ -1,6 +1,6 @@
 <div align="center">
 
-# Vector Framework
+# Cofflon Framework
 
 **A high-performance ART hooking framework for modern Android**
 
@@ -15,7 +15,7 @@
 
 ### Introduction
 
-Vector is a Zygisk module providing an ART hooking framework that maintains API consistency with the original Xposed. It is engineered on top of [LSPlant](https://github.com/JingMatrix/LSPlant) to deliver a stable, native-level instrumentation environment.
+Cofflon is a Zygisk module providing an ART hooking framework that maintains API consistency with the original Xposed. It is engineered on top of [LSPlant](https://github.com/JingMatrix/LSPlant) to deliver a stable, native-level instrumentation environment.
 
 The framework allows modules to modify system and application behavior in-memory. Because no APK files are modified, changes are non-destructive, easily reversible via reboot, and compatible across various ROMs and Android versions.
 
@@ -118,4 +118,4 @@ This project is made possible by the following open-source contributions:
 
 ### License
 
-Vector is licensed under the [GNU General Public License v3](http://www.gnu.org/copyleft/gpl.html).
+Cofflon is licensed under the [GNU General Public License v3](http://www.gnu.org/copyleft/gpl.html).

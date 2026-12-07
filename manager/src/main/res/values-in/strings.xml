@@ -27,7 +27,7 @@
     <string name="status_checking">Memeriksa…</string>
 
     <string name="issue_sepolicy_title">Kebijakan SELinux tidak dimuat</string>
-    <string name="issue_sepolicy_summary">Sebagian fitur tidak akan bekerja. Biasanya ini berarti implementasi root tidak menerapkan aturan kebijakan Vector.</string>
+    <string name="issue_sepolicy_summary">Sebagian fitur tidak akan bekerja. Biasanya ini berarti implementasi root tidak menerapkan aturan kebijakan Cofflon.</string>
     <string name="issue_system_server_title">Injeksi ke framework sistem gagal</string>
     <string name="issue_system_server_summary">Modul tidak bisa meng-hook layanan sistem. Ini jarang terjadi, dan biasanya disebabkan modul root lain yang mengganggu.</string>
     <string name="issue_dex2oat_title">Pembungkus dex2oat tidak tersedia</string>
@@ -50,7 +50,7 @@
     <string name="info_injected">Terinjeksi</string>
     <string name="info_not_injected">Tidak terinjeksi</string>
     <string name="status_notification">Notifikasi status</string>
-    <string name="status_notification_summary">Notifikasi permanen yang menandakan Vector sedang berjalan.</string>
+    <string name="status_notification_summary">Notifikasi permanen yang menandakan Cofflon sedang berjalan.</string>
     <string name="home_open_issue">Laporkan masalah</string>
 
     <string name="home_with_coauthor">%1$s &amp; %2$s</string>
@@ -94,14 +94,14 @@
     <string name="modules_incompatible">Membutuhkan libxposed API %1$d, yang tidak disediakan framework ini.</string>
     <string name="modules_incompatible_legacy">Butuh API Xposed %1$d, yang tidak disediakan framework ini.</string>
     <string name="modules_api_behind">Dibuat untuk libxposed API %1$d. API %2$d mengubah antarmukanya, jadi modul ini mungkin tidak berfungsi penuh.</string>
-    <string name="modules_no_daemon">Vector tidak berjalan, jadi daftar modul tidak tersedia. Buka status sistem dari Beranda untuk melihat sebabnya.</string>
+    <string name="modules_no_daemon">Cofflon tidak berjalan, jadi daftar modul tidak tersedia. Buka status sistem dari Beranda untuk melihat sebabnya.</string>
 
     <string name="web_open_external">Buka di peramban</string>
 
 
 
     <string name="settings_open_externally">Buka tautan di peramban</string>
-    <string name="settings_open_externally_summary">Mati: halaman GitHub dibuka di dalam Vector.</string>
+    <string name="settings_open_externally_summary">Mati: halaman GitHub dibuka di dalam Cofflon.</string>
 
     <string name="scope_use_recommended">Pakai yang diminta modul</string>
     <string name="scope_select_visible">Pilih semua yang tampil</string>
@@ -211,7 +211,7 @@
     <string name="update_none">Tidak ada pembaruan.</string>
     <string name="update_no_notes">Rilis ini tidak menerbitkan catatan.</string>
     <string name="update_no_root">Tidak ditemukan implementasi root, jadi tidak ada yang bisa dipasang.</string>
-    <string name="update_root_multiple">Ditemukan dua implementasi root. Vector tidak akan menebak yang mana yang mengurus modulnya.</string>
+    <string name="update_root_multiple">Ditemukan dua implementasi root. Cofflon tidak akan menebak yang mana yang mengurus modulnya.</string>
     <string name="update_failed_start">Pemasang tidak bisa dijalankan.</string>
     <string name="update_failed_download">Pembaruan tidak bisa diunduh.</string>
     <string name="update_failed_exit">Pemasang gagal (kode %1$d).</string>
@@ -300,7 +300,7 @@
     <string name="crash_message">Pesan</string>
     <string name="crash_where">Di mana</string>
     <string name="crash_when">Kapan</string>
-    <string name="crash_where_unknown">Tidak ada di kode Vector sendiri</string>
+    <string name="crash_where_unknown">Tidak ada di kode Cofflon sendiri</string>
     <string name="crash_when_value">%1$s di %2$s</string>
     <string name="crash_open_trace">Lihat jejaknya</string>
     <string name="crash_trace">Crash</string>
@@ -323,8 +323,8 @@
     <string name="scope_framework_restart_title">Framework belum menerapkan perubahan ini</string>
     <string name="scope_framework_restart_body">Framework sistem hanya dimuat sekali, saat Android dijalankan. Perubahan ini baru menjangkaunya setelah framework dimulai ulang — semua aplikasi yang berjalan akan ditutup, dan ponsel sendiri tetap menyala.</string>
     <string name="scope_framework_restart_later">Nanti</string>
-    <string name="launcher_title">Cara membuka Vector</string>
-    <string name="launcher_body">Vector tidak dipasang sebagai aplikasi, jadi launcher Anda tidak punya apa pun untuk ditampilkan. Ini jalan-jalan untuk kembali.</string>
+    <string name="launcher_title">Cara membuka Cofflon</string>
+    <string name="launcher_body">Cofflon tidak dipasang sebagai aplikasi, jadi launcher Anda tidak punya apa pun untuk ditampilkan. Ini jalan-jalan untuk kembali.</string>
     <string name="launcher_shortcut">Pintasan di layar utama</string>
     <string name="launcher_shortcut_create">Buat</string>
     <string name="launcher_shortcut_unsupported">Launcher Anda tidak menerima pintasan yang disematkan.</string>
@@ -333,13 +333,13 @@
     <string name="launcher_install">Pasang sebagai aplikasi</string>
     <string name="launcher_install_action">Pasang</string>
     <string name="launcher_install_reinstall">Pasang ulang</string>
-    <string name="launcher_install_done">Vector sudah terpasang. Buka dari launcher Anda.</string>
-    <string name="launcher_install_failed">Vector tidak bisa dipasang.</string>
-    <string name="launcher_install_conflict">Sudah ada salinan Vector yang ditandatangani dengan kunci berbeda. Salinan itu harus dihapus sebelum yang ini bisa masuk.</string>
+    <string name="launcher_install_done">Cofflon sudah terpasang. Buka dari launcher Anda.</string>
+    <string name="launcher_install_failed">Cofflon tidak bisa dipasang.</string>
+    <string name="launcher_install_conflict">Sudah ada salinan Cofflon yang ditandatangani dengan kunci berbeda. Salinan itu harus dihapus sebelum yang ini bisa masuk.</string>
     <string name="launcher_install_remove">Hapus</string>
-    <string name="launcher_install_diverged">Salinan yang terpasang adalah build Vector yang berbeda — bukan yang berjalan di sini. Memasang ulang akan menggantinya.</string>
+    <string name="launcher_install_diverged">Salinan yang terpasang adalah build Cofflon yang berbeda — bukan yang berjalan di sini. Memasang ulang akan menggantinya.</string>
     <string name="launcher_route_available">Tersedia</string>
-    <string name="launcher_note">Anda juga bisa memutar %1$s, atau membuka Vector dari tombol aksi di %2$s.</string>
+    <string name="launcher_note">Anda juga bisa memutar %1$s, atau membuka Cofflon dari tombol aksi di %2$s.</string>
     <string name="launcher_root_generic">pengelola root Anda</string>
     <string name="action_install_other_user">Pasang untuk pengguna lain</string>
     <string name="action_install_other_user_summary">Menambahkan modul ini ke profil yang belum memilikinya, agar cakupannya bisa diatur di sana</string>
@@ -354,7 +354,7 @@
     <string name="scope_enable_module">Aktifkan modul</string>
     <string name="scope_more_actions">Tindakan lainnya</string>
     <string name="scope_recommended_app">Direkomendasikan</string>
-    <string name="scope_no_daemon">Vector tidak berjalan, sehingga cakupan tidak tersedia.</string>
+    <string name="scope_no_daemon">Cofflon tidak berjalan, sehingga cakupan tidak tersedia.</string>
     <string name="modules_select_module">Pilih modul</string>
     <string name="modules_card_version">Versi: %1$s (%2$d)</string>
     <string name="settings_title">Pengaturan</string>
@@ -382,4 +382,7 @@
     <string name="update_build_stamp">Pengenal kompilasi</string>
     <string name="update_catalog_unavailable">Riwayat rilis tidak tersedia.</string>
     <string name="help_framework_disconnected">Pengelola tidak terhubung ke kerangka kerja.</string>
+    <string name="home_status_partial">Aktif sebagian</string>
+    <string name="home_status_disconnected">Manajer tidak terhubung ke framework</string>
+    <string name="home_info_unavailable">Tidak tersedia</string>
 </resources>

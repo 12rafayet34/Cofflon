@@ -23,7 +23,7 @@
     <string name="status_checking">Wird geprüft…</string>
 
     <string name="issue_sepolicy_title">SELinux-Richtlinie nicht geladen</string>
-    <string name="issue_sepolicy_summary">Einige Funktionen werden nicht arbeiten. Meist bedeutet das, dass die Root-Implementierung die Regeln von Vector nicht angewendet hat.</string>
+    <string name="issue_sepolicy_summary">Einige Funktionen werden nicht arbeiten. Meist bedeutet das, dass die Root-Implementierung die Regeln von Cofflon nicht angewendet hat.</string>
     <string name="issue_system_server_title">Injektion in das System-Framework fehlgeschlagen</string>
     <string name="issue_system_server_summary">Module können keine Systemdienste hooken. Das ist selten und liegt meist an einem anderen Root-Modul, das dazwischenfunkt.</string>
     <string name="issue_dex2oat_title">dex2oat-Wrapper nicht verfügbar</string>
@@ -46,7 +46,7 @@
     <string name="info_injected">Injiziert</string>
     <string name="info_not_injected">Nicht injiziert</string>
     <string name="status_notification">Statusbenachrichtigung</string>
-    <string name="status_notification_summary">Eine dauerhafte Benachrichtigung, die anzeigt, dass Vector läuft.</string>
+    <string name="status_notification_summary">Eine dauerhafte Benachrichtigung, die anzeigt, dass Cofflon läuft.</string>
     <string name="home_open_issue">Problem melden</string>
 
     <string name="home_with_coauthor">%1$s &amp; %2$s</string>
@@ -91,14 +91,14 @@
     <string name="modules_incompatible">Benötigt libxposed-API %1$d, die dieses Framework nicht bereitstellt.</string>
     <string name="modules_incompatible_legacy">Benötigt Xposed-API %1$d, die dieses Framework nicht bereitstellt.</string>
     <string name="modules_api_behind">Für libxposed-API %1$d gebaut. API %2$d hat die Schnittstelle geändert, daher funktioniert dieses Modul möglicherweise nicht vollständig.</string>
-    <string name="modules_no_daemon">Vector läuft nicht, deshalb ist die Modulliste nicht verfügbar. Öffne den Systemstatus auf der Startseite, um zu sehen, warum.</string>
+    <string name="modules_no_daemon">Cofflon läuft nicht, deshalb ist die Modulliste nicht verfügbar. Öffne den Systemstatus auf der Startseite, um zu sehen, warum.</string>
 
     <string name="web_open_external">Im Browser öffnen</string>
 
 
 
     <string name="settings_open_externally">Links im Browser öffnen</string>
-    <string name="settings_open_externally_summary">Aus: GitHub-Seiten öffnen sich in Vector.</string>
+    <string name="settings_open_externally_summary">Aus: GitHub-Seiten öffnen sich in Cofflon.</string>
 
     <string name="scope_use_recommended">Nehmen, was das Modul verlangt</string>
     <string name="scope_select_visible">Alles Angezeigte auswählen</string>
@@ -212,7 +212,7 @@
     <string name="update_none">Kein Update verfügbar.</string>
     <string name="update_no_notes">Zu dieser Version wurden keine Notizen veröffentlicht.</string>
     <string name="update_no_root">Keine Root-Implementierung gefunden — es lässt sich nichts flashen.</string>
-    <string name="update_root_multiple">Zwei Root-Implementierungen gefunden. Vector rät nicht, welche das Modul verwaltet.</string>
+    <string name="update_root_multiple">Zwei Root-Implementierungen gefunden. Cofflon rät nicht, welche das Modul verwaltet.</string>
     <string name="update_failed_start">Das Installationsprogramm ließ sich nicht starten.</string>
     <string name="update_failed_download">Das Update konnte nicht geladen werden.</string>
     <string name="update_failed_exit">Das Installationsprogramm ist fehlgeschlagen (Exit %1$d).</string>
@@ -301,7 +301,7 @@
     <string name="crash_message">Meldung</string>
     <string name="crash_where">Wo</string>
     <string name="crash_when">Wann</string>
-    <string name="crash_where_unknown">Nirgends in Vectors eigenem Code</string>
+    <string name="crash_where_unknown">Nirgends in Cofflons eigenem Code</string>
     <string name="crash_when_value">%1$s auf %2$s</string>
     <string name="crash_open_trace">Stacktrace ansehen</string>
     <string name="crash_trace">Absturz</string>
@@ -325,8 +325,8 @@
     <string name="scope_framework_restart_title">Das Framework hat das noch nicht übernommen</string>
     <string name="scope_framework_restart_body">Das System-Framework wird einmal geladen, wenn Android startet. Diese Änderung erreicht es erst, wenn das Framework neu startet — alle laufenden Apps werden beendet, das Telefon selbst bleibt an.</string>
     <string name="scope_framework_restart_later">Später</string>
-    <string name="launcher_title">Wie du Vector öffnest</string>
-    <string name="launcher_body">Vector ist nicht als App installiert, dein Launcher hat also nichts anzuzeigen. Das sind die Wege zurück.</string>
+    <string name="launcher_title">Wie du Cofflon öffnest</string>
+    <string name="launcher_body">Cofflon ist nicht als App installiert, dein Launcher hat also nichts anzuzeigen. Das sind die Wege zurück.</string>
     <string name="launcher_shortcut">Verknüpfung auf dem Startbildschirm</string>
     <string name="launcher_shortcut_create">Erstellen</string>
     <string name="launcher_shortcut_unsupported">Dein Launcher nimmt keine angehefteten Verknüpfungen an.</string>
@@ -335,13 +335,13 @@
     <string name="launcher_install">Als App installieren</string>
     <string name="launcher_install_action">Installieren</string>
     <string name="launcher_install_reinstall">Neu installieren</string>
-    <string name="launcher_install_done">Vector ist installiert. Öffne es über deinen Launcher.</string>
-    <string name="launcher_install_failed">Vector konnte nicht installiert werden.</string>
-    <string name="launcher_install_conflict">Es ist bereits eine mit einem anderen Schlüssel signierte Kopie von Vector installiert. Sie muss entfernt werden, bevor diese hier passt.</string>
+    <string name="launcher_install_done">Cofflon ist installiert. Öffne es über deinen Launcher.</string>
+    <string name="launcher_install_failed">Cofflon konnte nicht installiert werden.</string>
+    <string name="launcher_install_conflict">Es ist bereits eine mit einem anderen Schlüssel signierte Kopie von Cofflon installiert. Sie muss entfernt werden, bevor diese hier passt.</string>
     <string name="launcher_install_remove">Entfernen</string>
-    <string name="launcher_install_diverged">Die installierte Kopie ist ein anderer Build von Vector — nicht der, der hier läuft. Eine Neuinstallation ersetzt sie.</string>
+    <string name="launcher_install_diverged">Die installierte Kopie ist ein anderer Build von Cofflon — nicht der, der hier läuft. Eine Neuinstallation ersetzt sie.</string>
     <string name="launcher_route_available">Verfügbar</string>
-    <string name="launcher_note">Du kannst auch %1$s wählen oder Vector über die Aktionsschaltfläche in %2$s öffnen.</string>
+    <string name="launcher_note">Du kannst auch %1$s wählen oder Cofflon über die Aktionsschaltfläche in %2$s öffnen.</string>
     <string name="launcher_root_generic">deinem Root-Manager</string>
     <string name="action_install_other_user">Für anderen Nutzer installieren</string>
     <string name="action_install_other_user_summary">Fügt dieses Modul einem Profil hinzu, das es noch nicht hat, damit es dort einen Geltungsbereich bekommen kann</string>
@@ -356,7 +356,7 @@
     <string name="scope_enable_module">Modul aktivieren</string>
     <string name="scope_more_actions">Weitere Aktionen</string>
     <string name="scope_recommended_app">Empfohlen</string>
-    <string name="scope_no_daemon">Vector läuft nicht, daher ist der Bereich nicht verfügbar.</string>
+    <string name="scope_no_daemon">Cofflon läuft nicht, daher ist der Bereich nicht verfügbar.</string>
     <string name="modules_select_module">Modul auswählen</string>
     <string name="modules_card_version">Version: %1$s (%2$d)</string>
     <string name="settings_title">Einstellungen</string>
@@ -385,4 +385,7 @@
     <string name="update_build_stamp">Build-Kennung</string>
     <string name="update_catalog_unavailable">Der Versionsverlauf ist nicht verfügbar.</string>
     <string name="help_framework_disconnected">Der Manager ist nicht mit dem Framework verbunden.</string>
+    <string name="home_status_partial">Teilweise aktiviert</string>
+    <string name="home_status_disconnected">Der Manager ist nicht mit dem Framework verbunden</string>
+    <string name="home_info_unavailable">Nicht verfügbar</string>
 </resources>

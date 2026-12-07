@@ -23,7 +23,7 @@
     <string name="status_checking">در حال بررسی…</string>
 
     <string name="issue_sepolicy_title">سیاست SELinux بارگذاری نشده است</string>
-    <string name="issue_sepolicy_summary">برخی قابلیت‌ها کار نخواهند کرد. معمولاً یعنی پیاده‌سازی روت قواعد Vector را اعمال نکرده است.</string>
+    <string name="issue_sepolicy_summary">برخی قابلیت‌ها کار نخواهند کرد. معمولاً یعنی پیاده‌سازی روت قواعد Cofflon را اعمال نکرده است.</string>
     <string name="issue_system_server_title">تزریق به چارچوب سامانه ناموفق بود</string>
     <string name="issue_system_server_summary">ماژول‌ها نمی‌توانند به سرویس‌های سامانه قلاب بزنند. این کمیاب است و معمولاً ماژول روت دیگری مزاحمت ایجاد می‌کند.</string>
     <string name="issue_dex2oat_title">پوشش dex2oat در دسترس نیست</string>
@@ -46,7 +46,7 @@
     <string name="info_injected">تزریق‌شده</string>
     <string name="info_not_injected">تزریق‌نشده</string>
     <string name="status_notification">اعلان وضعیت</string>
-    <string name="status_notification_summary">اعلانی ماندگار که نشان می‌دهد Vector در حال اجراست.</string>
+    <string name="status_notification_summary">اعلانی ماندگار که نشان می‌دهد Cofflon در حال اجراست.</string>
     <string name="home_open_issue">گزارش مشکل</string>
 
     <string name="home_with_coauthor">%1$s و %2$s</string>
@@ -91,14 +91,14 @@
     <string name="modules_incompatible">به libxposed API %1$d نیاز دارد که این چارچوب ارائه نمی‌کند.</string>
     <string name="modules_incompatible_legacy">به واسط Xposed %1$d نیاز دارد که این چارچوب فراهم نمی‌کند.</string>
     <string name="modules_api_behind">برای libxposed API %1$d ساخته شده است. API %2$d رابط را تغییر داد، پس ممکن است این ماژول کامل کار نکند.</string>
-    <string name="modules_no_daemon">‏Vector در حال اجرا نیست، پس فهرست ماژول‌ها در دسترس نیست. برای دیدن علت، وضعیت سامانه را از خانه باز کنید.</string>
+    <string name="modules_no_daemon">‏Cofflon در حال اجرا نیست، پس فهرست ماژول‌ها در دسترس نیست. برای دیدن علت، وضعیت سامانه را از خانه باز کنید.</string>
 
     <string name="web_open_external">باز کردن در مرورگر</string>
 
 
 
     <string name="settings_open_externally">باز کردن پیوندها در مرورگر</string>
-    <string name="settings_open_externally_summary">خاموش: صفحه‌های GitHub درون Vector باز می‌شوند.</string>
+    <string name="settings_open_externally_summary">خاموش: صفحه‌های GitHub درون Cofflon باز می‌شوند.</string>
 
     <string name="scope_use_recommended">همان چیزی که ماژول می‌خواهد</string>
     <string name="scope_select_visible">گزینش همهٔ موارد نمایان</string>
@@ -212,7 +212,7 @@
     <string name="update_none">به‌روزرسانی‌ای در دسترس نیست.</string>
     <string name="update_no_notes">این انتشار یادداشتی منتشر نکرده است.</string>
     <string name="update_no_root">هیچ پیاده‌سازی روتی یافت نشد، پس چیزی نمی‌توان نصب کرد.</string>
-    <string name="update_root_multiple">دو پیاده‌سازی روت یافت شد. Vector حدس نمی‌زند کدام‌یک ماژول را مدیریت می‌کند.</string>
+    <string name="update_root_multiple">دو پیاده‌سازی روت یافت شد. Cofflon حدس نمی‌زند کدام‌یک ماژول را مدیریت می‌کند.</string>
     <string name="update_failed_start">نصب‌کننده اجرا نشد.</string>
     <string name="update_failed_download">به‌روزرسانی بارگیری نشد.</string>
     <string name="update_failed_exit">نصب‌کننده شکست خورد (کد %1$d).</string>
@@ -301,7 +301,7 @@
     <string name="crash_message">پیام</string>
     <string name="crash_where">کجا</string>
     <string name="crash_when">چه زمانی</string>
-    <string name="crash_where_unknown">در هیچ‌جای کد خود Vector</string>
+    <string name="crash_where_unknown">در هیچ‌جای کد خود Cofflon</string>
     <string name="crash_when_value">%1$s در %2$s</string>
     <string name="crash_open_trace">دیدن رد خطا</string>
     <string name="crash_trace">خرابی</string>
@@ -325,8 +325,8 @@
     <string name="scope_framework_restart_title">چارچوب سامانه هنوز این را اعمال نکرده است</string>
     <string name="scope_framework_restart_body">چارچوب سامانه تنها یک بار، هنگام راه‌اندازی اندروید، بارگذاری می‌شود. این تغییر تنها پس از راه‌اندازی دوبارهٔ چارچوب به آن می‌رسد — همهٔ برنامه‌های در حال اجرا بسته می‌شوند و خود گوشی روشن می‌ماند.</string>
     <string name="scope_framework_restart_later">بعداً</string>
-    <string name="launcher_title">چگونه Vector را باز کنیم</string>
-    <string name="launcher_body">Vector به‌عنوان برنامه نصب نشده است، پس لانچر چیزی برای نشان دادن ندارد. اینها راه‌های بازگشت به آن هستند.</string>
+    <string name="launcher_title">چگونه Cofflon را باز کنیم</string>
+    <string name="launcher_body">Cofflon به‌عنوان برنامه نصب نشده است، پس لانچر چیزی برای نشان دادن ندارد. اینها راه‌های بازگشت به آن هستند.</string>
     <string name="launcher_shortcut">میان‌بر در صفحهٔ اصلی</string>
     <string name="launcher_shortcut_create">ساختن</string>
     <string name="launcher_shortcut_unsupported">لانچر شما میان‌بر سنجاق‌شده نمی‌پذیرد.</string>
@@ -335,13 +335,13 @@
     <string name="launcher_install">نصب به‌عنوان برنامه</string>
     <string name="launcher_install_action">نصب</string>
     <string name="launcher_install_reinstall">نصب دوباره</string>
-    <string name="launcher_install_done">Vector نصب شد. آن را از لانچر باز کنید.</string>
-    <string name="launcher_install_failed">نصب Vector ممکن نشد.</string>
-    <string name="launcher_install_conflict">نسخه‌ای از Vector که با کلیدی دیگر امضا شده از پیش نصب است. پیش از آنکه این یکی جا بگیرد باید حذف شود.</string>
+    <string name="launcher_install_done">Cofflon نصب شد. آن را از لانچر باز کنید.</string>
+    <string name="launcher_install_failed">نصب Cofflon ممکن نشد.</string>
+    <string name="launcher_install_conflict">نسخه‌ای از Cofflon که با کلیدی دیگر امضا شده از پیش نصب است. پیش از آنکه این یکی جا بگیرد باید حذف شود.</string>
     <string name="launcher_install_remove">حذف آن</string>
-    <string name="launcher_install_diverged">نسخهٔ نصب‌شده ساختی دیگر از Vector است — همانی نیست که اینجا اجرا می‌شود. نصب دوباره جای آن را می‌گیرد.</string>
+    <string name="launcher_install_diverged">نسخهٔ نصب‌شده ساختی دیگر از Cofflon است — همانی نیست که اینجا اجرا می‌شود. نصب دوباره جای آن را می‌گیرد.</string>
     <string name="launcher_route_available">در دسترس</string>
-    <string name="launcher_note">می‌توانید %1$s را هم شماره‌گیری کنید، یا Vector را از دکمهٔ کنش در %2$s باز کنید.</string>
+    <string name="launcher_note">می‌توانید %1$s را هم شماره‌گیری کنید، یا Cofflon را از دکمهٔ کنش در %2$s باز کنید.</string>
     <string name="launcher_root_generic">مدیر روت شما</string>
     <string name="action_install_other_user">نصب برای کاربر دیگر</string>
     <string name="action_install_other_user_summary">این ماژول را به نمایه‌ای که آن را ندارد اضافه می‌کند تا بتوان دامنه‌اش را آنجا تعیین کرد</string>
@@ -356,7 +356,7 @@
     <string name="scope_enable_module">فعالسازی ماژول</string>
     <string name="scope_more_actions">اقدامهای بیشتر</string>
     <string name="scope_recommended_app">پیشنهادی</string>
-    <string name="scope_no_daemon">Vector در حال اجرا نیست، بنابراین محدوده در دسترس نیست.</string>
+    <string name="scope_no_daemon">Cofflon در حال اجرا نیست، بنابراین محدوده در دسترس نیست.</string>
     <string name="modules_select_module">انتخاب ماژول</string>
     <string name="modules_card_version">نسخه: %1$s (%2$d)</string>
     <string name="settings_title">تنظیمات</string>
@@ -385,4 +385,7 @@
     <string name="update_build_stamp">شناسهٔ ساخت</string>
     <string name="update_catalog_unavailable">تاریخچهٔ انتشار در دسترس نیست.</string>
     <string name="help_framework_disconnected">مدیر به چارچوب متصل نیست.</string>
+    <string name="home_status_partial">تا حدی فعال شده</string>
+    <string name="home_status_disconnected">مدیر به فریمورک متصل نیست</string>
+    <string name="home_info_unavailable">در دسترس نیست</string>
 </resources>

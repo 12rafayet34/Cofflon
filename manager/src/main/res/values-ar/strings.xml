@@ -23,7 +23,7 @@
     <string name="status_checking">جارٍ الفحص…</string>
 
     <string name="issue_sepolicy_title">لم تُحمَّل سياسة SELinux</string>
-    <string name="issue_sepolicy_summary">لن تعمل بعض الميزات. يعني هذا عادةً أن تطبيق الروت لم يطبّق قواعد Vector.</string>
+    <string name="issue_sepolicy_summary">لن تعمل بعض الميزات. يعني هذا عادةً أن تطبيق الروت لم يطبّق قواعد Cofflon.</string>
     <string name="issue_system_server_title">فشل الحقن في إطار النظام</string>
     <string name="issue_system_server_summary">لا تستطيع الوحدات ربط خدمات النظام. هذا نادر، وسببه عادةً وحدة روت أخرى تتداخل معه.</string>
     <string name="issue_dex2oat_title">غلاف dex2oat غير متاح</string>
@@ -46,7 +46,7 @@
     <string name="info_injected">محقون</string>
     <string name="info_not_injected">غير محقون</string>
     <string name="status_notification">إشعار الحالة</string>
-    <string name="status_notification_summary">إشعار دائم يبيّن أن Vector يعمل.</string>
+    <string name="status_notification_summary">إشعار دائم يبيّن أن Cofflon يعمل.</string>
     <string name="home_open_issue">أبلغ عن مشكلة</string>
 
     <string name="home_with_coauthor">%1$s و%2$s</string>
@@ -95,14 +95,14 @@
     <string name="modules_incompatible">يحتاج إلى libxposed API %1$d، وهو غير متوفّر في هذا الإطار.</string>
     <string name="modules_incompatible_legacy">تحتاج واجهة Xposed %1$d، وهذا الإطار لا يوفّرها.</string>
     <string name="modules_api_behind">بُني على libxposed API %1$d. غيّر الإصدار %2$d الواجهة، لذا قد لا تعمل هذه الوحدة بالكامل.</string>
-    <string name="modules_no_daemon">‏Vector لا يعمل، لذا قائمة الوحدات غير متاحة. افتح حالة النظام من الرئيسية لمعرفة السبب.</string>
+    <string name="modules_no_daemon">‏Cofflon لا يعمل، لذا قائمة الوحدات غير متاحة. افتح حالة النظام من الرئيسية لمعرفة السبب.</string>
 
     <string name="web_open_external">فتح في المتصفح</string>
 
 
 
     <string name="settings_open_externally">فتح الروابط في المتصفح</string>
-    <string name="settings_open_externally_summary">عند الإيقاف: تُفتح صفحات GitHub داخل Vector.</string>
+    <string name="settings_open_externally_summary">عند الإيقاف: تُفتح صفحات GitHub داخل Cofflon.</string>
 
     <string name="scope_use_recommended">استخدام ما تطلبه الوحدة</string>
     <string name="scope_select_visible">تحديد كل ما هو ظاهر</string>
@@ -232,7 +232,7 @@
     <string name="update_none">لا يوجد تحديث متاح.</string>
     <string name="update_no_notes">لم يَنشر هذا الإصدار أي ملاحظات.</string>
     <string name="update_no_root">لم يُعثر على أي تطبيق للروت، فلا شيء يمكن التثبيت من خلاله.</string>
-    <string name="update_root_multiple">عُثر على تطبيقَي روت. لن يخمّن Vector أيهما يدير الوحدة.</string>
+    <string name="update_root_multiple">عُثر على تطبيقَي روت. لن يخمّن Cofflon أيهما يدير الوحدة.</string>
     <string name="update_failed_start">تعذّر بدء برنامج التثبيت.</string>
     <string name="update_failed_download">تعذّر تنزيل التحديث.</string>
     <string name="update_failed_exit">أخفق برنامج التثبيت (رمز الخروج %1$d).</string>
@@ -321,7 +321,7 @@
     <string name="crash_message">الرسالة</string>
     <string name="crash_where">أين</string>
     <string name="crash_when">متى</string>
-    <string name="crash_where_unknown">ليس في أي موضع من كود Vector نفسه</string>
+    <string name="crash_where_unknown">ليس في أي موضع من كود Cofflon نفسه</string>
     <string name="crash_when_value">%1$s في %2$s</string>
     <string name="crash_open_trace">عرض التتبّع</string>
     <string name="crash_trace">تعطّل</string>
@@ -349,8 +349,8 @@
     <string name="scope_framework_restart_title">لم يطبّق إطار النظام هذا بعد</string>
     <string name="scope_framework_restart_body">يُحمَّل إطار النظام مرة واحدة، عند بدء تشغيل أندرويد. لن يصل هذا التغيير إليه إلا بعد إعادة تشغيل الإطار — تُغلق كل التطبيقات العاملة، ويبقى الهاتف نفسه قيد التشغيل.</string>
     <string name="scope_framework_restart_later">لاحقًا</string>
-    <string name="launcher_title">كيف تفتح Vector</string>
-    <string name="launcher_body">لا يُثبَّت Vector كتطبيق، لذا لا يجد المشغّل ما يعرضه. هذه هي طرق العودة إليه.</string>
+    <string name="launcher_title">كيف تفتح Cofflon</string>
+    <string name="launcher_body">لا يُثبَّت Cofflon كتطبيق، لذا لا يجد المشغّل ما يعرضه. هذه هي طرق العودة إليه.</string>
     <string name="launcher_shortcut">اختصار على الشاشة الرئيسية</string>
     <string name="launcher_shortcut_create">إنشاء</string>
     <string name="launcher_shortcut_unsupported">المشغّل لديك لا يقبل الاختصارات المثبَّتة.</string>
@@ -359,13 +359,13 @@
     <string name="launcher_install">التثبيت كتطبيق</string>
     <string name="launcher_install_action">تثبيت</string>
     <string name="launcher_install_reinstall">إعادة التثبيت</string>
-    <string name="launcher_install_done">تم تثبيت Vector. افتحه من المشغّل.</string>
-    <string name="launcher_install_failed">تعذّر تثبيت Vector.</string>
-    <string name="launcher_install_conflict">توجد نسخة من Vector موقَّعة بمفتاح مختلف مثبَّتة بالفعل. لا بد من إزالتها قبل أن تُقبل هذه.</string>
+    <string name="launcher_install_done">تم تثبيت Cofflon. افتحه من المشغّل.</string>
+    <string name="launcher_install_failed">تعذّر تثبيت Cofflon.</string>
+    <string name="launcher_install_conflict">توجد نسخة من Cofflon موقَّعة بمفتاح مختلف مثبَّتة بالفعل. لا بد من إزالتها قبل أن تُقبل هذه.</string>
     <string name="launcher_install_remove">إزالتها</string>
-    <string name="launcher_install_diverged">النسخة المثبَّتة بناء مختلف من Vector — ليست التي تعمل هنا. إعادة التثبيت تستبدلها.</string>
+    <string name="launcher_install_diverged">النسخة المثبَّتة بناء مختلف من Cofflon — ليست التي تعمل هنا. إعادة التثبيت تستبدلها.</string>
     <string name="launcher_route_available">متاح</string>
-    <string name="launcher_note">يمكنك أيضًا طلب %1$s، أو فتح Vector من زر الإجراء في %2$s.</string>
+    <string name="launcher_note">يمكنك أيضًا طلب %1$s، أو فتح Cofflon من زر الإجراء في %2$s.</string>
     <string name="launcher_root_generic">مدير الروت لديك</string>
     <string name="action_install_other_user">تثبيت لمستخدم آخر</string>
     <string name="action_install_other_user_summary">يضيف هذه الوحدة إلى ملف تعريف لا يملكها، ليتسنّى تحديد نطاقها هناك</string>
@@ -380,7 +380,7 @@
     <string name="scope_enable_module">تفعيل الوحدة</string>
     <string name="scope_more_actions">إجراءات أخرى</string>
     <string name="scope_recommended_app">موصى به</string>
-    <string name="scope_no_daemon">Vector غير قيد التشغيل، لذا يتعذر قراءة النطاق.</string>
+    <string name="scope_no_daemon">Cofflon غير قيد التشغيل، لذا يتعذر قراءة النطاق.</string>
     <string name="modules_select_module">اختر وحدة</string>
     <string name="modules_card_version">الإصدار: %1$s (%2$d)</string>
     <string name="settings_title">الإعدادات</string>
@@ -413,4 +413,7 @@
     <string name="update_build_stamp">معرّف البناء</string>
     <string name="update_catalog_unavailable">سجل الإصدارات غير متاح.</string>
     <string name="help_framework_disconnected">المدير غير متصل بإطار العمل.</string>
+    <string name="home_status_partial">مفعّل جزئيًا</string>
+    <string name="home_status_disconnected">المدير غير متصل بالإطار</string>
+    <string name="home_info_unavailable">غير متاح</string>
 </resources>
