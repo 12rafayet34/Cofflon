@@ -4,13 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +33,6 @@ import org.matrix.vector.manager.data.repository.CanaryItem
 import org.matrix.vector.manager.data.repository.CanaryOverview
 import org.matrix.vector.manager.data.repository.CanarySpan
 import org.matrix.vector.manager.ui.components.exactTime
-import org.matrix.vector.manager.ui.screens.home.DiagnosticAction
 import org.matrix.vector.manager.ui.screens.home.DiagnosticPage
 import org.matrix.vector.ui.store.TonalCard
 
@@ -53,12 +49,15 @@ fun CanaryScreen(
     DiagnosticPage(
         title = stringResource(R.string.settings_canary),
         onNavigateBack = onNavigateBack,
-        actions = {
-            DiagnosticAction(Icons.AutoMirrored.Rounded.OpenInNew, R.string.canary_open_actions) {
-                onOpenUrl(GitHubRepository.CANARY_URL)
-            }
-        },
     ) {
+        item("overview") { Preamble(board.overview) }
+        item("actions") {
+            TonalCard {
+                CanaryAction(R.string.update_title, onOpenUpdates)
+                Divider()
+                CanaryAction(R.string.canary_open_actions) { onOpenUrl(GitHubRepository.CANARY_URL) }
+            }
+        }
         when {
             !board.loaded || (board.refreshing && board.items.isEmpty()) -> item("loading") {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
@@ -72,7 +71,6 @@ fun CanaryScreen(
                 }
             }
             else -> {
-                item("overview") { Preamble(board.overview) }
                 if (!board.refreshing && board.historyUnavailable) {
                     item("history-unavailable") {
                         CanaryCard(R.string.settings_canary, stringResource(R.string.canary_history_unavailable)) {
@@ -101,24 +99,34 @@ fun CanaryScreen(
                 }
             }
         }
-        item("updates") {
-            Button(text = stringResource(R.string.update_title), onClick = onOpenUpdates)
-        }
     }
+}
+
+@Composable
+private fun CanaryAction(title: Int, onClick: () -> Unit) {
+    Item(onClick = onClick, trailing = { CanaryArrow() }) {
+        Text(text = stringResource(title), kind = CouiTextKind.ItemTitle)
+    }
+}
+
+@Composable
+private fun CanaryArrow() {
+    Image(CouiIcons.Outlined.Next, null, Modifier.size(20.dp),
+        colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurfaceVariant))
 }
 
 @Composable
 private fun Preamble(overview: CanaryOverview) {
     CanaryCard(R.string.canary_what_title, stringResource(R.string.canary_what_body)) {
         val position = when {
-            overview.installedVersionCode <= 0 -> stringResource(R.string.settings_unavailable)
+            overview.installedVersionCode <= 0 -> null
             overview.ahead && !overview.onCanary -> stringResource(R.string.canary_after_release)
             overview.ahead -> stringResource(R.string.canary_ahead)
             overview.diverged -> stringResource(R.string.canary_diverged)
             !overview.behind -> stringResource(R.string.canary_current)
             else -> pluralStringResource(R.plurals.canary_since_commits, overview.commitsAhead, overview.commitsAhead)
         }
-        Text(text = position, kind = CouiTextKind.ItemTitle, color = CouiTheme.colorScheme.accentOnSurface)
+        position?.let { Text(text = it, kind = CouiTextKind.ItemSummary, color = CouiTheme.colorScheme.onSurfaceVariant) }
         if (overview.behind && overview.fixed.isNotEmpty()) {
             Text(
                 text = pluralStringResource(R.plurals.canary_fixed_since, overview.fixed.size, overview.fixed.size),
@@ -151,20 +159,15 @@ private fun BuildCard(span: CanarySpan, onInstall: (Long) -> Unit, onOpenUrl: (S
                 }
             },
             trailing = {
-                Image(CouiIcons.Outlined.Next, null, Modifier.size(20.dp),
-                    colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurfaceVariant))
+                val number = span.head?.pullRequest
+                if (number == null) CanaryArrow()
+                else Button(text = "#$number", style = CouiButtonStyle.Transparent,
+                    onClick = { onOpenUrl("${GitHubRepository.REPO_URL}/pull/$number") })
             },
         ) {
             Column {
                 Text(text = stringResource(R.string.canary_build, release.versionCode), kind = CouiTextKind.ItemTitle)
                 status?.let { Text(text = it, kind = CouiTextKind.ItemSummary, color = CouiTheme.colorScheme.accentOnSurface) }
-            }
-        }
-        span.head?.pullRequest?.let { number ->
-            Divider()
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.End) {
-                Button(text = "#$number", style = CouiButtonStyle.Transparent,
-                    onClick = { onOpenUrl("${GitHubRepository.REPO_URL}/pull/$number") })
             }
         }
     }

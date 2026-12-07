@@ -25,9 +25,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.RadioButtonChecked
-import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
@@ -37,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -45,10 +45,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.icons.CouiIcons
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Item
 import com.itos.coui.layout.Scaffold
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.Menu
+import com.itos.coui.menu.couiMenuAnchor
+import com.itos.coui.menu.rememberCouiMenuAnchor
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text
@@ -153,26 +159,34 @@ fun FrameworkUpdateScreen(
                 ValueRow(stringResource(R.string.info_framework_version), installedVersion ?: unavailable)
                 Divider()
                 ValueRow(stringResource(R.string.update_build_stamp), installedStamp?.takeIf { it.isNotBlank() } ?: unavailable)
+                Divider()
+                ValueRow(
+                    stringResource(UiR.string.store_group_channel),
+                    release?.let { channelLabel(it) } ?: unavailable,
+                    titleDetail = release?.let { it.title.ifBlank { it.tag } },
+                )
             }
             if (showLog) {
                 TonalCard(Modifier.weight(1f)) { InstallLog(lines, flash is FlashStep.Done || flash is FlashStep.Failed) }
             } else {
-                release?.let { selected ->
-                    TonalCard {
-                        ValueRow(selected.title.ifBlank { selected.tag }, channelLabel(selected))
-                    }
-                }
-                TonalCard(Modifier.weight(1f, fill = false)) {
-                    val notes = release?.notesMarkdown
-                    val html = remember(notes) { notes?.takeIf { it.isNotBlank() }?.let { releaseMarkdownToHtml(it, GitHubRepository.REPO_URL) } }
+                val notes = release?.notesMarkdown
+                val html = remember(notes) { notes?.takeIf { it.isNotBlank() }?.let { releaseMarkdownToHtml(it, GitHubRepository.REPO_URL) } }
+                val hasNotes = !retrying && update.catalogStatus != CatalogStatus.Pending && html != null
+                TonalCard(if (hasNotes) Modifier.weight(1f) else Modifier) {
                     if (retrying || update.catalogStatus == CatalogStatus.Pending) {
                         CircularProgressIndicator(modifier = Modifier.padding(16.dp))
                     } else if (html != null) {
+                        val http = ServiceLocator.http
+                        Text(
+                            text = stringResource(UiR.string.store_release_notes),
+                            kind = CouiTextKind.ItemTitle,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                        )
                         StoreHtmlPane(
                             html = html,
-                            modifier = Modifier.fillMaxSize().padding(8.dp),
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
                             onOpenUrl = onOpenUrl,
-                            fetchSubresource = { fetchStoreSubresource(ServiceLocator.http, it) },
+                            fetchSubresource = remember(http) { { fetchStoreSubresource(http, it) } },
                             contextForWebView = { context, dark -> context.forWebView(dark) },
                         )
                     } else {
@@ -195,8 +209,11 @@ fun FrameworkUpdateScreen(
 }
 
 @Composable
-private fun ValueRow(title: String, value: String) {
-    Item(summary = { Text(text = value, kind = CouiTextKind.ItemSummary) }) {
+private fun ValueRow(title: String, value: String, titleDetail: String? = null) {
+    Item(summary = {
+        val detail = if (titleDetail == null) value else "$titleDetail · $value"
+        Text(text = detail, kind = CouiTextKind.ItemSummary, color = CouiTheme.colorScheme.onSurfaceVariant)
+    }) {
         Text(text = title, kind = CouiTextKind.ItemTitle)
     }
 }
@@ -265,25 +282,15 @@ private fun UpdateControls(
                 Button(text = stringResource(R.string.retry), enabled = canFlash, onClick = onFlash)
             }
             FlashStep.Idle -> {
-                if (zips.size > 1) {
-                    Column {
-                        zips.sortedBy { it.variant.ordinal }.forEachIndexed { index, zip ->
-                            if (index > 0) Divider()
-                            Item(
-                                onClick = { onChoose(zip.variant) },
-                                summary = { Text(text = formatSize(zip.sizeInBytes), kind = CouiTextKind.ItemSummary) },
-                                trailing = { SelectionIcon(zip == chosen) },
-                            ) { Text(text = variantLabel(zip), kind = CouiTextKind.ItemTitle) }
-                        }
-                    }
-                    val reason = when (chosen?.variant) {
+                if (chosen != null) {
+                    VariantRow(zips, chosen, onChoose)
+                    val reason = when (chosen.variant) {
                         ZipVariant.Release -> UiR.string.update_variant_release_why
                         ZipVariant.Debug -> UiR.string.update_variant_debug_why
                         else -> null
                     }
                     reason?.let { Text(text = stringResource(it), kind = CouiTextKind.ItemSummary) }
                 }
-                root.label()?.let { Text(text = it, kind = CouiTextKind.ItemSummary) }
                 if (diverged) Text(text = stringResource(R.string.update_diverged), kind = CouiTextKind.ItemSummary)
                 if (direction == ReleaseDirection.Older) {
                     Text(text = stringResource(R.string.update_rollback_warning), kind = CouiTextKind.ItemSummary)
@@ -295,15 +302,48 @@ private fun UpdateControls(
                         ReleaseDirection.Older -> R.string.update_rollback
                     }
                     Button(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.align(Alignment.End),
                         text = stringResource(label),
                         style = CouiButtonStyle.Primary,
                         enabled = canFlash,
+                        colors = CouiButtonDefaults.primaryColors().copy(
+                            disabledContent = CouiTheme.colorScheme.onSurfaceVariant,
+                        ),
                         onClick = onFlash,
                     )
                 }
+                root.label()?.let { Text(text = it, kind = CouiTextKind.ItemSummary) }
             }
         }
+    }
+}
+
+@Composable
+private fun VariantRow(zips: List<CanaryArtifact>, chosen: CanaryArtifact, onChoose: (ZipVariant) -> Unit) {
+    val anchor = rememberCouiMenuAnchor()
+    var expanded by remember { mutableStateOf(false) }
+    val hasChoices = zips.size > 1
+    Item(
+        modifier = Modifier.couiMenuAnchor(anchor),
+        onClick = if (hasChoices) ({ anchor.open { expanded = true } }) else null,
+        trailing = {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(text = formatSize(chosen.sizeInBytes), kind = CouiTextKind.ItemSummary)
+                if (hasChoices) Image(CouiIcons.Outlined.Next, null, Modifier.size(20.dp),
+                    colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurfaceVariant))
+            }
+        },
+    ) { Text(text = variantLabel(chosen), kind = CouiTextKind.ItemTitle) }
+    if (hasChoices) {
+        Menu(
+            anchor = anchor,
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            items = zips.sortedBy { it.variant.ordinal }.map { zip ->
+                CouiMenuItem(zip.variant, "${variantLabel(zip)} · ${formatSize(zip.sizeInBytes)}", selected = zip == chosen)
+            },
+            onItemClick = { expanded = false; onChoose(it.value) },
+        )
     }
 }
 
@@ -349,24 +389,18 @@ private fun VersionsSheet(
                         .joinToString("  ·  ")
                     Item(
                         onClick = { onSelect(release); visible.value = false },
-                        icon = { SelectionIcon(release.tag == selected?.tag) },
+                        trailing = {
+                            if (release.tag == selected?.tag) {
+                                Image(Icons.Rounded.Check, null, Modifier.size(20.dp),
+                                    colorFilter = ColorFilter.tint(CouiTheme.colorScheme.accentOnSurface))
+                            }
+                        },
                         summary = { Text(text = detail, kind = CouiTextKind.ItemSummary) },
                     ) { Text(text = release.title.ifBlank { release.tag }, kind = CouiTextKind.ItemTitle) }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun SelectionIcon(selected: Boolean) {
-    val colors = CouiTheme.colorScheme
-    Image(
-        if (selected) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked,
-        contentDescription = null,
-        modifier = Modifier.size(20.dp),
-        colorFilter = ColorFilter.tint(if (selected) colors.accentOnSurface else colors.onSurfaceVariant),
-    )
 }
 
 @Composable
