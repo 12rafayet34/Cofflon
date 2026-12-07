@@ -25,6 +25,7 @@ import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiColor
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.theme.LocalCouiTextStyle
+import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.LargeTopAppBar
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,6 +44,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.toggleable
@@ -73,6 +75,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
@@ -113,6 +118,7 @@ import org.matrix.vector.ui.components.CouiSearchField
 import org.matrix.vector.ui.show
 import org.matrix.vector.manager.ui.components.PackageActionResult
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import org.matrix.vector.ui.navigation.LocalPanelNavigationHeight
 
@@ -247,6 +253,11 @@ fun ModulesScreen(
 
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val currentPage = pagerState.currentPage.coerceAtMost(tabs.lastIndex.coerceAtLeast(0))
+    val listStates = tabs.map { tab -> key(tab.user.id) { rememberLazyListState() } }
+    val scrollBehavior = CouiTopAppBarDefaults.exitUntilCollapsedScrollBehavior {
+        listStates.getOrNull(currentPage)?.let { it.canScrollBackward || it.canScrollForward } == true
+    }
+    val density = LocalDensity.current
     val barHeight = LocalPanelNavigationHeight.current
     CouiScaffold(
         modifier = Modifier.windowInsetsPadding(rememberCouiImeInsets()),
@@ -264,13 +275,17 @@ fun ModulesScreen(
                         }
                     },
                     windowInsets = moduleBarInsets,
+                    scrollBehavior = scrollBehavior,
                 )
                 CouiSearchField(query, viewModel::setQuery, stringResource(R.string.modules_search_hint))
             }
         },
         floatingActionButton = { SharedSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) },
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding).fillMaxSize()) {
+        val contentPadding = remember(scrollBehavior.state, innerPadding, density) {
+            scrollBehavior.state.contentPadding(innerPadding, density)
+        }
+        Column(modifier = Modifier.padding(contentPadding).consumeWindowInsets(innerPadding).fillMaxSize()) {
             if (selection.isNotEmpty()) {
                 SelectionBar(
                     count = selection.size,
@@ -361,7 +376,8 @@ fun ModulesScreen(
               ) {
                 val modules = tabs[page].modules
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    state = listStates[page],
+                    modifier = Modifier.fillMaxSize().nestedScroll(scrollBehavior.nestedScrollConnection),
                     contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 20.dp + barHeight),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
@@ -536,20 +552,23 @@ private fun ModuleRow(
 ) {
     val colors = CouiTheme.colorScheme
     val incompatible = facts?.incompatible == true
+    val loadFailure = facts?.loadFailure
+    val enabled = module.isEnabled
     val error = if (CouiTheme.isDark) CouiColor.Night.RED else CouiColor.Day.RED
+    val summaryColor = if (enabled) colors.onSurfaceVariant.copy(alpha = 0.66f) else colors.onSurfaceVariant
+    val iconFilter = remember { ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }) }
 
     val nameColor by
         animateColorAsState(
             when {
-                incompatible -> error
-                module.isEnabled -> colors.onSurface
+                incompatible || loadFailure != null -> error
+                enabled -> colors.onSurface
                 else -> colors.onSurfaceVariant
             },
             label = "moduleNameColor",
         )
 
     val brokenSince = facts?.apiBrokenSince
-    val loadFailure = facts?.loadFailure
     val note: (@Composable () -> Unit)? =
         if (loadFailure != null) {
             {
@@ -586,7 +605,7 @@ private fun ModuleRow(
                 CouiText(
                     text = stringResource(R.string.modules_api_behind, module.apiVersion, brokenSince),
                     kind = CouiTextKind.ItemSummary,
-                    color = colors.onSurfaceVariant,
+                    color = summaryColor,
                 )
             }
         } else null
@@ -603,7 +622,10 @@ private fun ModuleRow(
                     modifier = Modifier.clip(CouiPageDefaults.shape).combinedClickable(
                         onClick = onIconClick, onLongClick = onLongClick, role = Role.Checkbox,
                         onClickLabel = stringResource(R.string.modules_select_module),
-                    ),
+                    ).then(if (enabled) Modifier else Modifier.graphicsLayer {
+                        colorFilter = iconFilter
+                        alpha = 0.8f
+                    }),
                     size = 48.dp,
                 )
                 Column(Modifier.weight(1f).align(Alignment.CenterVertically)) {
@@ -618,7 +640,7 @@ private fun ModuleRow(
                         modifier = if (hasUpdate) Modifier.clickable(onClick = onOpenStore) else Modifier,
                         text = stringResource(R.string.modules_card_version, module.versionName.ifBlank { "—" }, module.versionCode),
                         kind = CouiTextKind.ItemSummary,
-                        color = if (hasUpdate) CouiTheme.colorScheme.accentOnSurface else CouiTheme.colorScheme.onSurfaceVariant,
+                        color = if (hasUpdate) colors.accentOnSurface else summaryColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -633,11 +655,12 @@ private fun ModuleRow(
                         module.declaresApiVersion -> "API ${module.apiVersion}"
                         else -> "API ?"
                     },
+                    muted = !enabled,
                 )
             }
             if (module.description.isNotBlank()) {
                 CouiText(text = module.description, kind = CouiTextKind.ItemSummary,
-                    color = CouiTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    color = summaryColor, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             note?.invoke()
         }

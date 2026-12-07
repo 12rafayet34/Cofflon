@@ -65,14 +65,15 @@ internal fun ModuleIconButton(
 }
 
 @Composable
-internal fun ModulePill(label: String) {
+internal fun ModulePill(label: String, muted: Boolean = false) {
     val colors = CouiTheme.colorScheme
+    val background = if (muted) colors.onSurfaceVariant.copy(alpha = 0.06f) else colors.accent.copy(alpha = 0.12f)
     Text(
-        modifier = Modifier.background(colors.accent.copy(alpha = 0.12f), CouiCapsuleShape)
+        modifier = Modifier.background(background, CouiCapsuleShape)
             .padding(horizontal = 7.dp, vertical = 2.dp),
         text = label,
         kind = CouiTextKind.GroupTitle,
-        color = colors.accentOnSurface,
+        color = if (muted) colors.onSurfaceVariant.copy(alpha = 0.62f) else colors.accentOnSurface,
         maxLines = 1,
     )
 }

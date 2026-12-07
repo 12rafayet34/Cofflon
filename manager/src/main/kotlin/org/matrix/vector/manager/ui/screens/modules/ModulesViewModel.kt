@@ -85,7 +85,6 @@ data class ModuleFacts(
     val scopeFramework: Boolean = false,
 )
 
-/** How the list is ordered. Only [EnabledFirst] groups into sections; the others are flat. */
 enum class ModuleSort {
     EnabledFirst,
     Name,
@@ -184,12 +183,12 @@ class ModulesViewModel(
      * discovered list, so enabling a module updates one flow and every screen showing it agrees.
      */
     val userModulesTabs: StateFlow<List<UserModulesState>> =
-        combine(_discovered, moduleRepository.enabledModulesState, _query, _filter, _sort) {
+        combine(_discovered, moduleRepository.enabledModulesState, _query, _filter, _sort.combine(_facts, ::comparatorFor)) {
                 tabs,
                 enabled,
                 query,
                 filter,
-                sort ->
+                comparator ->
                 tabs.map { tab ->
                     tab.copy(
                         modules =
@@ -208,7 +207,7 @@ class ModulesViewModel(
                                         }
                                     matchesQuery && matchesFilter
                                 }
-                                .sortedWith(comparatorFor(sort))
+                                .sortedWith(comparator)
                     )
                 }
             }
@@ -218,26 +217,17 @@ class ModulesViewModel(
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /**
-     * Reach is read from the facts map rather than the module, because it arrives after the list
-     * does — sorting by it before it loads would reshuffle the list under the user's finger.
-     */
-    private fun comparatorFor(sort: ModuleSort): Comparator<InstalledModule> =
-        when (sort) {
-            // Active first: the list's first job is to say what is running.
-            ModuleSort.EnabledFirst ->
-                compareByDescending<InstalledModule> { it.isEnabled }
-                    .thenBy { it.appName.lowercase() }
-            ModuleSort.Name -> compareBy { it.appName.lowercase() }
-            ModuleSort.RecentlyUpdated ->
-                compareByDescending<InstalledModule> { it.lastUpdateTime }
-                    .thenBy { it.appName.lowercase() }
-            ModuleSort.WidestScope ->
-                compareByDescending<InstalledModule> {
-                        _facts.value[ModuleKey(it.packageName, it.userId)]?.scopeCount ?: -1
-                    }
-                    .thenBy { it.appName.lowercase() }
+    private fun comparatorFor(sort: ModuleSort, facts: Map<ModuleKey, ModuleFacts>): Comparator<InstalledModule> {
+        val enabledFirst = compareByDescending<InstalledModule> { it.isEnabled }
+        val comparator = when (sort) {
+            ModuleSort.EnabledFirst, ModuleSort.Name -> enabledFirst
+            ModuleSort.RecentlyUpdated -> enabledFirst.thenByDescending { it.lastUpdateTime }
+            ModuleSort.WidestScope -> enabledFirst.thenByDescending {
+                facts[ModuleKey(it.packageName, it.userId)]?.scopeCount ?: -1
+            }
         }
+        return comparator.thenBy { it.appName.lowercase() }
+    }
 
     init {
         loadModules()
