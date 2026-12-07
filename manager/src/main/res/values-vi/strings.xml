@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">Tiến tới</string>
+    <string name="web_load_failed">Không thể tải trang</string>
 
     <string name="nav_home">Trang chính</string>
     <string name="nav_modules">Mô-đun</string>

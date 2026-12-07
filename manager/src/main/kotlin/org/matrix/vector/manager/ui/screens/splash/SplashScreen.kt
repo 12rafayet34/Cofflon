@@ -3,11 +3,10 @@ package org.matrix.vector.manager.ui.screens.splash
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -19,10 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.itos.coui.theme.CouiTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
 import org.matrix.vector.manager.R
@@ -90,14 +89,13 @@ fun WingedVictory() {
     Box(
         modifier =
             Modifier.fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
+                .background(CouiTheme.colorScheme.background)
                 .semantics { contentDescription = appName },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
+        Image(
             painter = painterResource(id = R.drawable.ic_winged_victory),
             contentDescription = null,
-            tint = Color.Unspecified,
             // The drawable is a 108dp square whose figure runs nearly the full height of its
             // viewport, so it is given 92% of both dimensions and fitted inside — which keeps its
             // proportions in portrait and landscape without stretching or clipping.

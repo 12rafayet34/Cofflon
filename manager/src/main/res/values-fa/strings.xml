@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">جلو</string>
+    <string name="web_load_failed">صفحه بارگیری نشد</string>
 
     <string name="nav_home">خانه</string>
     <string name="nav_modules">ماژول‌ها</string>

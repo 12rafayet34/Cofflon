@@ -4,6 +4,8 @@
   code, the same way it keeps values-in for Indonesian, and a values-he folder is never matched.
 -->
 <resources>
+    <string name="web_forward">קדימה</string>
+    <string name="web_load_failed">לא ניתן לטעון את הדף</string>
 
     <string name="nav_home">בית</string>
     <string name="nav_modules">מודולים</string>

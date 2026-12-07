@@ -4,6 +4,8 @@
   code for Indonesian, and a values-id folder is never matched at runtime.
 -->
 <resources>
+    <string name="web_forward">Maju</string>
+    <string name="web_load_failed">Halaman tidak dapat dimuat</string>
 
     <string name="nav_home">Beranda</string>
     <string name="nav_modules">Modul</string>

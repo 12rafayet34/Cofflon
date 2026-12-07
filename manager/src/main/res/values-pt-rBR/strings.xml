@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">Avançar</string>
+    <string name="web_load_failed">Não foi possível carregar a página</string>
 
     <string name="nav_home">Início</string>
     <string name="nav_modules">Módulos</string>

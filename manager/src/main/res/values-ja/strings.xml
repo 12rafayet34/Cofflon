@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">進む</string>
+    <string name="web_load_failed">ページを読み込めませんでした</string>
 
     <string name="nav_home">ホーム</string>
     <string name="nav_modules">モジュール</string>

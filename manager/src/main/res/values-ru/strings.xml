@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">Вперёд</string>
+    <string name="web_load_failed">Не удалось загрузить страницу</string>
     <string name="nav_home">Главная</string>
     <string name="nav_modules">Модули</string>
     <string name="about_title">О программе</string>

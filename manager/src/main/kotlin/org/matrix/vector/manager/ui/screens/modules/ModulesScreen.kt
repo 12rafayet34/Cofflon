@@ -771,7 +771,7 @@ private fun ModuleListItem(
     onSelect: () -> Unit,
     onAction: (PackageActionResult) -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
+    val actionSheet = remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
 
     ModuleRow(
@@ -790,22 +790,20 @@ private fun ModuleListItem(
         },
         onLongClick = {
             haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-            menuOpen = true
+            actionSheet.value = true
         },
     )
 
-    if (menuOpen) {
-        PackageActionSheet(
-            packageName = module.packageName,
-            userId = module.userId,
-            appName = module.appName,
-            applicationInfo = module.applicationInfo,
-            isModule = true,
-            onDismiss = { menuOpen = false },
-            onResult = onAction,
-            onOpenStore = { onOpenStore() },
-        )
-    }
+    PackageActionSheet(
+        visible = actionSheet,
+        packageName = module.packageName,
+        userId = module.userId,
+        appName = module.appName,
+        applicationInfo = module.applicationInfo,
+        isModule = true,
+        onResult = onAction,
+        onOpenStore = { onOpenStore() },
+    )
 }
 
 

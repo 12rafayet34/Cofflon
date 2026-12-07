@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">İleri</string>
+    <string name="web_load_failed">Sayfa yüklenemedi</string>
 
     <string name="nav_home">Ana sayfa</string>
     <string name="nav_modules">Modüller</string>

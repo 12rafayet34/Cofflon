@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">前進</string>
+    <string name="web_load_failed">無法載入網頁</string>
 
     <string name="nav_home">主畫面</string>
     <string name="nav_modules">模組</string>

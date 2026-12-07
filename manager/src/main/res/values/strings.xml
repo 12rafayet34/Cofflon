@@ -8,6 +8,8 @@
   being rewritten. Nothing user-visible may be hard-coded in a composable.
 -->
 <resources>
+    <string name="web_forward">Forward</string>
+    <string name="web_load_failed">Couldn’t load the page</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>

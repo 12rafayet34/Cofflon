@@ -50,15 +50,17 @@ internal fun ModuleIconButton(
     label: String,
     onClick: () -> Unit,
     tint: Color = CouiTheme.colorScheme.onSurface,
+    enabled: Boolean = true,
 ) {
     val interaction = remember { MutableInteractionSource() }
     Box(
         Modifier.size(CouiPageDefaults.rowMinHeight).clip(CouiCapsuleShape)
-            .couiButtonFeedback(CouiTheme.isDark, interaction, enabled = true)
-            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick),
+            .couiButtonFeedback(CouiTheme.isDark, interaction, enabled = enabled)
+            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Image(icon, label, Modifier.size(CouiPageDefaults.iconSize), colorFilter = ColorFilter.tint(tint))
+        val color = if (enabled) tint else CouiPageDefaults.themeColors().disabled
+        Image(icon, label, Modifier.size(CouiPageDefaults.iconSize), colorFilter = ColorFilter.tint(color))
     }
 }
 

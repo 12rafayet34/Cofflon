@@ -2,7 +2,6 @@ package org.matrix.vector.manager.ui.components
 
 import org.matrix.vector.ui.AppIcon
 import org.matrix.vector.ui.SnackbarTone
-import org.matrix.vector.ui.SharedAlertDialog
 import org.matrix.vector.ui.R as UiR
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -11,7 +10,6 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -19,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,31 +32,22 @@ import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -79,21 +67,31 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.matrix.vector.ui.ActionDrawerItem
+import com.itos.coui.button.CouiButtonDefaults
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogActionStyle
+import com.itos.coui.dialog.Dialog
+import com.itos.coui.effect.couiButtonFeedback
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Item
+import com.itos.coui.sheet.BottomSheet
+import com.itos.coui.switch.Switch
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
+import com.itos.coui.theme.CouiColor
+import com.itos.coui.theme.CouiTheme
 import org.matrix.vector.ui.store.ConfirmInstall
 import org.matrix.vector.ui.store.ReleaseAsset
 import org.matrix.vector.manager.data.repository.ModuleUpdateQueue
 import org.matrix.vector.ui.store.StoreChannel
 import org.matrix.vector.ui.store.releasesOn
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material3.TextButton
 import org.matrix.vector.manager.ui.screens.modules.ScopeViewModel
+import org.matrix.vector.manager.ui.screens.modules.ModuleIconButton
 import org.matrix.vector.manager.ui.screens.modules.ScopeViewModel.Companion.SYSTEM_FRAMEWORK_PACKAGE
 import org.matrix.vector.manager.di.ServiceLocator
-import org.matrix.vector.ui.theme.Mono
 
 /**
  * The actions the long-press sheet can offer, named so an order can outlive them.
@@ -137,15 +135,14 @@ data class PackageActionResult(
  * hook "just doesn't fire". It is slow and it is per-app, which is why it belongs on a long press
  * rather than in a settings screen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PackageActionSheet(
+    visible: MutableState<Boolean>,
     packageName: String,
     userId: Int,
     appName: String,
     applicationInfo: ApplicationInfo,
     isModule: Boolean,
-    onDismiss: () -> Unit,
     onResult: (PackageActionResult) -> Unit,
     /**
      * Where the module's store page is, when there is one to go to.
@@ -164,7 +161,9 @@ fun PackageActionSheet(
     // Asked once, when the sheet opens. Most modules have neither a companion nor a launcher entry,
     // and a row that exists only to report that it has nothing to do is worse than no row.
     var openable by remember(packageName, userId) { mutableStateOf<Boolean?>(null) }
-    LaunchedEffect(packageName, userId) {
+    LaunchedEffect(packageName, userId, visible.value) {
+        if (!visible.value) return@LaunchedEffect
+        openable = null
         openable =
             ServiceLocator.daemon
                 .findAppUi(packageName, userId, companionFirst = isModule)
@@ -176,6 +175,7 @@ fun PackageActionSheet(
     var confirmSoftReboot by remember { mutableStateOf(false) }
 
     var reordering by remember { mutableStateOf(false) }
+    val onDismiss = { visible.value = false }
 
     // Every user the device has, less the ones already holding this package. Asked of the
     // daemon about *this* package rather than filtered from a cached list, since each of those is
@@ -186,7 +186,9 @@ fun PackageActionSheet(
     // Not the framework: it is a scope target rather than an installed package, so there is no
     // install state for another user to be missing.
     if (!isSystemFramework) {
-        LaunchedEffect(packageName) {
+        LaunchedEffect(packageName, visible.value) {
+            if (!visible.value) return@LaunchedEffect
+            installTargets = emptyList()
             val daemonService = ServiceLocator.daemon
             val users =
                 daemonService
@@ -206,67 +208,9 @@ fun PackageActionSheet(
         }
     }
 
-    // Deliberately not `rememberCoroutineScope()`. Every action on this sheet dismisses it before
-    // it starts working, and the dismissal takes this composable out of the composition — which
-    // cancels the scope a composition remembered for it. The work launched into that scope then
-    // dies at the first `withContext` hop inside the daemon call, before the transaction is ever
-    // made, and dies quietly: no daemon call, no error branch, no snackbar, a button that did
-    // nothing. Worse, it is a race against the next frame rather than a reliable failure, so it
-    // reads as a flaky button. `appScope` belongs to the process and outlives the sheet.
+    // Actions must survive dismissal or removal of their package row.
     val scope = ServiceLocator.appScope
     val daemon = ServiceLocator.daemon
-
-    if (confirmSoftReboot) {
-        SharedAlertDialog(
-            onDismissRequest = { confirmSoftReboot = false },
-            icon = { Icon(Icons.Rounded.RestartAlt, contentDescription = null) },
-            title = { Text(stringResource(R.string.action_soft_reboot)) },
-            text = { Text(stringResource(R.string.action_soft_reboot_confirm)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmSoftReboot = false
-                        onDismiss()
-                        scope.launch(Dispatchers.Main) {
-                            daemon.softReboot().onFailure {
-                                logE("actions: soft reboot request failed", it)
-                            }
-                        }
-                    }
-                ) {
-                    Text(
-                        stringResource(R.string.action_soft_reboot),
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmSoftReboot = false }) {
-                    Text(stringResource(UiR.string.store_cancel))
-                }
-            },
-        )
-    }
-
-    val colors = MaterialTheme.colorScheme
-    // Every value left enabled, rather than dropping PartiallyExpanded: that stop is the only
-    // thing a drag on a sheet can *do* other than dismiss it, so a sheet taller than half the
-    // screen would open at full height and could not be made smaller.
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
-
-    // Never shorter than the stop it opens at.
-    //
-    // Material offers the PartiallyExpanded anchor only to a sheet taller than half its container
-    // and places it at exactly half. Three rows below wait on a binder call, so the sheet is first
-    // measured without them, lands short of that line and is given no anchor: it retargets to
-    // Expanded, the rows arrive mid-animation, and the correction lands as a snap. Measured at
-    // 1131px without them and 1483 with, against a stop at 1200. A floor at the stop makes the
-    // first target the one it keeps, whatever has answered by then. Dragging up is untouched.
-    val minSheetHeight =
-        with(LocalDensity.current) {
-            // One pixel past half, because the anchor is offered to a sheet *taller* than half.
-            (LocalWindowInfo.current.containerSize.height / 2 + 1).toDp()
-        }
 
     // `Dispatchers.Main` because [onResult] reaches a snackbar on the screen underneath, and
     // because that is the thread the composition scope this replaces used to resume on.
@@ -291,57 +235,70 @@ fun PackageActionSheet(
         )
     }
 
-    // A list rather than a confirmation, because the question is *which* user and there is no
-    // sensible default to preselect: on a device with a work profile and a private space, either
-    // may be the one meant.
-    if (choosingUser) {
-        SharedAlertDialog(
-            onDismissRequest = { choosingUser = false },
-            icon = { Icon(Icons.Rounded.PersonAdd, contentDescription = null) },
-            title = { Text(stringResource(R.string.action_install_other_user)) },
-            text = {
-                Column {
-                    Text(
-                        stringResource(
-                            if (isModule) R.string.action_install_other_user_prompt
-                            else R.string.action_install_other_user_prompt_app
-                        )
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    // A row rather than a text button: a profile is recognised by its picture
-                    // before its name.
-                    installTargets.forEach { target ->
-                        val label = target.name ?: target.id.toString()
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .clip(MaterialTheme.shapes.large)
-                                    .clickable { choosingUser = false; install(target, label) }
-                                    .padding(horizontal = 8.dp, vertical = 10.dp),
-                        ) {
-                            UserAvatar(userId = target.id, name = label)
-                            Spacer(Modifier.width(16.dp))
-                            Text(text = label, modifier = Modifier.weight(1f))
+    BottomSheet(
+        visible = visible,
+        onDismissRequest = onDismiss,
+        showDragHandle = true,
+        nestedScrollEnabled = true,
+    ) {
+    LocalizedOverlay {
+        val colors = CouiTheme.colorScheme
+        val error = if (CouiTheme.isDark) CouiColor.Night.RED else CouiColor.Day.RED
+
+        LaunchedEffect(visible.value) {
+            if (visible.value) {
+                reordering = false
+                confirmSoftReboot = false
+                choosingUser = false
+            }
+        }
+
+        Dialog(
+            visible = confirmSoftReboot,
+            onDismissRequest = { confirmSoftReboot = false },
+            title = stringResource(R.string.action_soft_reboot),
+            message = stringResource(R.string.action_soft_reboot_confirm),
+            confirmAction = CouiDialogAction(
+                text = stringResource(R.string.action_soft_reboot),
+                style = CouiDialogActionStyle.Primary,
+                colors = CouiButtonDefaults.primaryColors(error),
+                onClick = {
+                    confirmSoftReboot = false
+                    onDismiss()
+                    scope.launch(Dispatchers.Main) {
+                        daemon.softReboot().onFailure {
+                            logE("actions: soft reboot request failed", it)
                         }
                     }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                TextButton(onClick = { choosingUser = false }) {
-                    Text(stringResource(UiR.string.store_cancel))
-                }
-            },
+                },
+            ),
+            dismissAction = CouiDialogAction(stringResource(UiR.string.store_cancel), { confirmSoftReboot = false }),
         )
-    }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.heightIn(min = minSheetHeight),
-        sheetState = sheetState,
-    ) {
-LocalizedOverlay {
+        Dialog(
+            visible = choosingUser,
+            onDismissRequest = { choosingUser = false },
+            title = stringResource(R.string.action_install_other_user),
+            message = stringResource(
+                if (isModule) R.string.action_install_other_user_prompt
+                else R.string.action_install_other_user_prompt_app
+            ),
+            actionRows = listOf(listOf(CouiDialogAction(stringResource(UiR.string.store_cancel), { choosingUser = false }))),
+        ) {
+            installTargets.forEach { target ->
+                val label = target.name ?: target.id.toString()
+                Item(
+                    icon = { UserAvatar(userId = target.id, name = label) },
+                    iconSize = 36.dp,
+                    onClick = {
+                        choosingUser = false
+                        install(target, label)
+                    },
+                ) {
+                    Text(text = label, kind = CouiTextKind.ItemTitle)
+                }
+            }
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 12.dp),
@@ -352,13 +309,13 @@ LocalizedOverlay {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = appName,
-                    style = MaterialTheme.typography.titleMedium,
+                    kind = CouiTextKind.SheetTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = ScopeViewModel.displayPackageName(packageName),
-                    style = Mono,
+                    kind = CouiTextKind.ItemSummary,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -369,24 +326,16 @@ LocalizedOverlay {
             // The framework's has one row and no use for this. Deliberately not `rows.size`: the
             // list is filled below this point, so reading it here sees the previous composition.
             if (!isSystemFramework) {
-                IconButton(onClick = { reordering = !reordering }) {
-                    Icon(
-                        if (reordering) Icons.Rounded.Check else Icons.Rounded.SwapVert,
-                        // The check means "finished", not "reorder", and a screen reader reads
-                        // only this. `panels_done` is the same word the navigation bar's own
-                        // reorder ends on, and is already translated.
-                        contentDescription =
-                            stringResource(
-                                if (reordering) UiR.string.panels_done
-                                else R.string.action_reorder
-                            ),
-                        tint = if (reordering) colors.primary else colors.onSurfaceVariant,
-                    )
-                }
+                ModuleIconButton(
+                    icon = if (reordering) Icons.Rounded.Check else Icons.Rounded.SwapVert,
+                    label = stringResource(if (reordering) UiR.string.panels_done else R.string.action_reorder),
+                    tint = if (reordering) colors.accentOnSurface else colors.onSurfaceVariant,
+                    onClick = { reordering = !reordering },
+                )
             }
         }
 
-        HorizontalDivider(Modifier.padding(horizontal = 24.dp))
+        Divider(Modifier.padding(horizontal = 24.dp))
         Spacer(Modifier.height(4.dp))
 
         if (isModule) {
@@ -416,6 +365,7 @@ LocalizedOverlay {
         row(ActionId.Open, !isSystemFramework && openable == true) {
         ActionDrawerItem(
             icon = Icons.AutoMirrored.Rounded.Launch,
+            enabled = !reordering,
             title =
                 stringResource(
                     if (isModule) R.string.action_open_companion else R.string.action_launch
@@ -444,7 +394,7 @@ LocalizedOverlay {
         }
 
         row(ActionId.AppInfo, !isSystemFramework) {
-        ActionDrawerItem(icon = Icons.Rounded.Info, title = stringResource(R.string.action_app_info)) {
+        ActionDrawerItem(icon = Icons.Rounded.Info, title = stringResource(R.string.action_app_info), enabled = !reordering) {
             finish {
                 val intent =
                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -483,7 +433,8 @@ LocalizedOverlay {
                 icon = Icons.Rounded.RestartAlt,
                 title = stringResource(R.string.action_soft_reboot),
                 subtitle = stringResource(R.string.action_soft_reboot_summary),
-                tint = colors.error,
+                tint = error,
+                enabled = !reordering,
             ) {
                 confirmSoftReboot = true
             }
@@ -493,6 +444,7 @@ LocalizedOverlay {
             ActionDrawerItem(
                 icon = Icons.Rounded.Stop,
                 title = stringResource(R.string.action_force_stop),
+                enabled = !reordering,
             ) {
                 finish {
                     val result =
@@ -521,7 +473,8 @@ LocalizedOverlay {
                 icon = Icons.Rounded.Bolt,
                 title = stringResource(R.string.action_optimize),
                 subtitle = stringResource(R.string.action_optimize_summary),
-                tint = colors.primary,
+                tint = colors.accentOnSurface,
+                enabled = !reordering,
             ) {
                 finish {
                     // Slow — this recompiles the app — so the caller is told it started and told
@@ -562,18 +515,20 @@ LocalizedOverlay {
                         if (isModule) R.string.action_install_other_user_summary
                         else R.string.action_install_other_user_summary_app
                     ),
-                tint = colors.primary,
+                tint = colors.accentOnSurface,
+                enabled = !reordering,
             ) {
                 choosingUser = true
             }
         }
 
         row(ActionId.Uninstall, isModule) {
-            HorizontalDivider(Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
+            Divider(Modifier.padding(horizontal = 24.dp, vertical = 4.dp))
             ActionDrawerItem(
                 icon = Icons.Rounded.Delete,
                 title = stringResource(R.string.action_uninstall),
-                tint = colors.error,
+                tint = error,
+                enabled = !reordering,
             ) {
                 finish {
                     val result = daemon.uninstallPackage(packageName, userId)
@@ -658,42 +613,45 @@ private fun ColumnScope.OrderedActions(
             // its own divider -- and a Box would stack them on top of one another. Narrowed by
             // the width of the two buttons, so a long subtitle wraps clear of them rather than
             // running underneath; the row reflowing is also what says the mode is on.
-            Column(Modifier.padding(end = 96.dp)) { draw() }
-            // The row keeps its own look and is only made inert: this box swallows the tap it
-            // would otherwise take, since here a tap belongs to the arrows.
-            Box(
-                Modifier.matchParentSize()
-                    // No semantics of its own: it exists to swallow a touch, and an unlabelled
-                    // button announced over every row would be noise to a screen reader.
-                    .clearAndSetSemantics {}
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                    ) {}
-            )
+            Column(Modifier.padding(end = CouiPageDefaults.rowMinHeight * 2 + 12.dp)) { draw() }
             Row(
                 modifier = Modifier.padding(end = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = { move(id, -1) }, enabled = index > 0) {
-                    Icon(
-                        Icons.Rounded.KeyboardArrowUp,
-                        contentDescription = stringResource(R.string.action_move_up),
-                    )
-                }
-                IconButton(onClick = { move(id, 1) }, enabled = index < order.lastIndex) {
-                    Icon(
-                        Icons.Rounded.KeyboardArrowDown,
-                        contentDescription = stringResource(R.string.action_move_down),
-                    )
-                }
+                ModuleIconButton(Icons.Rounded.KeyboardArrowUp, stringResource(R.string.action_move_up), { move(id, -1) }, enabled = index > 0)
+                ModuleIconButton(Icons.Rounded.KeyboardArrowDown, stringResource(R.string.action_move_down), { move(id, 1) }, enabled = index < order.lastIndex)
             }
         }
     }
 }
 
+@Composable
+private fun ActionDrawerItem(
+    icon: ImageVector,
+    title: String,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier,
+    tint: Color = CouiTheme.colorScheme.onSurfaceVariant,
+    enabled: Boolean = true,
+    trailing: @Composable () -> Unit = {},
+    onClick: (() -> Unit)? = null,
+) {
+    val colors = CouiPageDefaults.themeColors()
+    val error = if (CouiTheme.isDark) CouiColor.Night.RED else CouiColor.Day.RED
+    Item(
+        modifier = modifier,
+        enabled = enabled,
+        onClick = onClick,
+        icon = { Image(icon, null, Modifier.size(CouiPageDefaults.iconSize), colorFilter = ColorFilter.tint(tint)) },
+        summary = { if (subtitle != null) Text(text = subtitle, kind = CouiTextKind.ItemSummary, color = colors.summary) },
+        trailing = trailing,
+    ) {
+        Text(text = title, kind = CouiTextKind.ItemTitle, color = if (tint == error) error else colors.title)
+    }
+}
+
 /**
- * One setting, in the same shape — the shared [ActionDrawerItem] disc layout — as the actions it
+ * One setting, in the same shape as the actions it
  * sits among.
  *
  * Not an [ActionDrawerItem] click: a switch row has to announce itself to a screen reader as a
@@ -709,17 +667,20 @@ private fun ActionToggleRow(
     onCheckedChange: (Boolean) -> Unit,
     subtitle: String? = null,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     ActionDrawerItem(
         icon = icon,
         title = title,
         subtitle = subtitle,
         modifier =
-            Modifier.toggleable(
+            Modifier.couiButtonFeedback(CouiTheme.isDark, interaction, enabled = true, list = true).toggleable(
                 value = checked,
+                interactionSource = interaction,
+                indication = null,
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
             ),
-        trailing = { Switch(checked = checked, onCheckedChange = null) },
+        trailing = { Switch(checked = checked, onCheckedChange = null, interactionSource = interaction) },
     )
 }
 
@@ -750,7 +711,7 @@ private fun ModuleUpdateSection(
     onDismiss: () -> Unit,
     onResult: (PackageActionResult) -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = CouiTheme.colorScheme
     val context = LocalContext.current
     val settings = ServiceLocator.settings
 
@@ -769,7 +730,7 @@ private fun ModuleUpdateSection(
                 subtitle = stringResource(R.string.action_not_in_store_summary),
                 onClick = null,
             )
-            HorizontalDivider(Modifier.padding(horizontal = 24.dp))
+            Divider(Modifier.padding(horizontal = 24.dp))
             Spacer(Modifier.height(4.dp))
         }
         return
@@ -818,7 +779,8 @@ private fun ModuleUpdateSection(
                             Formatter.formatShortFileSize(context, apks.first().size),
                         )
                 },
-            tint = if (busy || apks.isEmpty()) colors.onSurfaceVariant else colors.primary,
+            tint = if (busy || apks.isEmpty()) colors.onSurfaceVariant else colors.accentOnSurface,
+            enabled = !busy && apks.isNotEmpty() && (apks.size == 1 || onOpenStore != null),
             onClick = {
                 when {
                     busy || apks.isEmpty() -> Unit
@@ -852,39 +814,39 @@ private fun ModuleUpdateSection(
         )
     }
 
-    HorizontalDivider(Modifier.padding(horizontal = 24.dp))
+    Divider(Modifier.padding(horizontal = 24.dp))
     Spacer(Modifier.height(4.dp))
 
-    confirming?.let { asset ->
-        ConfirmInstall(
-            module = entry.module,
-            packageName = packageName,
-            asset = asset,
-            // Shell-mode installs commit with no further system prompt; the dialog says so.
-            silent =
-                context.checkSelfPermission("android.permission.INSTALL_PACKAGES") ==
-                    PackageManager.PERMISSION_GRANTED,
-            onDismiss = { confirming = null },
-            onConfirm = {
-                confirming = null
-                // Through the queue rather than straight to the installer, so a single update
-                // reports itself in the same place a batch does — the line on the Modules header,
-                // which outlives this sheet. Closing the sheet is not cancelling the install.
-                ServiceLocator.moduleUpdates.start(
-                    listOf(
-                        ModuleUpdateQueue.Item(
-                            packageName = packageName,
-                            title = entry.module.title,
-                            asset = asset,
-                            release = release?.version,
-                        )
+    ConfirmInstall(
+        module = entry.module,
+        packageName = packageName,
+        asset = confirming,
+        visible = confirming != null,
+        // Shell-mode installs commit with no further system prompt; the dialog says so.
+        silent =
+            context.checkSelfPermission("android.permission.INSTALL_PACKAGES") ==
+                PackageManager.PERMISSION_GRANTED,
+        onDismiss = { confirming = null },
+        onConfirm = {
+            val asset = confirming ?: return@ConfirmInstall
+            confirming = null
+            // Through the queue rather than straight to the installer, so a single update
+            // reports itself in the same place a batch does — the line on the Modules header,
+            // which outlives this sheet. Closing the sheet is not cancelling the install.
+            ServiceLocator.moduleUpdates.start(
+                listOf(
+                    ModuleUpdateQueue.Item(
+                        packageName = packageName,
+                        title = entry.module.title,
+                        asset = asset,
+                        release = release?.version,
                     )
                 )
-                onDismiss()
-                onResult(PackageActionResult(R.string.action_update_started))
-            },
-        )
-    }
+            )
+            onDismiss()
+            onResult(PackageActionResult(R.string.action_update_started))
+        },
+    )
 }
 
 /**
@@ -914,21 +876,19 @@ private fun UserAvatar(userId: Int, name: String) {
         return
     }
 
-    val colors = MaterialTheme.colorScheme
-    val tones: List<Pair<Color, Color>> =
-        listOf(
-            colors.primaryContainer to colors.onPrimaryContainer,
-            colors.tertiaryContainer to colors.onTertiaryContainer,
-            colors.secondaryContainer to colors.onSecondaryContainer,
-        )
-    val (fill, ink) = tones[userId.mod(tones.size)]
+    val tones = if (CouiTheme.isDark) {
+        listOf(CouiColor.Night.BLUE, CouiColor.Night.GREEN, CouiColor.Night.YELLOW)
+    } else {
+        listOf(CouiColor.Day.BLUE, CouiColor.Day.GREEN, CouiColor.Day.YELLOW)
+    }
+    val ink = tones[userId.mod(tones.size)]
     Box(
-        modifier = Modifier.size(36.dp).clip(CircleShape).background(fill),
+        modifier = Modifier.size(36.dp).clip(CircleShape).background(ink.copy(alpha = 0.15f)),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = name.firstOrNull()?.uppercase() ?: "?",
-            style = MaterialTheme.typography.titleMedium,
+            kind = CouiTextKind.ItemTitle,
             color = ink,
         )
     }

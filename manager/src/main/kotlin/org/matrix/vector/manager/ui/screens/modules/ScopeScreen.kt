@@ -499,7 +499,7 @@ private fun AppRow(
     onToggle: (Boolean) -> Unit,
     onAction: (PackageActionResult) -> Unit,
 ) {
-    var menuOpen by remember { mutableStateOf(false) }
+    val actionSheet = remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
     TonalCard(shape = CouiPageDefaults.shape) {
         val secondary = CouiTheme.colorScheme.onSurfaceVariant
@@ -510,7 +510,7 @@ private fun AppRow(
                         // The long press is where re-optimize lives, and re-optimize is the fix
                         // for a hook that silently never fires because ART inlined its target.
                         haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
-                        menuOpen = true
+                        actionSheet.value = true
                     },
                 )
                 .semantics {
@@ -543,17 +543,15 @@ private fun AppRow(
             CouiText(text = app.appName, kind = CouiTextKind.ItemTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
-    if (menuOpen) {
-        PackageActionSheet(
-            packageName = app.packageName,
-            userId = app.userId,
-            appName = app.appName,
-            applicationInfo = app.applicationInfo,
-            isModule = false,
-            onDismiss = { menuOpen = false },
-            onResult = onAction,
-        )
-    }
+    PackageActionSheet(
+        visible = actionSheet,
+        packageName = app.packageName,
+        userId = app.userId,
+        appName = app.appName,
+        applicationInfo = app.applicationInfo,
+        isModule = false,
+        onResult = onAction,
+    )
 }
 
 /** States how much applying will change — so many to add, so many to remove — before it does it. */

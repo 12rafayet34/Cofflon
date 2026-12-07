@@ -4,7 +4,10 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -15,28 +18,28 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -52,7 +56,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.button.Button
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
+import com.itos.coui.theme.CouiTheme
+import com.itos.coui.topappbar.CouiTopAppBarDefaults
+import com.itos.coui.topappbar.TopAppBar
 import org.matrix.vector.manager.R
+import org.matrix.vector.manager.ui.screens.modules.ModuleIconButton
 
 /**
  * GitHub, inside Vector.
@@ -72,25 +85,28 @@ import org.matrix.vector.manager.R
  * algorithmic darkening is allowed so that sites with no dark mode of their own are darkened rather
  * than left glaring.
  *
- * **The seam must not show.** The bar, the Scaffold container and the WebView's own background are
+ * **The seam must not show.** The bar, the screen container and the WebView's own background are
  * all the same surface colour, and the WebView's is set before the page paints — so there is no
  * white flash on load and no hard line between chrome and content.
  *
  * **It should get out of the way.** The bar retracts as the page scrolls down and returns on the
  * way up, which is what makes a full-screen reading surface feel immersive rather than framed.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WebScreen(url: String, onNavigateBack: () -> Unit) {
     val context = LocalContext.current
-    val dark = MaterialTheme.colorScheme.surface.luminanceIsDark()
-    val surface = MaterialTheme.colorScheme.surface
+    val dark = CouiTheme.isDark
+    val colors = CouiTheme.colorScheme
+    val surface = colors.surface
 
     var progress by remember { mutableIntStateOf(0) }
     var title by remember { mutableStateOf("") }
     var host by remember { mutableStateOf(Uri.parse(url).host.orEmpty()) }
     var secure by remember { mutableStateOf(url.startsWith("https")) }
     var barVisible by remember { mutableStateOf(true) }
+    var canGoForward by remember { mutableStateOf(false) }
+    var failed by remember { mutableStateOf(false) }
+    var pageLoading by remember { mutableStateOf(false) }
 
     // Both the page's colour scheme and whether it may reach the network at all are decided by the
     // context this is built with, and cannot be changed afterwards. See [forWebView].
@@ -128,6 +144,11 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                     else if (delta < -12) barVisible = true
                 }
 
+                webChromeClient = object : WebChromeClient() {
+                    override fun onProgressChanged(view: WebView, newProgress: Int) {
+                        if (pageLoading) progress = newProgress
+                    }
+                }
                 webViewClient =
                     object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(
@@ -151,8 +172,11 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                         }
 
                         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
+                            failed = false
+                            pageLoading = true
                             progress = 5
                             barVisible = true
+                            title = ""
                             url?.let {
                                 host = Uri.parse(it).host.orEmpty()
                                 secure = it.startsWith("https")
@@ -161,25 +185,43 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
 
                         override fun onPageFinished(view: WebView, url: String?) {
                             progress = 100
-                            title = view.title.orEmpty()
+                            pageLoading = false
+                            if (!failed) title = view.title.orEmpty()
+                            canGoForward = view.canGoForward()
+                        }
+
+                        override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
+                            canGoForward = view.canGoForward()
+                        }
+
+                        override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
+                            if (request.isForMainFrame) {
+                                failed = true
+                                progress = 100
+                                pageLoading = false
+                                barVisible = true
+                                secure = false
+                            }
                         }
                     }
                 loadUrl(url)
             }
         }
 
-    BackHandler(enabled = true) {
+    val goBack = {
         if (webView.canGoBack()) webView.goBack() else onNavigateBack()
     }
+    BackHandler(onBack = goBack)
 
-    Scaffold(
-        containerColor = surface,
-        topBar = {
-            AnimatedVisibility(
-                visible = barVisible,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
+    val toolbarBackdrop = rememberCouiBackdrop()
+    Column(Modifier.fillMaxSize().background(surface).windowInsetsPadding(WindowInsets.safeDrawing)) {
+        AnimatedVisibility(
+            visible = barVisible,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            Box {
+                Box(Modifier.matchParentSize().couiBackdrop(toolbarBackdrop).background(surface))
                 TopAppBar(
                     title = {
                         Column {
@@ -187,43 +229,44 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                                 text = title.ifBlank { host },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                style = MaterialTheme.typography.titleMedium,
+                                kind = CouiTextKind.TopBar,
+                                color = colors.onSurface,
                             )
                             // The origin, stated plainly. A browser inside another app should
                             // never leave any doubt about whose page is being shown.
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 if (secure) {
-                                    Icon(
+                                    Image(
                                         Icons.Rounded.Lock,
                                         contentDescription = null,
-                                        modifier = Modifier.height(11.dp),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(11.dp),
+                                        colorFilter = ColorFilter.tint(colors.onSurfaceVariant),
                                     )
                                 }
                                 Text(
                                     text = host,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    kind = CouiTextKind.ItemSummary,
+                                    color = colors.onSurfaceVariant,
                                 )
                             }
                         }
                     },
                     navigationIcon = {
-                        IconButton(
-                            onClick = {
-                                if (webView.canGoBack()) webView.goBack() else onNavigateBack()
-                            }
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = stringResource(R.string.back),
-                            )
-                        }
+                        ModuleIconButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), onClick = goBack)
                     },
                     actions = {
-                        IconButton(
+                        ModuleIconButton(
+                            icon = Icons.AutoMirrored.Rounded.ArrowForward,
+                            label = stringResource(R.string.web_forward),
+                            onClick = { if (webView.canGoForward()) webView.goForward() },
+                            enabled = canGoForward,
+                        )
+                        ModuleIconButton(Icons.Rounded.Refresh, stringResource(R.string.status_refresh), onClick = webView::reload)
+                        ModuleIconButton(
+                            icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                            label = stringResource(R.string.web_open_external),
                             onClick = {
                                 val current = webView.url ?: url
                                 try {
@@ -236,55 +279,50 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                                     // already open here, so there is nothing to tell the user.
                                 }
                             }
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.OpenInNew,
-                                contentDescription = stringResource(R.string.web_open_external),
-                            )
-                        }
+                        )
                     },
                     // Matches the page's own surface so chrome and content read as one plane
                     // rather than two stacked rectangles.
-                    colors =
-                        TopAppBarDefaults.topAppBarColors(
-                            containerColor = surface,
-                            scrolledContainerColor = surface,
-                        ),
+                    colors = CouiTopAppBarDefaults.colors(backgroundColor = surface),
+                    backdrop = toolbarBackdrop,
                 )
             }
         }
-    ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize().background(surface)) {
+        Column(Modifier.weight(1f).fillMaxWidth()) {
             // A hairline that only exists while loading; no permanent divider to break the plane.
             val shown by animateFloatAsState(
-                targetValue = if (progress in 1..99) 1f else 0f,
+                targetValue = if (pageLoading && progress < 100) 1f else 0f,
                 label = "webProgressAlpha",
             )
             if (shown > 0f) {
                 LinearProgressIndicator(
-                    modifier = Modifier.fillMaxWidth().height(2.dp).alpha(shown)
+                    progress = { progress / 100f },
+                    modifier = Modifier.fillMaxWidth().height(2.dp).alpha(shown),
+                    color = colors.accent,
+                    trackColor = colors.outlineVariant,
                 )
             }
             Box(Modifier.fillMaxSize()) {
-                AndroidView(
-                    factory = { webView },
-                    modifier = Modifier.fillMaxSize(),
-                    onRelease = { view ->
-                        view.stopLoading()
-                        view.destroy()
-                    },
-                )
+                key(webView) {
+                    AndroidView(
+                        factory = { webView },
+                        modifier = Modifier.fillMaxSize(),
+                        update = { it.visibility = if (failed) View.INVISIBLE else View.VISIBLE },
+                        onRelease = { view ->
+                            view.stopLoading()
+                            view.destroy()
+                        },
+                    )
+                }
+                if (failed) {
+                    Box(Modifier.fillMaxSize().background(surface), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(text = stringResource(R.string.web_load_failed), kind = CouiTextKind.ItemTitle, color = colors.onSurface)
+                            Button(text = stringResource(R.string.retry), onClick = webView::reload)
+                        }
+                    }
+                }
             }
         }
     }
 }
-
-/** Whether a surface colour is dark enough that the page should render its own dark mode. */
-private fun androidx.compose.ui.graphics.Color.luminanceIsDark(): Boolean =
-    (0.299f * red + 0.587f * green + 0.114f * blue) < 0.5f
-
-@Composable
-private fun Row(
-    verticalAlignment: Alignment.Vertical,
-    content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit,
-) = androidx.compose.foundation.layout.Row(verticalAlignment = verticalAlignment, content = content)

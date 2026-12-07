@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">앞으로</string>
+    <string name="web_load_failed">페이지를 불러오지 못했습니다</string>
 
     <string name="nav_home">홈</string>
     <string name="nav_modules">모듈</string>

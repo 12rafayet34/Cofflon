@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="web_forward">إلى الأمام</string>
+    <string name="web_load_failed">تعذّر تحميل الصفحة</string>
 
     <string name="nav_home">الرئيسية</string>
     <string name="nav_modules">الوحدات</string>
