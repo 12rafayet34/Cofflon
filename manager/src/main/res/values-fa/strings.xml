@@ -3,6 +3,7 @@
 
     <string name="nav_home">خانه</string>
     <string name="nav_modules">ماژول‌ها</string>
+    <string name="about_title">درباره</string>
     <string name="nav_logs">گزارش‌ها</string>
 
     <string name="panels_done">انجام شد</string>
@@ -18,7 +19,6 @@
     <string name="status_inactive">فعال نشده</string>
     <string name="status_mismatched">ناسازگاری نسخه</string>
     <string name="status_checking">در حال بررسی…</string>
-    <string name="status_open_details">باز کردن وضعیت سامانه</string>
 
     <string name="issue_sepolicy_title">سیاست SELinux بارگذاری نشده است</string>
     <string name="issue_sepolicy_summary">برخی قابلیت‌ها کار نخواهند کرد. معمولاً یعنی پیاده‌سازی روت قواعد Vector را اعمال نکرده است.</string>
@@ -45,44 +45,18 @@
     <string name="info_not_injected">تزریق‌نشده</string>
     <string name="status_notification">اعلان وضعیت</string>
     <string name="status_notification_summary">اعلانی ماندگار که نشان می‌دهد Vector در حال اجراست.</string>
-    <string name="home_quarter_title">فعالیت اخیر</string>
-    <plurals name="home_commit_count">
-        <item quantity="one">%1$d کامیت</item>
-        <item quantity="other">%1$d کامیت</item>
-    </plurals>
-    <plurals name="home_people_count">
-        <item quantity="one">از %1$d نفر</item>
-        <item quantity="other">از %1$d نفر</item>
-    </plurals>
-    <string name="home_since">از %1$s</string>
-    <string name="home_no_activity">در شش ماه گذشته کامیتی نبوده است.</string>
-    <string name="home_loading_activity">در حال بارگیری فعالیت اخیر…</string>
-    <string name="home_offline">فعالیت ذخیره‌شده نمایش داده می‌شود — دسترسی به GitHub ممکن نشد.</string>
-    <string name="home_bumps">%1$d به‌روزرسانی وابستگی</string>
-    <string name="home_contribute">مشارکت کنید</string>
     <string name="home_test_canary">آزمایش Canary</string>
     <string name="home_open_issue">گزارش مشکل</string>
-    <string name="home_discussions">گفتگوها</string>
-    <string name="home_review_prs">بازبینی یک تغییر</string>
 
     <string name="home_with_coauthor">%1$s و %2$s</string>
     <string name="home_with_coauthors">%1$s و %2$d نفر دیگر</string>
 
-    <string name="home_month_stats">%1$s · %2$s</string>
-    <plurals name="home_people_count_plain">
-        <item quantity="one">%1$d نفر</item>
-        <item quantity="other">%1$d نفر</item>
-    </plurals>
 
     <plurals name="home_commits_ahead">
         <item quantity="one">%1$d کامیت تازه‌تر از ساخت شما</item>
         <item quantity="other">%1$d کامیت تازه‌تر از ساخت شما</item>
     </plurals>
     <string name="home_your_build">ساخت شما %1$d</string>
-    <plurals name="home_quiet_days">
-        <item quantity="one">%1$d روز آرامش</item>
-        <item quantity="other">%1$d روز آرامش</item>
-    </plurals>
 
     <string name="appearance_title">ظاهر</string>
     <string name="appearance_theme">پوسته</string>
@@ -92,8 +66,6 @@
     <string name="appearance_dynamic_color">رنگ از تصویر پس‌زمینه</string>
     <string name="appearance_amoled">سیاه ناب در پوستهٔ تیره</string>
     <string name="appearance_amoled_summary">در نمایشگرهای OLED مصرف را کم می‌کند.</string>
-    <string name="egg_two_more">دو بار دیگر…</string>
-    <string name="egg_one_more">یک بار دیگر…</string>
 
     <string name="modules_empty">هیچ ماژولی نصب نشده است.</string>
     <string name="modules_scan_failed">خواندن فهرست بسته‌های نصب‌شده ممکن نشد، پس دانسته نیست این دستگاه چه ماژول‌هایی دارد. برای تلاش دوباره بکشید.</string>
@@ -136,11 +108,6 @@
     <string name="settings_floating_nav">ناوبری شناور</string>
     <string name="settings_floating_nav_summary">نوار را با توپ کوچکی جایگزین می‌کند که می‌توانید هرجا بکشید. برای بادبزنی شدن بخش‌ها آن را نگه دارید، یا برای باز ماندنشان ضربه بزنید.</string>
 
-    <string name="settings_activity">جریان فعالیت</string>
-    <plurals name="settings_window_months">
-        <item quantity="one">%1$d ماه اخیر</item>
-        <item quantity="other">%1$d ماه اخیر</item>
-    </plurals>
     <string name="settings_open_externally">باز کردن پیوندها در مرورگر</string>
     <string name="settings_open_externally_summary">خاموش: صفحه‌های GitHub درون Vector باز می‌شوند.</string>
 
@@ -239,10 +206,7 @@
     <string name="canary_build">canary %1$d</string>
     <string name="canary_report_title">چیزی پیدا کردید؟</string>
     <string name="canary_report_body">بدرفتاری یک canary دقیقاً دلیل اجرای آن است — گزارش است که آن را به یک اصلاح تبدیل می‌کند. اگر دنبال یک اشکال هستید ZIP نسخهٔ Debug را بردارید: بسیار بیشتر ثبت می‌کند و همان چیزی است که گزارش لازم دارد.</string>
-    <string name="home_contributors_by_commits">بیشترین کامیت</string>
-    <string name="home_contributors_by_recent">تازه‌ترین</string>
     <string name="scope_recommended_only">آنچه ماژول می‌خواهد</string>
-    <string name="home_resting">در حال استراحت — فعالیت ذخیره‌شده. برای نوسازی بکشید.</string>
     <string name="report_title">پیش از گزارش</string>
     <string name="report_step_canary">نخست تازه‌ترین canary را بیازمایید</string>
     <string name="report_step_canary_body">شاید همین حالا درست شده باشد، و نگه‌دارندگان برای کمک به شما به ساخت اشکال‌زدایی نیاز دارند. روی master بمانید — ساخت‌های pull request ناپایدارند.</string>
@@ -291,15 +255,7 @@
     <string name="update_rollback">بازگشت</string>
     <string name="update_reinstall">نصب دوباره</string>
     <string name="update_rollback_warning">قدیمی‌تر از نصب‌شده است. اگر پایگاه دادهٔ آن قدیمی‌تر باشد، بازگشت تنظیم ماژول‌های فعال و دامنه‌هایشان را بازنشانی می‌کند — نخست پشتیبان بگیرید.</string>
-    <string name="settings_window_all">از آغاز</string>
     <string name="update_diverged">شمارهٔ نسخه یکی است اما ساخت متفاوت است — آنچه اجرا می‌شود از این انتشار ساخته نشده</string>
-    <string name="home_filter_clear">نمایش همه</string>
-    <string name="home_filter_remove">توقف نمایش فقط %1$s</string>
-    <string name="home_history_loading">در حال رفتن به عقب‌تر…</string>
-    <string name="home_history_more">بارگیری کامیت‌های قدیمی‌تر</string>
-    <string name="home_history_beginning">آغاز کار، %1$s</string>
-    <string name="home_scroll_top">بازگشت به بالا</string>
-    <string name="home_scroll_down">صفحهٔ بعدی</string>
     <string name="action_not_in_store">در فروشگاه نیست</string>
     <string name="action_not_in_store_summary">به‌روزرسانی‌های این ماژول بررسی‌شدنی نیست</string>
     <string name="action_update_to">به‌روزرسانی به %1$s</string>
@@ -328,8 +284,6 @@
         <item quantity="one">%1$d ماژول به‌روزرسانی نشد</item>
         <item quantity="other">%1$d ماژول به‌روزرسانی نشد</item>
     </plurals>
-    <string name="home_window_changed">نمایش فعالیت ذخیره‌شده برای بازهٔ جدید — برای به‌روزرسانی بکشید</string>
-    <string name="home_history_window_end">در این بازه همین است</string>
     <string name="update_same_number">همان شماره، ساخت دیگر</string>
     <string name="modules_load_no_apk">فعال است، اما چارچوب APK آن را برای بارگذاری نیافت.</string>
     <string name="modules_load_unusable">فعال است، اما چارچوب نتوانست آن را بارگذاری کند. اجرا نمی‌شود.</string>
@@ -419,9 +373,6 @@
     <string name="launcher_route_available">در دسترس</string>
     <string name="launcher_note">می‌توانید %1$s را هم شماره‌گیری کنید، یا Vector را از دکمهٔ کنش در %2$s باز کنید.</string>
     <string name="launcher_root_generic">مدیر روت شما</string>
-    <string name="launcher_prompt_title">Vector هنوز نمادی ندارد</string>
-    <string name="launcher_prompt_body">Vector به‌جای آنکه نصب شده باشد درون فرایندی دیگر اجرا می‌شود، پس چیزی در لانچر پیدا نمی‌شود و راه روشنی برای بازگشت به آن نیست. به آن میان‌بری در صفحهٔ اصلی بدهید، یا آن را مانند برنامه‌ای معمولی نصب کنید.</string>
-    <string name="launcher_prompt_never">دیگر پرسیده نشود</string>
     <string name="action_install_other_user">نصب برای کاربر دیگر</string>
     <string name="action_install_other_user_summary">این ماژول را به نمایه‌ای که آن را ندارد اضافه می‌کند تا بتوان دامنه‌اش را آنجا تعیین کرد</string>
     <string name="action_install_other_user_summary_app">این برنامه را به نمایه‌ای که آن را ندارد اضافه می‌کند تا ماژولی در آن نمایه بتواند به آن برسد</string>

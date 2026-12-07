@@ -198,11 +198,8 @@ fun VectorApp() {
 private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
     entry<TopLevelRoute.Home> {
         HomeScreen(
-            onOpenStatus = { navigator.go(SystemStatus) },
-            onOpenUrl = { url -> navigator.go(Web(url)) },
-            onOpenCanary = { navigator.go(Canary) },
-            onOpenReport = { navigator.go(Troubleshoot) },
-            onOpenUpdate = { navigator.go(FrameworkUpdate()) },
+            onOpenLogs = { navigator.switchTo(TopLevelRoute.Logs) },
+            onOpenUpdate = { versionCode -> navigator.go(FrameworkUpdate(versionCode)) },
         )
     }
     entry<TopLevelRoute.Modules> {

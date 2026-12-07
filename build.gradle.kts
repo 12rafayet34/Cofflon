@@ -224,7 +224,7 @@ val injectedPackageUid = 2000
 val defaultManagerPackageName = "org.matrix.vector.manager"
 
 val androidTargetSdkVersion = 37
-val androidMinSdkVersion = 27
+val androidMinSdkVersion = 31
 val androidBuildToolsVersion = "37.0.0"
 val androidCompileSdkVersion = 37
 // Compose material3 1.5.0 requires compiling against API 37.1 or newer.

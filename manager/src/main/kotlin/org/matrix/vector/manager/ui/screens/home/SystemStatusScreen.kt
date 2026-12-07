@@ -507,15 +507,7 @@ private val ROUTE_ROW_HEIGHT = 48.dp
 
 @Composable
 private fun IssueCard(issue: HealthIssue) {
-    val (title, summary) =
-        when (issue) {
-            HealthIssue.SepolicyNotLoaded ->
-                R.string.issue_sepolicy_title to R.string.issue_sepolicy_summary
-            HealthIssue.SystemServerNotInjected ->
-                R.string.issue_system_server_title to R.string.issue_system_server_summary
-            HealthIssue.Dex2oatWrapperBroken ->
-                R.string.issue_dex2oat_title to R.string.issue_dex2oat_summary
-        }
+    val (title, summary) = issue.stringResources()
     OutlinedCard(modifier = Modifier.fillMaxWidth()) {
         Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.Top) {
             Icon(
@@ -812,11 +804,13 @@ private fun buildSections(
                 else
                     InfoItem(
                         str(R.string.info_dex2oat),
-                        dex2oatLabel(context, status.dex2oatWrapperState),
+                        status.dex2oatWrapperState?.let { dex2oatLabel(context, it) } ?: unknown,
                         health =
-                            if (status.dex2oatWrapperState == IManagerService.DEX2OAT_OK)
-                                Health.Good
-                            else Health.Bad,
+                            when (status.dex2oatWrapperState) {
+                                null -> Health.Neutral
+                                IManagerService.DEX2OAT_OK -> Health.Good
+                                else -> Health.Bad
+                            },
                         monospace = false,
                     ),
             ),
@@ -832,7 +826,7 @@ private fun buildSections(
     )
 }
 
-private fun dex2oatLabel(context: Context, state: Int): String =
+internal fun dex2oatLabel(context: Context, state: Int): String =
     context.getString(
         when (state) {
             IManagerService.DEX2OAT_OK -> R.string.info_supported

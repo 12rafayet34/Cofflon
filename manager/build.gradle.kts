@@ -156,6 +156,8 @@ dependencies {
     // pinned individually in the version catalog.
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.bundles.compose)
+    implementation(libs.coui)
+    implementation(libs.coui.icons)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

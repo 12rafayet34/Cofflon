@@ -1,4 +1,5 @@
 [versions]
+coui = "17.0.0"
 agp = "9.5.3"
 kotlin = "2.4.21"
 okhttp = "5.5.1"
@@ -21,6 +22,8 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ktfmt = { id = "com.ncorti.ktfmt.gradle", version.ref = "ktfmt" }
 
 [libraries]
+coui = { module = "io.github.itoseo:coui", version.ref = "coui" }
+coui-icons = { module = "io.github.itoseo:coui-icons", version.ref = "coui" }
 # Build-only: reads the optimised DEX in checkXResourcesIsolation.
 smali-dexlib2 = { group = "com.android.tools.smali", name = "smali-dexlib2", version = "3.0.10" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version = "1.19.1" }
