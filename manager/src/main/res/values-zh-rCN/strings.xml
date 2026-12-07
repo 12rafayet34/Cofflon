@@ -21,7 +21,7 @@
     <string name="status_active">已激活</string>
     <string name="status_degraded">异常</string>
     <string name="home_status_partial">部分激活</string>
-    <string name="home_status_disconnected">管理器未连接到框架。</string>
+    <string name="home_status_disconnected">管理器未连接到框架</string>
     <string name="home_info_unavailable">无法获取</string>
     <string name="status_inactive">未激活</string>
     <string name="status_mismatched">版本不匹配</string>

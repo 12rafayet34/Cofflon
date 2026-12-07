@@ -19,7 +19,7 @@
     <string name="status_active">已啟用</string>
     <string name="status_degraded">異常</string>
     <string name="home_status_partial">部分啟用</string>
-    <string name="home_status_disconnected">管理器未連線至框架。</string>
+    <string name="home_status_disconnected">管理器未連線至框架</string>
     <string name="home_info_unavailable">無法取得</string>
     <string name="status_inactive">未啟用</string>
     <string name="status_mismatched">版本不符</string>
