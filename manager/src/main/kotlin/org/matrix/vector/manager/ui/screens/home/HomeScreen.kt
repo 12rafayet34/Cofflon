@@ -37,7 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.itos.coui.button.Button
-import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.Dialog
 import com.itos.coui.effect.CouiFloatingRenderer
@@ -63,7 +62,6 @@ import org.matrix.vector.manager.R
 import org.matrix.vector.manager.ui.components.FrameworkState
 import org.matrix.vector.manager.ui.components.statusWordRes
 import org.matrix.vector.ui.R as UiR
-import org.matrix.vector.ui.copyToClipboard
 
 // The COUI large title's blur extends below the measured top bar.
 private val LargeTopBarContentSpacing = 8.dp
@@ -208,12 +206,6 @@ private fun HomeInfoCard(status: FrameworkStatus, device: DeviceInfo) {
                     Text(text = value, kind = CouiTextKind.ItemTitle)
                 }
             }
-            Button(
-                modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
-                text = stringResource(UiR.string.action_copy_all),
-                onClick = { copyToClipboard(context, rows.joinToString("\n\n") { (label, value) -> "$label\n$value" }) },
-                style = CouiButtonStyle.Transparent,
-            )
         }
     }
 }
