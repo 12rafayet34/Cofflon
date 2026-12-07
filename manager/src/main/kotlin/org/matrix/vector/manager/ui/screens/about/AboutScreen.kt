@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.layout.FixedScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
@@ -78,11 +77,10 @@ private fun AboutHeader() {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
-            painter = painterResource(R.drawable.ic_winged_victory),
+            painter = painterResource(R.drawable.ic_launcher_monochrome),
             contentDescription = null,
             modifier = Modifier.size(80.dp).clip(CouiShape(20.dp))
                 .background(colorResource(R.color.ic_launcher_bg)),
-            contentScale = FixedScale(1f),
         )
         BasicText(
             text = stringResource(R.string.app_name),

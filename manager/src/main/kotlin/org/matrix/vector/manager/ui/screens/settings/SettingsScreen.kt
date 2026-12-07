@@ -58,7 +58,6 @@ import com.itos.coui.theme.LocalCouiTextStyle
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.LargeTopAppBar
 import java.util.Locale
-import org.matrix.vector.manager.BuildConfig
 import org.matrix.vector.manager.R
 import org.matrix.vector.manager.di.ServiceLocator
 import org.matrix.vector.manager.ui.theme.VectorLocaleController
@@ -117,13 +116,6 @@ fun SettingsScreen(
                 }
             },
         ) {
-            item("version") {
-                Text(
-                    text = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                    kind = CouiTextKind.ItemSummary,
-                    modifier = Modifier.padding(horizontal = 14.dp),
-                )
-            }
             item("network") { SettingsGroup(UiR.string.settings_network) { NetworkSettings() } }
             item("language") { SettingsGroup(R.string.language_title) { LanguageSetting() } }
             item("appearance") { SettingsGroup(R.string.appearance_title) { AppearanceSettings() } }

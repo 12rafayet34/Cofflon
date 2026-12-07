@@ -107,8 +107,7 @@ object DeepLink {
      * The newest launch wins, and an intent naming nothing this understands clears the field rather
      * than leaving it. That looks like the more destructive of the two choices and is the safer
      * one: this object outlives the activity, and a destination can be offered and never applied —
-     * `SplashGate` holds the shell out of the composition for the best part of a second, and a back
-     * press inside that window finishes the activity before anything consumes it. Left in place, it
+     * the activity may finish before the navigation host consumes it. Left in place, it
      * would be applied to the *next* launch instead, so opening the app from the launcher would
      * drop the reader into the scope editor of a module they were last told about.
      *

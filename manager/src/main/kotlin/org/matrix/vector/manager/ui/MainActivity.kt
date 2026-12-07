@@ -10,7 +10,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import org.matrix.vector.manager.data.repository.LaunchShortcut
 import org.matrix.vector.manager.di.ServiceLocator
 import org.matrix.vector.manager.ui.navigation.DeepLink
-import org.matrix.vector.manager.ui.screens.splash.SplashGate
 import org.matrix.vector.manager.ui.theme.LocalizedContent
 import org.matrix.vector.manager.ui.theme.LocalizedOverlay
 import org.matrix.vector.manager.ui.theme.VectorTheme
@@ -28,9 +27,7 @@ import org.matrix.vector.ui.watchSecondaryButton
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Must precede super.onCreate. Handing off from the platform splash is what keeps an
-        // unthemed frame from appearing between the system splash and the Compose one.
-        val splash = installSplashScreen()
+        installSplashScreen()
 
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
@@ -40,9 +37,6 @@ class MainActivity : ComponentActivity() {
         // without it.
         ServiceLocator.attach(this)
 
-        // Started here rather than from the panels that need it: the splash is dead time the app
-        // is spending anyway, and these reads are what makes a panel's first visit slower than its
-        // second. By the time the splash has played, most of them have already answered.
         ServiceLocator.prefetch()
 
         // The launcher copies the label and icon when the shortcut is pinned and keeps its copy, so
@@ -50,10 +44,6 @@ class MainActivity : ComponentActivity() {
         // as
         // it lives. A no-op unless one is pinned, and unless this manager is the parasitic one.
         LaunchShortcut.update(this)
-
-        // Keep the platform splash up only until the first frame is ready to draw; the Compose
-        // splash then plays and decides for itself when the daemon has been given long enough.
-        splash.setKeepOnScreenCondition { false }
 
         // The launch intent can name where to open — the module a notification was about.
         //
@@ -83,7 +73,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalDialogLocalizer provides { content -> LocalizedOverlay(content) }
                 ) {
-                    VectorTheme { SplashGate { VectorApp() } }
+                    VectorTheme { VectorApp() }
                 }
             }
         }
