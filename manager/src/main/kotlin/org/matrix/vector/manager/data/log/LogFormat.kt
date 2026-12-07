@@ -112,7 +112,7 @@ private val PART_BANNER = Regex("""-{4,}part \d+ (start|end)-{4,}""")
 
 /** Parses one raw line, degrading to [LogRow.Marker] rather than failing. */
 fun parseLogLine(index: Int, text: String, truncated: Boolean = false): LogRow =
-    parseEntry(index, text, truncated) ?: LogRow.Marker(index, text)
+    parseEntry(index, text, truncated) ?: LogRow.Marker(index, text, partBanner = PART_BANNER.matches(text))
 
 private fun parseEntry(index: Int, line: String, truncated: Boolean): LogRow.Entry? {
     val n = line.length

@@ -8,12 +8,9 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
@@ -114,13 +111,12 @@ import com.itos.coui.dialog.Dialog
 import com.itos.coui.layout.Divider
 import com.itos.coui.layout.Item
 import com.itos.coui.layout.Scaffold
-import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.rememberCouiImeInsets
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu
 import com.itos.coui.menu.rememberCouiWindowBackdrop
 import com.itos.coui.shape.CouiCapsuleShape
-import com.itos.coui.shape.CouiShape
+import org.matrix.vector.ui.components.PageSegments
 import com.itos.coui.sheet.BottomSheet
 import com.itos.coui.sheet.CouiSheetButton
 import com.itos.coui.switch.Switch
@@ -554,7 +550,7 @@ private fun LogPane(
             Text(
                 text = stringResource(R.string.logs_dropped, state.droppedLeading),
                 kind = CouiTextKind.GroupFooter,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
+                modifier = Modifier.padding(vertical = 4.dp),
             )
         }
 
@@ -651,23 +647,29 @@ private fun LogList(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     // Keyed by absolute line number. That is what lets the window be extended
                     // upwards without the viewport lurching: the list re-resolves its first visible
                     // item by key after rows are inserted above it.
                     items(state.rows, key = { it.key }) { row ->
-                        LogRowItem(
-                            row = row,
-                            wordWrap = wordWrap,
-                            rawView = rawView,
-                            pan = pan,
-                            query = state.query.text,
-                            inlineTraces = inlineTraces,
-                            onTagClick = { viewModel.toggleTag(tab, it) },
-                            onCopy = onCopy,
-                            onOpenTrace = onOpenTrace,
-                        )
+                        val visible = when (row) {
+                            is LogRow.Marker -> rawView || !row.partBanner
+                            is LogRow.DayBreak -> !rawView
+                            is LogRow.Entry -> true
+                        }
+                        if (visible) Box(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                            LogRowItem(
+                                row = row,
+                                wordWrap = wordWrap,
+                                rawView = rawView,
+                                pan = pan,
+                                query = state.query.text,
+                                inlineTraces = inlineTraces,
+                                onTagClick = { viewModel.toggleTag(tab, it) },
+                                onCopy = onCopy,
+                                onOpenTrace = onOpenTrace,
+                            )
+                        }
                     }
                 }
             }
@@ -678,31 +680,12 @@ private fun LogList(
 
 @Composable
 private fun LogSourceToggle(tab: LogTab, onSelect: (LogTab) -> Unit) {
-    val colors = CouiTheme.colorScheme
-    val shape = CouiShape(12.dp)
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        LogTab.entries.forEach { option ->
-            val selected = option == tab
-            Box(
-                Modifier.weight(1f).heightIn(min = 40.dp).clip(shape)
-                    .then(if (selected) Modifier.background(CouiPageDefaults.themeColors().card)
-                        else Modifier.border(1.dp, colors.outlineVariant, shape))
-                    .selectable(selected, role = Role.Tab) { onSelect(option) }
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(if (option == LogTab.MODULES) R.string.logs_source_modules else R.string.logs_source_full),
-                    kind = if (selected) CouiTextKind.GroupTitle else CouiTextKind.ItemSummary,
-                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-    }
+    PageSegments(
+        labels = listOf(stringResource(R.string.logs_source_modules), stringResource(R.string.logs_source_full)),
+        selected = tab.ordinal,
+        onSelected = { onSelect(LogTab.entries[it]) },
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp),
+    )
 }
 
 /**

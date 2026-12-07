@@ -1,20 +1,15 @@
 package org.matrix.vector.manager.ui.screens.modules
 
-import android.os.Build
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.BasicText
 import com.itos.coui.layout.Scaffold as CouiScaffold
 import com.itos.coui.layout.CouiPageDefaults
 import com.itos.coui.layout.rememberCouiImeInsets
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu
-import com.itos.coui.segmentbutton.SegmentedControl
-import com.itos.coui.shape.CouiCapsuleShape
+import org.matrix.vector.ui.components.PageSegments
 import com.itos.coui.button.Button
 import com.itos.coui.button.CouiButtonDefaults
 import com.itos.coui.button.CouiButtonStyle
@@ -489,35 +484,12 @@ private fun ModuleUserSegments(
     selectedIndex: Int,
     onSelected: (Int) -> Unit,
 ) {
-    val modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp)
-    val colors = CouiTheme.colorScheme
-    val cardColor = CouiPageDefaults.themeColors().card
-    if (Build.VERSION.SDK_INT >= 34) {
-        SegmentedControl(
-            modifier = modifier.border(1.dp, colors.outlineVariant, CouiCapsuleShape),
-            labels = tabs.map { it.user.name },
-            selectedIndex = selectedIndex,
-            onSelected = onSelected,
-            containerColor = colors.background,
-            indicatorColor = cardColor,
-        )
-    } else {
-        Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            tabs.forEachIndexed { index, tab ->
-                val selected = index == selectedIndex
-                val shape = CouiPageDefaults.shape
-                Box(
-                    Modifier.weight(1f).clip(shape)
-                        .then(if (selected) Modifier.background(cardColor) else Modifier.border(1.dp, colors.outlineVariant, shape))
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelected(index) })
-                        .padding(12.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    CouiText(text = tab.user.name, kind = CouiTextKind.ItemTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-    }
+    PageSegments(
+        labels = tabs.map { it.user.name },
+        selected = selectedIndex.coerceIn(tabs.indices),
+        onSelected = onSelected,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp),
+    )
 }
 
 @Composable
@@ -835,8 +807,8 @@ private fun UpdateLine(
 
     val color = if (settled && queue.failed.isNotEmpty()) CouiDialogDefaults.themeColors().destructive else colors.accentOnSurface
     Item(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
-            .clip(CouiPageDefaults.shape).background(colors.accent.copy(alpha = 0.09f)),
+        modifier = Modifier.fillMaxWidth().clip(CouiPageDefaults.shape)
+            .background(CouiPageDefaults.themeColors().card),
         onClick = if (settled) onAcknowledge else onOpen,
         icon = {
             Image(
@@ -846,6 +818,7 @@ private fun UpdateLine(
                     else -> Icons.Rounded.ArrowCircleUp
                 },
                 contentDescription = null,
+                modifier = Modifier.size(24.dp),
                 colorFilter = ColorFilter.tint(color),
             )
         },

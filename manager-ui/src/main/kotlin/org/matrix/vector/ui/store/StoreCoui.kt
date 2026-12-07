@@ -1,5 +1,7 @@
 package org.matrix.vector.ui.store
 
+import androidx.compose.foundation.layout.PaddingValues
+
 import android.os.Build
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,12 +38,14 @@ fun TonalCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     shape: Shape = CouiShape(18.dp),
+    contentPadding: PaddingValues = PaddingValues(0.dp),
     content: @Composable () -> Unit,
 ) {
     Column(
         modifier.fillMaxWidth().clip(shape)
             .background(CouiPageDefaults.themeColors().card)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(contentPadding),
     ) { content() }
 }
 

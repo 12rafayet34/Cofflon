@@ -86,7 +86,7 @@ sealed interface LogRow {
     ) : LogRow
 
     /** A rotation banner, a watchdog line, or anything the scanner could not read. */
-    data class Marker(override val index: Int, val text: String) : LogRow
+    data class Marker(override val index: Int, val text: String, val partBanner: Boolean = false) : LogRow
 
     /** Synthetic: introduces the first entry of a calendar day. */
     data class DayBreak(override val index: Int, val date: String) : LogRow {

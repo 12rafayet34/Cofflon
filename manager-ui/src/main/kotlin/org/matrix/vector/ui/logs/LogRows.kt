@@ -1,5 +1,7 @@
 package org.matrix.vector.ui.logs
 
+import androidx.compose.foundation.layout.PaddingValues
+
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -156,7 +158,7 @@ fun LogRowItem(
     onOpenTrace: (String) -> Unit,
 ) {
     when (row) {
-        is LogRow.DayBreak -> if (!rawView) DayBreakRow(row)
+        is LogRow.DayBreak -> DayBreakRow(row)
         is LogRow.Marker -> MarkerRow(row, query)
         is LogRow.Entry -> if (rawView) {
             val text = remember(row) { rawText(row) }
@@ -202,7 +204,7 @@ private fun EntryRow(
     val time = "${entry.date.takeLast(5)} ${entry.time.substringBefore('.')}"
     val badgeText = if (accent.luminance() > 0.179f) Color.Black else Color.White
 
-    TonalCard(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), shape = CouiShape(16.dp)) {
+    TonalCard(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.sizeIn(minWidth = 16.dp, minHeight = 16.dp).background(accent, CouiShape(4.dp))
@@ -215,7 +217,7 @@ private fun EntryRow(
             BasicText(
                 highlighted(source, query),
                 style = rememberCouiTextStyle(CouiTextKind.ItemSummary).copy(color = colors.onSurface),
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f).clickable { onTagClick(entry.tag) },
             )
@@ -339,10 +341,7 @@ private fun EntryRow(
 }
 
 /**
- * A rotation banner, a watchdog line, or a line the scanner could not read.
- *
- * Worth rendering as its own thing rather than as text: `----part 7 start----` is a writer telling
- * you exactly where it restarted, which is often the answer to "why does the log stop".
+ * An unparsed line, including watchdog messages and raw log metadata.
  */
 @Composable
 private fun MarkerRow(marker: LogRow.Marker, query: String) {
