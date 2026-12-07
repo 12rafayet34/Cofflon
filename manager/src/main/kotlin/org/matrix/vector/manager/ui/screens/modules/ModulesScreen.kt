@@ -60,12 +60,11 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.SaveAlt
-import androidx.compose.material3.CircularProgressIndicator
+import org.matrix.vector.ui.components.CircularProgressIndicator
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import org.matrix.vector.ui.components.PullToRefreshBox
 import org.matrix.vector.ui.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -133,7 +132,6 @@ class ModulesViewModelFactory : ViewModelProvider.Factory {
             as T
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModulesScreen(
     onModuleClick: (packageName: String, userId: Int) -> Unit,

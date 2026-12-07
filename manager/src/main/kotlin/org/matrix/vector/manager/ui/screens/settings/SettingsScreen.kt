@@ -220,7 +220,7 @@ private fun ColorSetting() {
     val presets = remember(dark) {
         SeedScheme.PRESETS.map { preset ->
             CouiMenuItem<Int?>(preset, with(SeedScheme) { Color(preset).toHex() },
-                icon = Icons.Rounded.Circle, iconTint = SeedScheme.of(preset, dark).primary)
+                icon = Icons.Rounded.Circle, iconTint = SeedScheme.of(preset, dark).accent)
         }
     }
     SettingMenu<Int?>(

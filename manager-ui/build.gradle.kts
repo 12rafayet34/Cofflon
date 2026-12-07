@@ -11,8 +11,6 @@ plugins {
 kotlin {
     compilerOptions {
         optIn.addAll(
-            "androidx.compose.material3.ExperimentalMaterial3Api",
-            "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
             "androidx.compose.foundation.layout.ExperimentalLayoutApi",
         )
     }
@@ -32,7 +30,6 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     // NavKey and NavBackStack appear in this module's public signatures -- TopLevelDestination

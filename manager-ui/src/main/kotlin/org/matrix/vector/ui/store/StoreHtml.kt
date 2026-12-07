@@ -10,8 +10,8 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialTheme
+import com.itos.coui.theme.CouiColorScheme
+import com.itos.coui.theme.CouiTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -73,7 +73,7 @@ fun StoreHtmlPane(
     // would be destroyed by nothing. Only re-keying the node re-runs a factory, which is what `key`
     // is for here. The system's night mode recreates the activity and needs none of this; the app's
     // in-app dark and AMOLED switches do not.
-    val dark = MaterialTheme.colorScheme.surface.isDark()
+    val dark = CouiTheme.isDark
     key(dark) { HtmlPane(html, dark, modifier, onOpenUrl, fetchSubresource, contextForWebView) }
 }
 
@@ -87,7 +87,7 @@ private fun HtmlPane(
     contextForWebView: ((Context, Boolean) -> Context)?,
 ) {
     val context = LocalContext.current
-    val colors = MaterialTheme.colorScheme
+    val colors = CouiTheme.colorScheme
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     // A WebView reads prefers-color-scheme from the configuration of the context it was built
@@ -142,7 +142,7 @@ private fun HtmlPane(
 
     // Keyed on the colours themselves rather than on the ColorScheme instance: the scheme is not
     // guaranteed to compare equal across recompositions, and a false miss here reloads the page.
-    val palette = remember(colors) { Palette(colors) }
+    val palette = remember(colors, dark) { Palette(colors, dark) }
     val document = remember(html, rtl, palette) { document(html, palette, rtl) }
 
     // Loaded from an effect rather than from AndroidView's `update`, which runs on every
@@ -164,8 +164,6 @@ private fun HtmlPane(
     )
 }
 
-private fun Color.isDark(): Boolean = (0.299f * red + 0.587f * green + 0.114f * blue) < 0.5f
-
 private fun Color.css(): String = "#%06X".format(toArgb() and 0xFFFFFF)
 
 /** The five colours the stylesheet needs, as a value that compares by content. */
@@ -178,14 +176,14 @@ private data class Palette(
     val dark: Boolean,
 ) {
     constructor(
-        colors: ColorScheme
+        colors: CouiColorScheme, dark: Boolean
     ) : this(
         text = colors.onSurface.css(),
         muted = colors.onSurfaceVariant.css(),
-        accent = colors.primary.css(),
-        fill = colors.surfaceContainerHigh.css(),
+        accent = colors.accentOnSurface.css(),
+        fill = colors.container.css(),
         rule = colors.outlineVariant.css(),
-        dark = colors.surface.isDark(),
+        dark = dark,
     )
 }
 

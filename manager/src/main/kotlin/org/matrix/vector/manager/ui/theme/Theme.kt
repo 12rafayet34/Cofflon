@@ -6,9 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import org.matrix.vector.ui.theme.SeedScheme
 import org.matrix.vector.ui.theme.ThemeMode
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
+import android.os.Build
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -16,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.itos.coui.menu.ProvideCouiMenuBackdrop
-import com.itos.coui.theme.CouiPresets
 import com.itos.coui.theme.CouiTheme
 import org.matrix.vector.manager.di.ServiceLocator
 
@@ -35,27 +33,24 @@ fun VectorTheme(content: @Composable () -> Unit) {
         }
 
     val context = LocalContext.current
-    val scheme =
-        when {
-            dynamicRequested && dark -> dynamicDarkColorScheme(context)
-            dynamicRequested -> dynamicLightColorScheme(context)
-            else -> remember(seed, dark) { SeedScheme.of(seed, dark) }
+    val scheme = if (dynamicRequested) {
+        val accent = if (Build.VERSION.SDK_INT >= 34) {
+            if (dark) android.R.color.system_primary_dark else android.R.color.system_primary_light
+        } else {
+            if (dark) android.R.color.system_accent1_200 else android.R.color.system_accent1_600
         }
+        val onAccent = if (Build.VERSION.SDK_INT >= 34) {
+            if (dark) android.R.color.system_on_primary_dark else android.R.color.system_on_primary_light
+        } else {
+            if (dark) android.R.color.system_accent1_800 else android.R.color.system_accent1_0
+        }
+        SeedScheme.withAccent(dark, Color(context.getColor(accent)), Color(context.getColor(onAccent)))
+    } else remember(seed, dark) { SeedScheme.of(seed, dark) }
 
-    val preset = if (dark) CouiPresets.Dark else CouiPresets.Light
-    val couiScheme = preset.copy(
-        accent = scheme.primary,
-        accentOnSurface = scheme.primary,
-        onAccent = scheme.onPrimary,
-        checkboxAccent = scheme.primary,
-        menuCheckboxAccent = scheme.primary,
-    )
-    MaterialTheme(colorScheme = scheme) {
-        CouiTheme(darkTheme = dark, colorScheme = couiScheme) {
-            ProvideCouiMenuBackdrop { windowSource ->
-                Box(Modifier.fillMaxSize().then(windowSource).background(couiScheme.background)) {
-                    content()
-                }
+    CouiTheme(darkTheme = dark, colorScheme = scheme) {
+        ProvideCouiMenuBackdrop { windowSource ->
+            Box(Modifier.fillMaxSize().then(windowSource).background(scheme.background)) {
+                content()
             }
         }
     }

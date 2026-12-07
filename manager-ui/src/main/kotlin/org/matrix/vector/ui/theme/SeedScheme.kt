@@ -1,9 +1,8 @@
 package org.matrix.vector.ui.theme
 
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import com.itos.coui.theme.CouiColorScheme
+import com.itos.coui.theme.CouiPresets
 import kotlin.math.atan2
 import kotlin.math.cbrt
 import kotlin.math.cos
@@ -12,28 +11,6 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/**
- * A complete Material 3 colour scheme generated from one colour.
- *
- * Android's own generator is only reachable through `dynamicColorScheme`, which reads the
- * *wallpaper* and nothing else — there is no public API that takes a colour and hands back a
- * scheme. So a user who wants Vector in their own colour, or anyone below Android 12 where dynamic
- * colour does not exist at all, would otherwise be stuck with a single hand-written palette. This
- * file removes that limit without pulling in a dependency.
- *
- * The work happens in **CIE LCh**, which is the same idea as Google's HCT: hold the hue and the
- * colourfulness of the seed fixed, and walk the *lightness* up and down to build a tonal ramp. That
- * is what makes a generated scheme feel like one colour rather than thirteen — every role is the
- * same hue at a different tone. Lightness here is L\*, perceptually uniform, so "tone 40" really is
- * forty percent of the way from black to white to the eye, which is what the Material contrast
- * pairings assume.
- *
- * The one subtlety is gamut. Most (lightness, hue) pairs cannot hold the seed's full chroma in
- * sRGB — a vivid yellow simply does not exist at tone 20 — so each tone binary-searches the most
- * chroma it can keep before the conversion falls off the edge of the display. Clipping the channels
- * instead, which is the obvious shortcut, shifts the hue and is exactly why naive generators
- * produce ramps that drift from blue to purple as they darken.
- */
 object SeedScheme {
 
     /**
@@ -60,113 +37,21 @@ object SeedScheme {
             0xFF5B6570.toInt(),
         )
 
-    /** Builds the scheme a seed implies, for one of the two brightnesses. */
-    fun of(seed: Int, dark: Boolean): ColorScheme {
+    fun of(seed: Int, dark: Boolean): CouiColorScheme {
         val (_, chroma, hue) = Color(seed).toLch()
-
-        // The standard Material "tonal spot" recipe: the accent is pushed to a floor of chroma so
-        // that a washed-out seed still yields a usable accent, the supporting roles are
-        // deliberately quieter, and the neutrals keep a trace of the hue so that surfaces feel
-        // related to the accent instead of grey next to it.
-        val primary = Ramp(hue, chroma.coerceAtLeast(48f))
-        val secondary = Ramp(hue, 16f)
-        val tertiary = Ramp(hue + 60f, 24f)
-        val neutral = Ramp(hue, 4f)
-        val variant = Ramp(hue, 8f)
-        // Error stays red whatever the seed. A destructive action must not become negotiable
-        // because someone picked a green theme.
-        val error = Ramp(25f, 84f)
-
-        return if (dark) {
-            darkColorScheme(
-                primary = primary[80],
-                onPrimary = primary[20],
-                primaryContainer = primary[30],
-                onPrimaryContainer = primary[90],
-                inversePrimary = primary[40],
-                secondary = secondary[80],
-                onSecondary = secondary[20],
-                secondaryContainer = secondary[30],
-                onSecondaryContainer = secondary[90],
-                tertiary = tertiary[80],
-                onTertiary = tertiary[20],
-                tertiaryContainer = tertiary[30],
-                onTertiaryContainer = tertiary[90],
-                error = error[80],
-                onError = error[20],
-                errorContainer = error[30],
-                onErrorContainer = error[90],
-                background = neutral[6],
-                onBackground = neutral[90],
-                surface = neutral[6],
-                onSurface = neutral[90],
-                surfaceVariant = variant[30],
-                onSurfaceVariant = variant[80],
-                surfaceTint = primary[80],
-                inverseSurface = neutral[90],
-                inverseOnSurface = neutral[20],
-                outline = variant[60],
-                outlineVariant = variant[30],
-                scrim = Color.Black,
-                surfaceBright = neutral[24],
-                surfaceDim = neutral[6],
-                surfaceContainerLowest = neutral[4],
-                surfaceContainerLow = neutral[10],
-                surfaceContainer = neutral[12],
-                surfaceContainerHigh = neutral[17],
-                surfaceContainerHighest = neutral[22],
-            )
-        } else {
-            lightColorScheme(
-                primary = primary[40],
-                onPrimary = primary[100],
-                primaryContainer = primary[90],
-                onPrimaryContainer = primary[10],
-                inversePrimary = primary[80],
-                secondary = secondary[40],
-                onSecondary = secondary[100],
-                secondaryContainer = secondary[90],
-                onSecondaryContainer = secondary[10],
-                tertiary = tertiary[40],
-                onTertiary = tertiary[100],
-                tertiaryContainer = tertiary[90],
-                onTertiaryContainer = tertiary[10],
-                error = error[40],
-                onError = error[100],
-                errorContainer = error[90],
-                onErrorContainer = error[10],
-                background = neutral[98],
-                onBackground = neutral[10],
-                surface = neutral[98],
-                onSurface = neutral[10],
-                surfaceVariant = variant[90],
-                onSurfaceVariant = variant[30],
-                surfaceTint = primary[40],
-                inverseSurface = neutral[20],
-                inverseOnSurface = neutral[95],
-                outline = variant[50],
-                outlineVariant = variant[80],
-                scrim = Color.Black,
-                surfaceBright = neutral[98],
-                surfaceDim = neutral[87],
-                surfaceContainerLowest = neutral[100],
-                surfaceContainerLow = neutral[96],
-                surfaceContainer = neutral[94],
-                surfaceContainerHigh = neutral[92],
-                surfaceContainerHighest = neutral[90],
-            )
-        }
+        val accentChroma = chroma.coerceAtLeast(48f)
+        return withAccent(dark, lchToColor(if (dark) 80f else 40f, accentChroma, hue),
+            lchToColor(if (dark) 20f else 100f, accentChroma, hue))
     }
 
-    /** The tones the palette preview shows, light to dark. */
-    val PREVIEW_TONES = intArrayOf(95, 90, 80, 70, 60, 50, 40, 30, 20, 10)
-
-    /** One hue's worth of colour, at every tone. Memoised because a scheme asks for ~40 of them. */
-    class Ramp(private val hue: Float, private val chroma: Float) {
-        private val cache = HashMap<Int, Color>(16)
-
-        operator fun get(tone: Int): Color = cache.getOrPut(tone) { lchToColor(tone.toFloat(), chroma, hue) }
-    }
+    fun withAccent(dark: Boolean, accent: Color, onAccent: Color): CouiColorScheme =
+        (if (dark) CouiPresets.Dark else CouiPresets.Light).copy(
+            accent = accent,
+            accentOnSurface = accent,
+            onAccent = onAccent,
+            checkboxAccent = accent,
+            menuCheckboxAccent = accent,
+        )
 
     /** A colour built directly from a point on the wheel, for the picker's own display. */
     fun wheelColor(hue: Float, chroma: Float, tone: Float = 60f): Color = lchToColor(tone, chroma, hue)

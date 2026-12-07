@@ -14,12 +14,7 @@ ktfmt { kotlinLangStyle() }
 
 kotlin {
     compilerOptions {
-        // Material 3 Expressive has not landed in a stable material3 release; the
-        // expressive surface is gated behind these annotations even in 1.5.0-alpha25.
-        // Opting in once here beats sprinkling @OptIn through every screen.
         optIn.addAll(
-            "androidx.compose.material3.ExperimentalMaterial3Api",
-            "androidx.compose.material3.ExperimentalMaterial3ExpressiveApi",
             "androidx.compose.animation.ExperimentalSharedTransitionApi",
             "androidx.compose.foundation.layout.ExperimentalLayoutApi",
         )
@@ -163,5 +158,4 @@ dependencies {
     implementation(libs.coil.network.okhttp)
 
     // Tooling dependencies, debug builds only, for UI previews.
-    debugImplementation(libs.androidx.compose.ui.tooling)
 }

@@ -66,14 +66,13 @@ import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.VerticalAlignBottom
 import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.LinearProgressIndicator
+import org.matrix.vector.ui.components.CircularProgressIndicator
+import org.matrix.vector.ui.components.LinearProgressIndicator
 import org.matrix.vector.ui.SnackbarDuration
 import org.matrix.vector.ui.SharedSnackbarHost
 import org.matrix.vector.ui.SnackbarHostState
 import org.matrix.vector.ui.SnackbarResult
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import org.matrix.vector.ui.components.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -152,7 +151,6 @@ import org.matrix.vector.ui.copyToClipboard
  * for. Capabilities the host lacks — configuring verbose logging, exporting, one kind of reset —
  * remove their own controls rather than offer a button that fails.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LogsScreen(
     source: LogSource,
@@ -473,7 +471,6 @@ private fun LogIcon(
     Image(icon, description, modifier, colorFilter = ColorFilter.tint(tint))
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LogPane(
     tab: LogTab,
@@ -623,7 +620,6 @@ private fun LogPane(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LogList(
     tab: LogTab,
