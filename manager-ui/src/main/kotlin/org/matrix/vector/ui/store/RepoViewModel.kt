@@ -30,6 +30,7 @@ enum class StorePriority(val labelRes: Int) {
 
 enum class StoreSort {
     RecentlyUpdated,
+    RecentlyInstalled,
     Name,
     MostStarred,
 }
@@ -202,16 +203,15 @@ class RepoViewModel(
         viewModelScope.launch { dataSource.refresh(force = true) }
     }
 
-    /** The three controls that reorder the list, as one value so `combine` stays readable. */
     private data class View(
         val sort: StoreSort,
         val priorities: List<StorePriority>,
-        val channel: StoreChannel,
+        val installedTimes: Map<String, Long>,
     )
 
     private fun view(): Flow<View> =
-        combine(_sort, _priorities, channel) { sort, priorities, channel ->
-            View(sort, priorities, channel)
+        combine(_sort, _priorities, dataSource.installedTimes) { sort, priorities, installedTimes ->
+            View(sort, priorities, installedTimes)
         }
 
     private fun entryFor(
@@ -247,6 +247,9 @@ class RepoViewModel(
                 // ISO-8601 in UTC sorts correctly as text, so this needs no date parsing per row.
                 StoreSort.RecentlyUpdated ->
                     compareByDescending { it.module.latestReleaseTime.orEmpty() }
+                StoreSort.RecentlyInstalled ->
+                    compareByDescending<StoreEntry> { view.installedTimes[it.module.name] ?: 0L }
+                        .thenByDescending { it.module.latestReleaseTime.orEmpty() }
                 StoreSort.Name -> compareBy { it.module.title.lowercase() }
                 StoreSort.MostStarred ->
                     compareByDescending<StoreEntry> { it.module.stargazerCount ?: 0 }

@@ -24,6 +24,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.coui)
     implementation(libs.gson)
     implementation(libs.okhttp)
     implementation(libs.okhttp.dnsoverhttps)

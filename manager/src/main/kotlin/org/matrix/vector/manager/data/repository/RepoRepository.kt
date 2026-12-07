@@ -2,6 +2,9 @@ package org.matrix.vector.manager.data.repository
 
 import android.util.Log
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import org.matrix.vector.manager.data.model.versionCodeCompat
@@ -20,8 +23,17 @@ import org.matrix.vector.ui.store.StoreRepository
  * are re-read whenever its binder arrives, and log lines go through [logI] and [logW], which is
  * what puts them in the Verbose tab and the exported zip.
  */
-class RepoRepository(client: OkHttpClient, daemon: DaemonClient, scope: CoroutineScope) :
-    StoreRepository(client, scope, VectorLog, { daemon.installedVersions() }) {
+class RepoRepository private constructor(
+    client: OkHttpClient,
+    daemon: DaemonClient,
+    scope: CoroutineScope,
+    installTimes: MutableStateFlow<Map<String, Long>>,
+) : StoreRepository(client, scope, VectorLog, { daemon.installedVersions(installTimes) }) {
+
+    constructor(client: OkHttpClient, daemon: DaemonClient, scope: CoroutineScope) :
+        this(client, daemon, scope, MutableStateFlow(emptyMap()))
+
+    override val installedTimes: StateFlow<Map<String, Long>> = installTimes.asStateFlow()
 
     init {
         scope.launch {
@@ -49,12 +61,15 @@ private val VectorLog = StoreLog { priority, message, cause ->
  * device with a work profile a local `getPackageInfo` would answer differently from this map, and a
  * note written from the one can never match the other.
  */
-private suspend fun DaemonClient.installedVersions(): Map<String, RepoVersion>? {
+private suspend fun DaemonClient.installedVersions(
+    installTimes: MutableStateFlow<Map<String, Long>>,
+): Map<String, RepoVersion>? {
     val packages =
         getInstalledPackagesFromAllUsers(0, false)
             .onFailure { e -> logW("store: installed versions unavailable", e) }
             .getOrNull() ?: return null
     val versions = HashMap<String, RepoVersion>(packages.size)
+    val times = HashMap<String, Long>(packages.size)
     for (info in packages) {
         val version = RepoVersion(info.versionCodeCompat, info.versionName.orEmpty())
         // The daemon reports every user, so the same package arrives more than once. The highest
@@ -62,7 +77,11 @@ private suspend fun DaemonClient.installedVersions(): Map<String, RepoVersion>? 
         val known = versions[info.packageName]
         if (known == null || version.versionCode > known.versionCode) {
             versions[info.packageName] = version
+            times[info.packageName] = info.firstInstallTime
+        } else if (version.versionCode == known.versionCode) {
+            times[info.packageName] = maxOf(times.getValue(info.packageName), info.firstInstallTime)
         }
     }
+    installTimes.value = times
     return versions
 }

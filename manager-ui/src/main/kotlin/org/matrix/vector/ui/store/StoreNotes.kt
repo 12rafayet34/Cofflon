@@ -34,17 +34,28 @@ import androidx.core.text.HtmlCompat
  */
 public fun releaseNotes(html: String, linkColor: Color, codeColor: Color): AnnotatedString {
     val spanned = HtmlCompat.fromHtml(html, HtmlCompat.FROM_HTML_MODE_COMPACT)
-    val text = spanned.toString().trim().ifEmpty { return AnnotatedString("") }
+    val raw = spanned.toString()
+    val text = raw.trim().ifEmpty { return AnnotatedString("") }
+    val first = raw.indexOfFirst { !it.isWhitespace() }
+    val bullets = spanned.getSpans(0, spanned.length, BulletSpan::class.java)
+        .map { spanned.getSpanStart(it) - first }
+        .filter { it in text.indices }.distinct().sorted()
 
     return buildAnnotatedString {
-        append(text)
+        var cursor = 0
+        for (bullet in bullets) {
+            append(text.substring(cursor, bullet))
+            append("• ")
+            cursor = bullet
+        }
+        append(text.substring(cursor))
         val limit = text.length
 
         spanned.getSpans(0, spanned.length, Any::class.java).forEach { span ->
-            val start = spanned.getSpanStart(span)
-            val end = spanned.getSpanEnd(span)
+            val start = (spanned.getSpanStart(span) - first).coerceAtLeast(0)
+            val end = spanned.getSpanEnd(span) - first
             // fromHtml's trailing newlines are trimmed above, so a span can now run past the end.
-            if (start < 0 || end <= start || start >= limit) return@forEach
+            if (end <= start || start >= limit) return@forEach
             val to = end.coerceAtMost(limit)
 
             val style =
@@ -71,7 +82,9 @@ public fun releaseNotes(html: String, linkColor: Color, codeColor: Color): Annot
                     is BulletSpan -> null
                     else -> null
                 }
-            if (style != null) addStyle(style, start, to)
+            if (style != null) {
+                addStyle(style, start + 2 * bullets.count { it <= start }, to + 2 * bullets.count { it < to })
+            }
         }
     }
 }

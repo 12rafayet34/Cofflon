@@ -1,6 +1,9 @@
 package org.matrix.vector.ui.store
 
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+
+private val noInstallTimes: StateFlow<Map<String, Long>> = MutableStateFlow(emptyMap())
 
 /**
  * Everything the shared Store screen needs from its host to reach the catalogue and the device.
@@ -17,6 +20,8 @@ interface StoreDataSource {
 
     /** Installed module versions on this device, keyed by package name. */
     val installedVersions: StateFlow<Map<String, RepoVersion>>
+
+    val installedTimes: StateFlow<Map<String, Long>> get() = noInstallTimes
 
     /** Reload the catalogue from the network; [force] bypasses any cache. */
     suspend fun refresh(force: Boolean = false)

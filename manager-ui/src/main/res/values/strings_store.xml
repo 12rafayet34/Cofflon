@@ -10,8 +10,12 @@
 
     <!-- The list -->
     <string name="store_search_hint">Search the repository</string>
+    <string name="store_clear_search">Clear search</string>
+    <string name="store_refresh">Refresh repository</string>
+    <string name="store_cached_catalog">Showing a saved copy of the repository</string>
     <string name="store_filter">Sort and filter</string>
     <string name="store_sort_recent">Recently updated</string>
+    <string name="store_sort_install_time">Install time</string>
     <string name="store_sort_name">Name</string>
     <string name="store_sort_stars">Most starred</string>
     <string name="store_updates_first">Updates first</string>
@@ -33,6 +37,7 @@
     <string name="store_badge_update">Update to %1$s</string>
     <string name="store_badge_reinstall">Reinstall %1$s</string>
     <string name="store_badge_installed">Installed</string>
+    <string name="store_update_required">Update available</string>
     <string name="store_badge_prerelease">Prerelease</string>
     <!-- Example: "Updated 23 Jul 2026" -->
     <string name="store_updated_on">Updated %1$s</string>
@@ -48,6 +53,13 @@
     <string name="store_tab_information">Information</string>
 
     <!-- Detail -->
+    <string name="store_details_title">App information</string>
+    <string name="store_package_name">Package: %1$s</string>
+    <string name="store_installed_version">Installed %1$s</string>
+    <string name="store_show_older">Show older releases</string>
+    <string name="store_share_asset">Share download link</string>
+    <string name="store_attachment">Attachment</string>
+    <string name="store_information_missing">No homepage or collaborators listed.</string>
     <string name="store_readme_missing">This module ships no readme.</string>
     <string name="store_detail_partial">Showing what the module list already knew. The readme and the older releases need a connection.</string>
     <string name="store_releases_none">This module has published no releases on this channel.</string>
@@ -57,6 +69,7 @@
 
     <!-- Install -->
     <string name="store_install">Install</string>
+    <string name="store_install_update">Update</string>
     <string name="store_reinstall">Reinstall</string>
     <string name="store_choose_asset">Choose a file to install</string>
     <plurals name="store_asset_downloads">
