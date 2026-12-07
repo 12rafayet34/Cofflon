@@ -1,6 +1,6 @@
 {
-	"version": "v2.3",
-	"versionCode": 3152,
-	"zipUrl": "https://github.com/LyraVoid/Cofflon/releases/download/v2.3/Cofflon-v2.3-3152-Release.zip",
-	"changelog": "https://raw.githubusercontent.com/LyraVoid/Cofflon/v2.3/zygisk/changelog.md"
+	"version": "v2.3.1",
+	"versionCode": 3154,
+	"zipUrl": "https://github.com/LyraVoid/Cofflon/releases/download/v2.3.1/Cofflon-v2.3.1-3154-Release.zip",
+	"changelog": "https://raw.githubusercontent.com/LyraVoid/Cofflon/v2.3.1/zygisk/changelog.md"
 }
