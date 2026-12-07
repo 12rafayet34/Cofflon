@@ -1,9 +1,12 @@
 package org.matrix.vector.manager.ui.screens.home
 
 import android.os.Build
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -26,14 +31,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import org.matrix.vector.ui.navigation.LocalPanelNavigationHeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.itos.coui.button.Button
@@ -59,9 +69,6 @@ import org.matrix.vector.manager.R
 import org.matrix.vector.manager.ui.components.FrameworkState
 import org.matrix.vector.manager.ui.components.statusWordRes
 import org.matrix.vector.ui.R as UiR
-
-// The COUI large title's blur extends below the measured top bar.
-private val LargeTopBarContentSpacing = 8.dp
 
 @Composable
 fun HomeScreen(
@@ -103,7 +110,7 @@ fun HomeScreen(
             contentPadding = remember(scrollBehavior.state, padding, density, barHeight) {
                 val base = scrollBehavior.state.contentPadding(padding, density)
                 object : PaddingValues by base {
-                    override fun calculateTopPadding() = base.calculateTopPadding() + LargeTopBarContentSpacing
+                    override fun calculateTopPadding() = base.calculateTopPadding()
                     override fun calculateBottomPadding() = base.calculateBottomPadding() + 16.dp + barHeight
                 }
             },
@@ -141,7 +148,6 @@ fun HomeScreen(
 private fun HomeStatusCard(status: FrameworkStatus, onOpenStatus: () -> Unit) {
     val colors = CouiTheme.colorScheme
     val active = status.state == FrameworkState.Active
-    val foreground = if (active) colors.onAccent else colors.onSurface
     val title = stringResource(
         if (status.state == FrameworkState.Degraded) R.string.home_status_partial
         else status.state.statusWordRes(),
@@ -149,27 +155,34 @@ private fun HomeStatusCard(status: FrameworkStatus, onOpenStatus: () -> Unit) {
     val summary = status.versionLabel ?: if (status.state == FrameworkState.Inactive) {
         stringResource(R.string.home_status_disconnected)
     } else null
+    val badge = if (active && status.apiVersion != null) {
+        stringResource(R.string.modules_api_scale_modern) + " " + status.apiVersion
+    } else null
 
-    Group(colors = CouiPageDefaults.themeColors().copy(card = if (active) colors.accent else colors.card)) {
+    Group(colors = CouiPageDefaults.themeColors()) {
         Item(
-            modifier = Modifier.clickable(
-                interactionSource = null,
-                indication = null,
-                onClickLabel = stringResource(R.string.system_status),
-                role = Role.Button,
-                onClick = onOpenStatus,
-            ),
-            contentPadding = PaddingValues(16.dp),
+            onClick = onOpenStatus,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             icon = {
                 Image(
                     imageVector = if (active) CouiIcons.Filled.ShieldCheck else CouiIcons.Outlined.Info,
                     contentDescription = null,
                     modifier = Modifier.size(24.dp),
-                    colorFilter = ColorFilter.tint(foreground),
+                    colorFilter = ColorFilter.tint(colors.onSurface),
                 )
             },
-            title = { Text(text = title, kind = CouiTextKind.ItemTitle, color = foreground) },
-            summary = summary?.let { { Text(text = it, kind = CouiTextKind.ItemSummary, color = foreground) } },
+            title = { Text(text = title, kind = CouiTextKind.ItemTitle) },
+            summary = summary?.let { { Text(text = it, kind = CouiTextKind.ItemSummary) } },
+            trailing = {
+                badge?.let {
+                    Box(
+                        Modifier.clip(CouiCapsuleShape).background(colors.accent)
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                    ) {
+                        Text(text = it, kind = CouiTextKind.GroupFooter, color = colors.onAccent)
+                    }
+                }
+            },
         )
     }
 }
