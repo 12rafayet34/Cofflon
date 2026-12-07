@@ -1,5 +1,8 @@
 package org.matrix.vector.manager.ui
 
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -20,6 +23,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -52,7 +56,6 @@ import org.matrix.vector.manager.ui.navigation.StoreDetail
 import org.matrix.vector.manager.ui.navigation.SystemStatus
 import org.matrix.vector.manager.ui.navigation.TOP_LEVEL_DESTINATIONS
 import org.matrix.vector.manager.ui.navigation.TopLevelRoute
-import org.matrix.vector.manager.ui.navigation.Web
 import org.matrix.vector.manager.ui.navigation.detailPop
 import org.matrix.vector.manager.ui.navigation.detailPush
 import org.matrix.vector.manager.ui.navigation.rememberDetailMotion
@@ -65,7 +68,6 @@ import org.matrix.vector.manager.ui.screens.modules.ModulesScreen
 import org.matrix.vector.manager.ui.screens.modules.ScopeScreen
 import org.matrix.vector.manager.ui.screens.settings.SettingsScreen
 import org.matrix.vector.manager.ui.screens.update.FrameworkUpdateScreen
-import org.matrix.vector.manager.ui.screens.web.WebScreen
 import org.matrix.vector.manager.ui.screens.web.fetchStoreSubresource
 import org.matrix.vector.manager.ui.screens.web.forWebView
 import org.matrix.vector.ui.logs.LogTraceScreen
@@ -243,10 +245,11 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
         )
     }
     entry<StoreDetail> { route ->
+        val context = LocalContext.current
         RepoDetailsScreen(
             packageName = route.packageName,
             onNavigateBack = { navigator.back() },
-            onOpenUrl = { url -> navigator.go(Web(url)) },
+            onOpenUrl = { url -> openExternally(context, url) },
             dataSource = ServiceLocator.store,
             settings = ServiceLocator.settings,
             host = remember(route.packageName) { VectorStoreInstallHost(route.packageName) },
@@ -261,9 +264,10 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
         )
     }
     entry<About> {
+        val context = LocalContext.current
         AboutScreen(
             onNavigateBack = { navigator.back() },
-            onOpenUrl = { url -> navigator.go(Web(url)) },
+            onOpenUrl = { url -> openExternally(context, url) },
         )
     }
     entry<CrashTrace> { CrashTraceScreen(onNavigateBack = { navigator.back() }) }
@@ -271,19 +275,28 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
         LogTraceScreen(text = route.text, onNavigateBack = { navigator.back() })
     }
     entry<Canary> {
+        val context = LocalContext.current
         CanaryScreen(
             onNavigateBack = { navigator.back() },
-            onOpenUrl = { url -> navigator.go(Web(url)) },
+            onOpenUrl = { url -> openExternally(context, url) },
             onInstall = { versionCode -> navigator.go(FrameworkUpdate(versionCode)) },
             onOpenUpdates = { navigator.go(FrameworkUpdate()) },
         )
     }
     entry<FrameworkUpdate> { route ->
+        val context = LocalContext.current
         FrameworkUpdateScreen(
             openOnVersionCode = route.versionCode.takeIf { it > 0 },
             onNavigateBack = { navigator.back() },
-            onOpenUrl = { url -> navigator.go(Web(url)) },
+            onOpenUrl = { url -> openExternally(context, url) },
         )
     }
-    entry<Web> { route -> WebScreen(url = route.url, onNavigateBack = { navigator.back() }) }
+}
+
+private fun openExternally(context: Context, url: String) {
+    runCatching {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
 }

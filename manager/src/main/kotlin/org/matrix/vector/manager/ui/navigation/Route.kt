@@ -79,9 +79,6 @@ sealed interface TopLevelRoute : Route {
  */
 @Serializable data class FrameworkUpdate(val versionCode: Long = 0) : Route
 
-/** GitHub, shown in the built-in viewer rather than handed to a browser. */
-@Serializable data class Web(val url: String) : Route
-
 val TOP_LEVEL_DESTINATIONS: List<TopLevelDestination>
     @Composable get() =
     listOf(
