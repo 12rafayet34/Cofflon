@@ -71,8 +71,6 @@
     <string name="appearance_theme_light">בהיר</string>
     <string name="appearance_theme_dark">כהה</string>
     <string name="appearance_dynamic_color">צבעים מהרקע</string>
-    <string name="appearance_amoled">שחור מלא בערכה כהה</string>
-    <string name="appearance_amoled_summary">חוסך סוללה במסכי OLED.</string>
 
     <string name="modules_empty">לא מותקנים מודולים.</string>
     <string name="modules_scan_failed">לא ניתן היה לקרוא את רשימת החבילות המותקנות, ולכן לא ידוע אילו מודולים יש במכשיר הזה. משכו כדי לנסות שוב.</string>

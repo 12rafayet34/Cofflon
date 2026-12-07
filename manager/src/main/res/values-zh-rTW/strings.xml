@@ -67,8 +67,6 @@
     <string name="appearance_theme_light">淺色</string>
     <string name="appearance_theme_dark">深色</string>
     <string name="appearance_dynamic_color">取色自桌布</string>
-    <string name="appearance_amoled">深色模式使用純黑</string>
-    <string name="appearance_amoled_summary">在 OLED 螢幕上更省電。</string>
 
     <string name="modules_empty">尚未安裝任何模組。</string>
     <string name="modules_scan_failed">無法讀取已安裝的套件清單，因此無從得知本裝置有哪些模組。下拉即可重試。</string>

@@ -65,8 +65,6 @@
     <string name="appearance_theme_light">Açık</string>
     <string name="appearance_theme_dark">Koyu</string>
     <string name="appearance_dynamic_color">Duvar kâğıdından renkler</string>
-    <string name="appearance_amoled">Koyu temada saf siyah</string>
-    <string name="appearance_amoled_summary">OLED ekranlarda güç tasarrufu sağlar.</string>
 
     <string name="modules_empty">Kurulu modül yok.</string>
     <string name="modules_scan_failed">Kurulu paketlerin listesi okunamadı, bu yüzden bu cihazda hangi modüllerin bulunduğu bilinmiyor. Yeniden denemek için çekin.</string>

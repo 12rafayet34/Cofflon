@@ -7,6 +7,4 @@
     <string name="appearance_color">Цвет</string>
     <string name="appearance_dynamic_color">Цвета из обоев</string>
     <string name="appearance_custom_color">Выбрать цвет</string>
-    <string name="appearance_amoled">Чёрный фон в тёмной теме</string>
-    <string name="appearance_amoled_summary">Экономит заряд на OLED-экранах.</string>
 </resources>

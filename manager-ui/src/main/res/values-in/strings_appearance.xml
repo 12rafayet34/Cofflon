@@ -7,6 +7,4 @@
     <string name="appearance_color">Warna</string>
     <string name="appearance_dynamic_color">Warna dari wallpaper</string>
     <string name="appearance_custom_color">Pilih warna</string>
-    <string name="appearance_amoled">Hitam pekat di tema gelap</string>
-    <string name="appearance_amoled_summary">Menghemat daya di layar OLED.</string>
 </resources>

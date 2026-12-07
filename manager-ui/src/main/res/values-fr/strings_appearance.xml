@@ -7,6 +7,4 @@
     <string name="appearance_color">Couleur</string>
     <string name="appearance_dynamic_color">Couleurs du fond d\'écran</string>
     <string name="appearance_custom_color">Choisir une couleur</string>
-    <string name="appearance_amoled">Noir pur en thème sombre</string>
-    <string name="appearance_amoled_summary">Économise la batterie sur les écrans OLED.</string>
 </resources>

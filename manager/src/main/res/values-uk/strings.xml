@@ -67,8 +67,6 @@
     <string name="appearance_theme_light">Світла</string>
     <string name="appearance_theme_dark">Темна</string>
     <string name="appearance_dynamic_color">Кольори зі шпалер</string>
-    <string name="appearance_amoled">Чистий чорний у темній темі</string>
-    <string name="appearance_amoled_summary">Заощаджує заряд на екранах OLED.</string>
 
     <string name="modules_empty">Модулів не встановлено.</string>
     <string name="modules_scan_failed">Не вдалося прочитати перелік установлених пакетів, тож невідомо, які модулі є на цьому пристрої. Потягніть, щоб повторити.</string>

@@ -65,8 +65,6 @@
     <string name="appearance_theme_light">Claro</string>
     <string name="appearance_theme_dark">Oscuro</string>
     <string name="appearance_dynamic_color">Colores del fondo de pantalla</string>
-    <string name="appearance_amoled">Negro puro en el tema oscuro</string>
-    <string name="appearance_amoled_summary">Ahorra batería en pantallas OLED.</string>
 
     <string name="modules_empty">No hay módulos instalados.</string>
     <string name="modules_scan_failed">No se pudo leer la lista de paquetes instalados, así que no se sabe qué módulos tiene este dispositivo. Tira para volver a intentarlo.</string>

@@ -68,8 +68,6 @@
     <string name="appearance_theme_light">Terang</string>
     <string name="appearance_theme_dark">Gelap</string>
     <string name="appearance_dynamic_color">Warna dari wallpaper</string>
-    <string name="appearance_amoled">Hitam pekat di tema gelap</string>
-    <string name="appearance_amoled_summary">Menghemat daya di layar OLED.</string>
 
     <string name="modules_empty">Belum ada modul terpasang.</string>
     <string name="modules_scan_failed">Daftar paket terpasang tidak dapat dibaca, jadi tidak diketahui modul apa saja yang ada di perangkat ini. Tarik untuk mencoba lagi.</string>

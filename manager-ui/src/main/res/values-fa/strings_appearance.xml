@@ -7,6 +7,4 @@
     <string name="appearance_color">رنگ</string>
     <string name="appearance_dynamic_color">رنگ از تصویر پس‌زمینه</string>
     <string name="appearance_custom_color">یک رنگ برگزینید</string>
-    <string name="appearance_amoled">سیاه ناب در پوستهٔ تیره</string>
-    <string name="appearance_amoled_summary">در نمایشگرهای OLED مصرف را کم می‌کند.</string>
 </resources>

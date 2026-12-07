@@ -7,6 +7,4 @@
     <string name="appearance_color">색</string>
     <string name="appearance_dynamic_color">배경화면에서 색 가져오기</string>
     <string name="appearance_custom_color">색 고르기</string>
-    <string name="appearance_amoled">어두운 테마에서 순수한 검정 사용</string>
-    <string name="appearance_amoled_summary">OLED 화면에서 전력을 아낍니다.</string>
 </resources>

@@ -7,6 +7,4 @@
     <string name="appearance_color">צבע</string>
     <string name="appearance_dynamic_color">צבעים מהרקע</string>
     <string name="appearance_custom_color">בחירת צבע</string>
-    <string name="appearance_amoled">שחור מלא בערכה כהה</string>
-    <string name="appearance_amoled_summary">חוסך סוללה במסכי OLED.</string>
 </resources>

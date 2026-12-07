@@ -7,6 +7,4 @@
     <string name="appearance_color">Cor</string>
     <string name="appearance_dynamic_color">Cores do papel de parede</string>
     <string name="appearance_custom_color">Escolher uma cor</string>
-    <string name="appearance_amoled">Preto puro no tema escuro</string>
-    <string name="appearance_amoled_summary">Economiza bateria em telas OLED.</string>
 </resources>

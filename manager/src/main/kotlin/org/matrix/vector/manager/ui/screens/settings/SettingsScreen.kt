@@ -190,7 +190,6 @@ private fun SettingsGroup(title: Int, content: @Composable () -> Unit) {
 private fun AppearanceSettings() {
     val settings = ServiceLocator.settings
     val mode by settings.themeMode.collectAsStateWithLifecycle()
-    val amoled by settings.amoledBlack.collectAsStateWithLifecycle()
     val selected = ThemeMode.from(mode)
     SettingMenu(
         title = stringResource(R.string.appearance_theme),
@@ -200,9 +199,6 @@ private fun AppearanceSettings() {
     )
     Divider()
     ColorSetting()
-    Divider()
-    SettingSwitch(R.string.appearance_amoled, amoled, settings::setAmoledBlack,
-        stringResource(R.string.appearance_amoled_summary))
 }
 
 @Composable

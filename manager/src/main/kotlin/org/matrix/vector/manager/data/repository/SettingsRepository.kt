@@ -31,9 +31,6 @@ class SettingsRepository(context: Context) : StoreSettings, NetworkSettings {
     private val _dynamicColor = MutableStateFlow(prefs.getBoolean("dynamic_color", true))
     val dynamicColor: StateFlow<Boolean> = _dynamicColor.asStateFlow()
 
-    private val _amoledBlack = MutableStateFlow(prefs.getBoolean("amoled_black", false))
-    val amoledBlack: StateFlow<Boolean> = _amoledBlack.asStateFlow()
-
     /**
      * The colour every other colour is derived from, when dynamic colour is off.
      *
@@ -502,11 +499,6 @@ class SettingsRepository(context: Context) : StoreSettings, NetworkSettings {
     fun setDynamicColor(enabled: Boolean) {
         prefs.edit().putBoolean("dynamic_color", enabled).apply()
         _dynamicColor.value = enabled
-    }
-
-    fun setAmoledBlack(enabled: Boolean) {
-        prefs.edit().putBoolean("amoled_black", enabled).apply()
-        _amoledBlack.value = enabled
     }
 
     override fun setUpdateChannel(channel: String) {

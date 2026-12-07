@@ -59,8 +59,6 @@
     <string name="appearance_theme_light">Светлая</string>
     <string name="appearance_theme_dark">Тёмная</string>
     <string name="appearance_dynamic_color">Цвета из обоев</string>
-    <string name="appearance_amoled">Чёрный фон в тёмной теме</string>
-    <string name="appearance_amoled_summary">Экономит заряд на OLED-экранах.</string>
     <string name="modules_empty">Модули не установлены.</string>
     <string name="modules_scan_failed">Не удалось прочитать список установленных пакетов, поэтому неизвестно, какие модули есть на этом устройстве. Потяните, чтобы повторить.</string>
     <string name="modules_active_of">%1$d из %2$d активны</string>

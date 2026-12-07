@@ -7,6 +7,4 @@
     <string name="appearance_color">Màu</string>
     <string name="appearance_dynamic_color">Lấy màu từ hình nền</string>
     <string name="appearance_custom_color">Chọn một màu</string>
-    <string name="appearance_amoled">Đen tuyền ở chủ đề tối</string>
-    <string name="appearance_amoled_summary">Tiết kiệm pin trên màn hình OLED.</string>
 </resources>

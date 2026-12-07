@@ -64,8 +64,6 @@
     <string name="appearance_theme_light">ライト</string>
     <string name="appearance_theme_dark">ダーク</string>
     <string name="appearance_dynamic_color">壁紙から配色</string>
-    <string name="appearance_amoled">ダークテーマでピュアブラックを使用</string>
-    <string name="appearance_amoled_summary">OLED 画面での消費電力を抑えます。</string>
 
     <string name="modules_empty">モジュールがインストールされていません。</string>
     <string name="modules_scan_failed">インストール済みパッケージの一覧を取得できなかったため、この端末にどのモジュールがあるか分かりません。下にスワイプすると再試行します。</string>

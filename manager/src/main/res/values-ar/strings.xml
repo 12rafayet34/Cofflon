@@ -69,8 +69,6 @@
     <string name="appearance_theme_light">فاتحة</string>
     <string name="appearance_theme_dark">داكنة</string>
     <string name="appearance_dynamic_color">ألوان من الخلفية</string>
-    <string name="appearance_amoled">أسود خالص في السمة الداكنة</string>
-    <string name="appearance_amoled_summary">يوفّر الطاقة على شاشات OLED.</string>
 
     <string name="modules_empty">لا وحدات مثبّتة.</string>
     <string name="modules_scan_failed">تعذّرت قراءة قائمة الحِزم المثبّتة، فلا يُعرف ما الوحدات الموجودة على هذا الجهاز. اسحب للمحاولة مرة أخرى.</string>

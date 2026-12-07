@@ -65,8 +65,6 @@
     <string name="appearance_theme_light">Hell</string>
     <string name="appearance_theme_dark">Dunkel</string>
     <string name="appearance_dynamic_color">Farben vom Hintergrundbild</string>
-    <string name="appearance_amoled">Reines Schwarz im dunklen Design</string>
-    <string name="appearance_amoled_summary">Spart Strom auf OLED-Displays.</string>
 
     <string name="modules_empty">Keine Module installiert.</string>
     <string name="modules_scan_failed">Die Liste der installierten Pakete konnte nicht gelesen werden, deshalb ist unbekannt, welche Module dieses Gerät hat. Zum erneuten Versuch ziehen.</string>

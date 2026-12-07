@@ -111,8 +111,6 @@
     <string name="appearance_theme_light">Jasny</string>
     <string name="appearance_theme_dark">Ciemny</string>
     <string name="appearance_dynamic_color">Kolory tapety</string>
-    <string name="appearance_amoled">Prawdziwy czarny w trybie ciemnym</string>
-    <string name="appearance_amoled_summary">Oszczędza energię na ekranach OLED.</string>
     <!-- Modules -->
     <string name="modules_empty">Nie zainstalowano żadnych modułów.</string>
     <string name="modules_scan_failed">Nie udało się odczytać listy zainstalowanych pakietów, więc nie wiadomo, jakie moduły ma to urządzenie. Pociągnij, aby spróbować ponownie.</string>

@@ -65,8 +65,6 @@
     <string name="appearance_theme_light">روشن</string>
     <string name="appearance_theme_dark">تیره</string>
     <string name="appearance_dynamic_color">رنگ از تصویر پس‌زمینه</string>
-    <string name="appearance_amoled">سیاه ناب در پوستهٔ تیره</string>
-    <string name="appearance_amoled_summary">در نمایشگرهای OLED مصرف را کم می‌کند.</string>
 
     <string name="modules_empty">هیچ ماژولی نصب نشده است.</string>
     <string name="modules_scan_failed">خواندن فهرست بسته‌های نصب‌شده ممکن نشد، پس دانسته نیست این دستگاه چه ماژول‌هایی دارد. برای تلاش دوباره بکشید.</string>

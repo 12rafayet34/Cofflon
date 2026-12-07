@@ -7,6 +7,4 @@
     <string name="appearance_color">色</string>
     <string name="appearance_dynamic_color">壁紙から配色</string>
     <string name="appearance_custom_color">色を選ぶ</string>
-    <string name="appearance_amoled">ダークテーマでピュアブラックを使用</string>
-    <string name="appearance_amoled_summary">OLED 画面での消費電力を抑えます。</string>
 </resources>

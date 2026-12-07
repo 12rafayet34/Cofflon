@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import org.matrix.vector.ui.theme.SeedScheme
 import org.matrix.vector.ui.theme.ThemeMode
-import org.matrix.vector.ui.theme.toAmoled
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -26,7 +25,6 @@ fun VectorTheme(content: @Composable () -> Unit) {
     val settings = ServiceLocator.settings
     val modeKey by settings.themeMode.collectAsState()
     val dynamicRequested by settings.dynamicColor.collectAsState()
-    val amoled by settings.amoledBlack.collectAsState()
     val seed by settings.seedColor.collectAsState()
 
     val dark =
@@ -37,13 +35,12 @@ fun VectorTheme(content: @Composable () -> Unit) {
         }
 
     val context = LocalContext.current
-    var scheme =
+    val scheme =
         when {
             dynamicRequested && dark -> dynamicDarkColorScheme(context)
             dynamicRequested -> dynamicLightColorScheme(context)
             else -> remember(seed, dark) { SeedScheme.of(seed, dark) }
         }
-    if (dark && amoled) scheme = scheme.toAmoled()
 
     val preset = if (dark) CouiPresets.Dark else CouiPresets.Light
     val couiScheme = preset.copy(
@@ -52,7 +49,6 @@ fun VectorTheme(content: @Composable () -> Unit) {
         onAccent = scheme.onPrimary,
         checkboxAccent = scheme.primary,
         menuCheckboxAccent = scheme.primary,
-        background = if (dark && amoled) scheme.background else preset.background,
     )
     MaterialTheme(colorScheme = scheme) {
         CouiTheme(darkTheme = dark, colorScheme = couiScheme) {

@@ -7,6 +7,4 @@
     <string name="appearance_color">Колір</string>
     <string name="appearance_dynamic_color">Кольори зі шпалер</string>
     <string name="appearance_custom_color">Вибрати колір</string>
-    <string name="appearance_amoled">Чистий чорний у темній темі</string>
-    <string name="appearance_amoled_summary">Заощаджує заряд на екранах OLED.</string>
 </resources>

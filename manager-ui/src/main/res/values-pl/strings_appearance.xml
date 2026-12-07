@@ -7,6 +7,4 @@
     <string name="appearance_color">Kolor</string>
     <string name="appearance_dynamic_color">Kolory tapety</string>
     <string name="appearance_custom_color">Wybierz kolor</string>
-    <string name="appearance_amoled">Prawdziwy czarny w trybie ciemnym</string>
-    <string name="appearance_amoled_summary">Oszczędza energię na ekranach OLED.</string>
 </resources>
