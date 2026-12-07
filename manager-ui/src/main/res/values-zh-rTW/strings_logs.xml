@@ -2,12 +2,21 @@
 <resources>
 
     <string name="logs_title">日誌</string>
+    <string name="logs_actions">日誌操作</string>
+    <string name="logs_raw_view">原始檢視</string>
+    <string name="logs_other_actions">顯示與其他操作</string>
+    <string name="logs_refresh">重新整理</string>
+    <string name="logs_copy">複製可見日誌</string>
+    <string name="logs_copy_diagnostics">複製診斷資訊</string>
+    <string name="logs_source_modules">模組日誌</string>
+    <string name="logs_source_full">詳細日誌</string>
+    <string name="logs_filter_clear_level">清除層級篩選</string>
 
     <string name="logs_word_wrap">自動換行</string>
     <string name="logs_save">儲存問題報告…</string>
     <string name="logs_rotate">開始新的日誌…</string>
 
-    <string name="logs_search_hint">搜尋此日誌</string>
+    <string name="logs_search_hint">搜尋</string>
     <string name="logs_filter">依等級與標籤篩選</string>
     <string name="logs_filter_levels">等級</string>
     <string name="logs_filter_tags">標籤</string>
@@ -42,8 +51,8 @@
     <string name="logs_verbose_switch">詳細日誌</string>
     <string name="logs_verbose_enforced">執行中的常駐程式強制開啟了此項。</string>
 
-    <string name="logs_jump_oldest">跳至最早一行</string>
-    <string name="logs_jump_newest">跳至最新一行</string>
+    <string name="logs_jump_oldest">捲動到頂部</string>
+    <string name="logs_jump_newest">捲動到底部</string>
 
     <string name="logs_row_detail">uid %1$d · pid %2$d · tid %3$d</string>
 

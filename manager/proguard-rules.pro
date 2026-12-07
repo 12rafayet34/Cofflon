@@ -9,6 +9,7 @@
 
 # ParasiticManagerHooker redirects the resolved activity to this class by name.
 -keep class org.matrix.vector.manager.ui.MainActivity { <init>(); }
+-keepnames class org.matrix.vector.manager.ui.navigation.TopLevelRoute$Logs
 
 # AIDL stubs and the parcelables crossing the daemon boundary.
 -keep class org.matrix.vector.ipc.** { *; }

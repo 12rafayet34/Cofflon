@@ -1,19 +1,21 @@
 package org.matrix.vector.ui.logs
 
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberScrollableState
 import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -24,24 +26,30 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.itos.coui.layout.Divider
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
+import com.itos.coui.text.rememberCouiTextStyle
+import com.itos.coui.theme.CouiColor
+import com.itos.coui.theme.CouiTheme
 import kotlin.math.roundToInt
 import org.matrix.vector.ui.R
+import org.matrix.vector.ui.store.TonalCard
 import org.matrix.vector.ui.theme.LogLine
 
 /**
@@ -135,26 +143,11 @@ private fun Modifier.panContent(pan: LogPan): Modifier =
         layout(width, placeable.height) { placeable.place(-pan.offset.roundToInt(), 0) }
     }
 
-/**
- * One row of the log.
- *
- * The anatomy is the payoff of parsing: a rail in the level's colour *and* the level letter, since
- * under Material You the hue belongs to the wallpaper and no state may be distinguishable by colour
- * alone; the time of day only, because the date lives on the day separator; the tag, tappable to
- * filter to itself; then the message. `uid:pid:tid` are twenty-two columns wide and are what forces
- * sideways panning, so they hide behind a tap.
- *
- * All of it is **one** styled `Text` rather than a `Row` of cells. Cells confine the message to
- * whatever the metadata leaves over, which on a phone is a narrow column beside a mostly empty
- * gutter; as one string the message wraps under the metadata and uses the full width. The cost is
- * that the tag is not a `Chip` with its own click target, so the tap is resolved against the text
- * layout instead — see [tagRangeOf].
- */
 @Composable
 fun LogRowItem(
     row: LogRow,
     wordWrap: Boolean,
-    showTag: Boolean,
+    rawView: Boolean,
     pan: LogPan,
     query: String,
     inlineTraces: Boolean,
@@ -163,13 +156,20 @@ fun LogRowItem(
     onOpenTrace: (String) -> Unit,
 ) {
     when (row) {
-        is LogRow.DayBreak -> DayBreakRow(row)
+        is LogRow.DayBreak -> if (!rawView) DayBreakRow(row)
         is LogRow.Marker -> MarkerRow(row, query)
-        is LogRow.Entry ->
+        is LogRow.Entry -> if (rawView) {
+            val text = remember(row) { rawText(row) }
+            BasicText(
+                highlighted(text, query),
+                style = LogLine.copy(color = CouiTheme.colorScheme.onSurface),
+                softWrap = wordWrap,
+                modifier = if (wordWrap) Modifier.fillMaxWidth() else Modifier.panContent(pan),
+            )
+        } else {
             EntryRow(
                 row,
                 wordWrap,
-                showTag,
                 pan,
                 query,
                 inlineTraces,
@@ -177,6 +177,7 @@ fun LogRowItem(
                 onCopy,
                 onOpenTrace,
             )
+        }
     }
 }
 
@@ -184,7 +185,6 @@ fun LogRowItem(
 private fun EntryRow(
     entry: LogRow.Entry,
     wordWrap: Boolean,
-    showTag: Boolean,
     pan: LogPan,
     query: String,
     /** Whether a trace opens under the row or on a screen. */
@@ -195,78 +195,64 @@ private fun EntryRow(
 ) {
     var expanded by remember { mutableStateOf(false) }
     var framesOpen by remember { mutableStateOf(false) }
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val accent = levelColor(entry.level)
-    // Wide enough to read as a colour rather than as a hairline, narrow enough to stay a
-    // margin rather than a column.
-    val railWidth = with(LocalDensity.current) { 4.5.dp.toPx() }
+    val colors = CouiTheme.colorScheme
+    val muted = colors.onSurfaceVariant
+    val source = "${entry.tag} (${entry.pid}:${entry.tid})"
+    val time = "${entry.date.takeLast(5)} ${entry.time.substringBefore('.')}"
+    val badgeText = if (accent.luminance() > 0.179f) Color.Black else Color.White
 
-    val muted = MaterialTheme.colorScheme.outline
-    // The badge is washed with the level's own colour rather than one fixed container pair, so the
-    // level reads from the widest thing on the row and not only from the rail at its edge and the
-    // single letter at its start. A scan down a page now separates on a band of colour.
-    //
-    // A wash, not a fill, and the tag itself stays `onSurface`. The level palette runs from `error`
-    // to `outlineVariant` — deliberately, since debug and verbose are noise and are meant to recede
-    // — and tag text in those colours on a tint of themselves would be a badge nobody can read at
-    // the two levels the log is mostly made of. The colour identifies; the text stays legible.
-    val tagBackground = accent.copy(alpha = TAG_TINT)
-    val tagForeground = MaterialTheme.colorScheme.onSurface
-    val hit = MaterialTheme.colorScheme.primaryContainer
-    val onHit = MaterialTheme.colorScheme.onPrimaryContainer
-    val line =
-        remember(entry, query, showTag, accent, tagBackground, hit) {
-            buildLine(entry, query, showTag, accent, muted, tagBackground, tagForeground, hit, onHit)
+    TonalCard(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), shape = CouiShape(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.sizeIn(minWidth = 16.dp, minHeight = 16.dp).background(accent, CouiShape(4.dp))
+                    .padding(horizontal = 3.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(entry.level.char.toString(), style = LogLine.copy(color = badgeText))
+            }
+            Spacer(Modifier.width(4.dp))
+            BasicText(
+                highlighted(source, query),
+                style = rememberCouiTextStyle(CouiTextKind.ItemSummary).copy(color = colors.onSurface),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).clickable { onTagClick(entry.tag) },
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(text = time, kind = CouiTextKind.GroupFooter, color = muted, maxLines = 1)
         }
-    // Filtered to one tag, every line carries the same tag — so it is stated once above the list
-    // and dropped from the lines, which is a quarter of the width back on a narrow screen.
-    val tagRange = remember(entry, showTag) { if (showTag) tagRangeOf(entry) else IntRange.EMPTY }
-
-    Column(
-        Modifier.fillMaxWidth()
-            .drawBehind { drawRect(accent, size = Size(railWidth, size.height)) }
-            .padding(start = 10.dp, end = 10.dp, top = 2.dp, bottom = 2.dp)
-    ) {
-        Text(
-            line,
-            style = LogLine,
-            color = MaterialTheme.colorScheme.onSurface,
+        BasicText(
+            highlighted(entry.message, query),
+            style = LogLine.copy(color = colors.onSurface, fontSize = 12.sp, lineHeight = 16.sp),
             softWrap = wordWrap,
-            maxLines = if (wordWrap) Int.MAX_VALUE else 1,
-            onTextLayout = { layout = it },
             modifier =
-                (if (wordWrap) Modifier.fillMaxWidth() else Modifier.panContent(pan)).pointerInput(
-                    entry.index
-                ) {
+                Modifier.padding(top = 4.dp).then(
+                    if (wordWrap) Modifier.fillMaxWidth() else Modifier.panContent(pan)
+                ).pointerInput(entry) {
                     detectTapGestures(
                         // No onLongPress: the long press belongs to the enclosing
                         // SelectionContainer, so copying the whole line — metadata included — is
                         // the double tap.
                         onDoubleTap = { onCopy(rawText(entry)) },
-                        onTap = { position ->
-                            val offset = layout?.getOffsetForPosition(position)
-                            if (offset != null && offset in tagRange) onTagClick(entry.tag)
-                            else expanded = !expanded
-                        },
+                        onTap = { expanded = !expanded },
                     )
                 },
         )
 
         if (entry.truncated) {
             Text(
-                stringResource(R.string.logs_line_truncated),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(start = 18.dp),
+                text = stringResource(R.string.logs_line_truncated),
+                kind = CouiTextKind.GroupFooter,
+                color = levelColor(LogLevel.ERROR),
             )
         }
 
         if (expanded) {
-            Text(
+            BasicText(
                 stringResource(R.string.logs_row_detail, entry.uid, entry.pid, entry.tid),
-                style = LogLine,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(start = 18.dp, top = 2.dp),
+                style = LogLine.copy(color = muted),
+                modifier = Modifier.padding(top = 2.dp),
             )
         }
 
@@ -299,17 +285,17 @@ private fun EntryRow(
             // that then rendered nothing under it.
             val isTrace = frameCount > 0
             Text(
-                if (isTrace) pluralStringResource(R.plurals.logs_frames, frameCount, frameCount)
+                text = if (isTrace) pluralStringResource(R.plurals.logs_frames, frameCount, frameCount)
                 else
                     pluralStringResource(
                         R.plurals.logs_more_lines,
                         entry.continuation.size,
                         entry.continuation.size,
                     ),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.primary,
+                kind = CouiTextKind.GroupFooter,
+                color = colors.accentOnSurface,
                 modifier =
-                    Modifier.padding(start = 18.dp, top = 2.dp)
+                    Modifier.padding(top = 4.dp)
                         .combinedClickable(
                             onClick = {
                                 // The screen is a *stack trace* screen; sending a mount-argument
@@ -329,20 +315,19 @@ private fun EntryRow(
                 StackTrace(
                     sections = sections,
                     onCopyFrame = { onCopy(it.line) },
-                    modifier = Modifier.padding(start = 26.dp, top = 4.dp, bottom = 4.dp),
+                    modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 4.dp),
                 )
             } else if (framesOpen) {
                 // Plain text, kept as the writer set it out — the alignment in a mount-argument
                 // report or a table of properties is the whole of its legibility. So it pans
                 // sideways with the log lines above it rather than wrapping, under the same
                 // switch, and joins the shared pan extent so the columns stay lined up with them.
-                Text(
+                BasicText(
                     entry.continuation.joinToString("\n"),
-                    style = LogLine,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = LogLine.copy(color = muted),
                     softWrap = wordWrap,
                     modifier =
-                        Modifier.padding(start = 26.dp, top = 2.dp, bottom = 2.dp)
+                        Modifier.padding(start = 8.dp, top = 2.dp, bottom = 2.dp)
                             .then(
                                 if (wordWrap) Modifier.fillMaxWidth()
                                 else Modifier.panContent(pan)
@@ -361,20 +346,11 @@ private fun EntryRow(
  */
 @Composable
 private fun MarkerRow(marker: LogRow.Marker, query: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HorizontalDivider(modifier = Modifier.width(12.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(
-            highlighted(marker.text.trim(), query),
-            style = LogLine,
-            color = MaterialTheme.colorScheme.tertiary,
-        )
-        Spacer(Modifier.width(8.dp))
-        HorizontalDivider(modifier = Modifier.weight(1f))
-    }
+    BasicText(
+        highlighted(marker.text, query),
+        style = LogLine.copy(color = CouiTheme.colorScheme.onSurfaceVariant),
+        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+    )
 }
 
 @Composable
@@ -384,100 +360,27 @@ private fun DayBreakRow(day: LogRow.DayBreak) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            day.date,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = day.date,
+            kind = CouiTextKind.GroupTitle,
+            color = CouiTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.width(10.dp))
-        HorizontalDivider(modifier = Modifier.weight(1f))
+        Divider(modifier = Modifier.weight(1f), startIndent = 0.dp, endIndent = 0.dp)
     }
 }
 
-/**
- * The whole line as one styled string: level, time, tag, message.
- *
- * The tag gets a background span rather than a real chip, with a space either side standing in for
- * padding. That is the compromise that buys the message the full width of the screen.
- */
-private fun buildLine(
-    entry: LogRow.Entry,
-    query: String,
-    showTag: Boolean,
-    accent: Color,
-    muted: Color,
-    tagBackground: Color,
-    tagForeground: Color,
-    hitBackground: Color,
-    hitForeground: Color,
-): AnnotatedString = buildAnnotatedString {
-    withStyle(SpanStyle(color = accent, fontWeight = FontWeight.Bold)) {
-        append(entry.level.char)
-    }
-    append(' ')
-    withStyle(SpanStyle(color = muted)) { append(entry.time) }
-    append(' ')
-    if (showTag) {
-        withStyle(SpanStyle(color = tagForeground, background = tagBackground)) {
-            append(' ')
-            append(entry.tag)
-            append(' ')
-        }
-        append("  ")
-    }
-
-    if (query.isBlank()) {
-        append(entry.message)
-        return@buildAnnotatedString
-    }
-    var from = 0
-    while (true) {
-        val at = entry.message.indexOf(query, from, ignoreCase = true)
-        if (at < 0) {
-            append(entry.message.substring(from))
-            return@buildAnnotatedString
-        }
-        append(entry.message.substring(from, at))
-        withStyle(SpanStyle(background = hitBackground, color = hitForeground)) {
-            append(entry.message.substring(at, at + query.length))
-        }
-        from = at + query.length
-    }
-}
-
-/**
- * Where the tag sits in the string [buildLine] produced.
- *
- * Derived from the layout above rather than searched for, because a tag can legitimately appear in
- * the message too and tapping the message must not filter.
- */
-private fun tagRangeOf(entry: LogRow.Entry): IntRange {
-    val start = 2 + entry.time.length + 1
-    return start until start + entry.tag.length + 2
-}
-
-/**
- * How much of the level's colour the tag badge carries.
- *
- * Enough to name the level at a glance across a scrolling page, little enough that the tag on top
- * of it is read as text rather than as decoration.
- */
-private const val TAG_TINT = 0.22f
-
-/**
- * Colour is reinforcement here, never the signal: the level letter carries the meaning, because
- * under Material You the hues come from the wallpaper.
- */
 @Composable
-fun levelColor(level: LogLevel): Color =
-    when (level) {
+internal fun levelColor(level: LogLevel): Color {
+    val dark = CouiTheme.isDark
+    return when (level) {
         LogLevel.ERROR,
-        LogLevel.FATAL -> MaterialTheme.colorScheme.error
-        LogLevel.WARN -> MaterialTheme.colorScheme.tertiary
-        LogLevel.INFO -> MaterialTheme.colorScheme.primary
-        LogLevel.DEBUG -> MaterialTheme.colorScheme.outlineVariant
-        else -> MaterialTheme.colorScheme.outline
+        LogLevel.FATAL -> if (dark) CouiColor.Night.RED else CouiColor.Day.RED
+        LogLevel.WARN -> if (dark) CouiColor.Night.YELLOW else CouiColor.Day.YELLOW
+        LogLevel.INFO -> if (dark) CouiColor.Night.BLUE else CouiColor.Day.BLUE
+        LogLevel.DEBUG -> if (dark) CouiColor.Night.GREEN else CouiColor.Day.GREEN
+        else -> CouiTheme.colorScheme.onSurfaceVariant
     }
+}
 
 /**
  * The throwable type an entry's message names, or null if it does not name one.
@@ -534,13 +437,22 @@ private fun rawText(entry: LogRow.Entry): String = buildString {
     }
 }
 
+internal fun List<LogRow>.toClipboardText(): String =
+    mapNotNull { row ->
+        when (row) {
+            is LogRow.Entry -> rawText(row)
+            is LogRow.Marker -> row.text
+            is LogRow.DayBreak -> null
+        }
+    }.joinToString("\n")
+
 /** Marks every occurrence of the active search text, so a hit is findable inside a long line. */
 @Composable
 private fun highlighted(text: String, query: String): AnnotatedString {
     if (query.isBlank()) return AnnotatedString(text)
-    val background = MaterialTheme.colorScheme.primaryContainer
-    val foreground = MaterialTheme.colorScheme.onPrimaryContainer
-    return remember(text, query, background) {
+    val background = CouiTheme.colorScheme.accent
+    val foreground = CouiTheme.colorScheme.onAccent
+    return remember(text, query, background, foreground) {
         buildAnnotatedString {
             var from = 0
             while (true) {

@@ -2,12 +2,21 @@
 <resources>
 
     <string name="logs_title">日志</string>
+    <string name="logs_actions">日志操作</string>
+    <string name="logs_raw_view">原始视图</string>
+    <string name="logs_other_actions">显示与其他操作</string>
+    <string name="logs_refresh">刷新</string>
+    <string name="logs_copy">复制可见日志</string>
+    <string name="logs_copy_diagnostics">复制诊断信息</string>
+    <string name="logs_source_modules">模块日志</string>
+    <string name="logs_source_full">详细日志</string>
+    <string name="logs_filter_clear_level">清除级别筛选</string>
 
     <string name="logs_word_wrap">自动换行</string>
     <string name="logs_save">保存问题报告…</string>
     <string name="logs_rotate">开始新的日志…</string>
 
-    <string name="logs_search_hint">搜索此日志</string>
+    <string name="logs_search_hint">搜索</string>
     <string name="logs_filter">按级别和标签筛选</string>
     <string name="logs_filter_levels">级别</string>
     <string name="logs_filter_tags">标签</string>
@@ -42,8 +51,8 @@
     <string name="logs_verbose_switch">详细日志</string>
     <string name="logs_verbose_enforced">正在运行的守护进程强制开启了此项。</string>
 
-    <string name="logs_jump_oldest">跳到最早一行</string>
-    <string name="logs_jump_newest">跳到最新一行</string>
+    <string name="logs_jump_oldest">滚动到顶部</string>
+    <string name="logs_jump_newest">滚动到底部</string>
 
     <string name="logs_row_detail">uid %1$d · pid %2$d · tid %3$d</string>
 

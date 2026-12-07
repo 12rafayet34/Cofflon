@@ -13,6 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -28,6 +29,7 @@ import org.matrix.vector.manager.ui.navigation.Canary
 import org.matrix.vector.manager.ui.navigation.CrashTrace
 import org.matrix.vector.manager.ui.navigation.DeepLink
 import org.matrix.vector.manager.ui.navigation.FrameworkUpdate
+import org.matrix.vector.manager.ui.navigation.Logs
 import org.matrix.vector.manager.ui.navigation.LogTrace
 import org.matrix.vector.manager.ui.navigation.Scope
 import org.matrix.vector.manager.ui.navigation.StoreDetail
@@ -77,6 +79,16 @@ import org.matrix.vector.ui.store.RepoScreen
 @Composable
 fun VectorApp() {
     val navigator = rememberNavigator(VectorNavPanelStore, TOP_LEVEL_DESTINATIONS)
+    val backStack = navigator.backStack
+    if (backStack.firstOrNull() == TopLevelRoute.Logs) {
+        LaunchedEffect(backStack) {
+            Snapshot.withMutableSnapshot {
+                backStack[0] = TopLevelRoute.Home.takeIf(navigator.panels::isVisible) ?: navigator.panels.start.route
+                backStack.add(1, Logs)
+            }
+        }
+        return
+    }
 
     // Where the launch intent asked to open. The activity has no back stack to act on, so it leaves
     // the destination here and this is the first place there is one — on a cold start the splash is
@@ -191,14 +203,14 @@ fun VectorApp() {
 /**
  * Every destination, registered.
  *
- * All four panels keep their entry whether or not the reader has hidden them. A saved stack names
+ * All panels keep their entry whether or not the reader has hidden them. A saved stack names
  * its keys by class, and entryProvider throws for one it was never given, so dropping the
  * registration of a hidden panel would turn a stale saved stack into a crash.
  */
 private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
     entry<TopLevelRoute.Home> {
         HomeScreen(
-            onOpenLogs = { navigator.switchTo(TopLevelRoute.Logs) },
+            onOpenLogs = { navigator.go(Logs) },
             onOpenUpdate = { versionCode -> navigator.go(FrameworkUpdate(versionCode)) },
         )
     }
@@ -215,9 +227,13 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
             settings = ServiceLocator.settings,
         )
     }
-    entry<TopLevelRoute.Logs> {
+    entry<Logs> {
         val logSource = remember { VectorLogSource() }
-        LogsScreen(source = logSource, onOpenTrace = { text -> navigator.go(LogTrace(text)) })
+        LogsScreen(
+            source = logSource,
+            onNavigateBack = { navigator.back() },
+            onOpenTrace = { text -> navigator.go(LogTrace(text)) },
+        )
     }
 
     entry<Scope> { route ->

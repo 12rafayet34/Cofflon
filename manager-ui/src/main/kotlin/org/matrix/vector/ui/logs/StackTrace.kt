@@ -1,8 +1,10 @@
 package org.matrix.vector.ui.logs
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,11 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -25,6 +23,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.itos.coui.layout.Divider
+import com.itos.coui.shape.CouiCapsuleShape
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
+import com.itos.coui.text.rememberCouiTextStyle
+import com.itos.coui.theme.CouiTheme
 import org.matrix.vector.ui.R
 import org.matrix.vector.ui.theme.Mono
 
@@ -97,18 +101,19 @@ fun LazyListScope.stackTraceItems(sections: List<CrashSection>, onCopyFrame: (Cr
  */
 @Composable
 private fun StackTraceSectionHeader(section: CrashSection) {
-    val colors = MaterialTheme.colorScheme
+    val colors = CouiTheme.colorScheme
+    val error = levelColor(LogLevel.ERROR)
     Column(modifier = Modifier.fillMaxWidth()) {
         if (section.isCause) {
             Spacer(Modifier.height(12.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.crash_caused_by),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.error,
+                    text = stringResource(R.string.crash_caused_by),
+                    kind = CouiTextKind.GroupTitle,
+                    color = error,
                 )
                 Spacer(Modifier.padding(horizontal = 4.dp))
-                HorizontalDivider(Modifier.weight(1f), color = colors.error.copy(alpha = 0.3f))
+                Divider(Modifier.weight(1f), startIndent = 0.dp, endIndent = 0.dp)
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -117,14 +122,13 @@ private fun StackTraceSectionHeader(section: CrashSection) {
         // the entry above is already showing the sentence this would have repeated.
         if (section.displayType.isNotEmpty()) {
             Text(
-                section.displayType,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = colors.error,
+                text = section.displayType,
+                kind = CouiTextKind.GroupTitle,
+                color = error,
             )
             section.message?.let { message ->
                 Spacer(Modifier.height(2.dp))
-                Text(message, style = MaterialTheme.typography.bodyMedium, color = colors.onSurface)
+                Text(text = message, kind = CouiTextKind.ItemSummary, color = colors.onSurface)
             }
             Spacer(Modifier.height(8.dp))
         }
@@ -143,36 +147,35 @@ private fun StackTraceSectionHeader(section: CrashSection) {
  */
 @Composable
 private fun StackTraceFrame(frame: CrashFrame, onCopy: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
+    val colors = CouiTheme.colorScheme
     Row(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onCopy).padding(vertical = 5.dp),
         verticalAlignment = Alignment.Top,
     ) {
         // Filled for our code, hollow for the platform's: the shape carries the distinction where
         // colour alone would not, and the column of markers can be scanned without reading a word.
-        Surface(
-            modifier = Modifier.padding(top = 6.dp).size(7.dp),
-            shape = CircleShape,
-            color = if (frame.ours) colors.primary else colors.onSurfaceVariant.copy(alpha = 0.25f),
-            content = {},
-        )
+        val marker = if (frame.ours) colors.accentOnSurface else colors.onSurfaceVariant.copy(alpha = 0.25f)
+        Box(Modifier.padding(top = 6.dp).size(7.dp).background(marker, CouiCapsuleShape))
         Spacer(Modifier.padding(horizontal = 6.dp))
         Column(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
-            Text(
+            BasicText(
                 frame.shortMethod,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (frame.ours) FontWeight.Medium else FontWeight.Normal,
-                color = if (frame.ours) colors.onSurface else colors.onSurfaceVariant,
+                style = rememberCouiTextStyle(CouiTextKind.ItemSummary).copy(
+                    fontWeight = if (frame.ours) FontWeight.Medium else FontWeight.Normal,
+                    color = if (frame.ours) colors.onSurface else colors.onSurfaceVariant,
+                ),
                 softWrap = false,
                 maxLines = 1,
             )
-            Text(
+            BasicText(
                 frame.location ?: frame.method,
-                style = Mono.copy(fontSize = 11.sp),
-                color = colors.onSurfaceVariant.copy(alpha = if (frame.ours) 1f else 0.7f),
+                style = Mono.copy(
+                    fontSize = 11.sp,
+                    color = colors.onSurfaceVariant.copy(alpha = if (frame.ours) 1f else 0.7f),
+                ),
                 softWrap = false,
                 maxLines = 1,
             )
@@ -184,9 +187,8 @@ private fun StackTraceFrame(frame: CrashFrame, onCopy: () -> Unit) {
 @Composable
 private fun StackTraceElided(count: Int) {
     Text(
-        pluralStringResource(R.plurals.crash_frames_elided, count, count),
+        text = pluralStringResource(R.plurals.crash_frames_elided, count, count),
         modifier = Modifier.padding(start = 20.dp, top = 6.dp, bottom = 6.dp),
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        kind = CouiTextKind.GroupFooter,
     )
 }

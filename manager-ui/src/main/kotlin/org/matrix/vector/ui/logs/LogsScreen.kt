@@ -1,15 +1,24 @@
 package org.matrix.vector.ui.logs
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.scrollable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,13 +26,21 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.horizontalScroll
@@ -31,55 +48,38 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Article
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.IosShare
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Visibility
-import androidx.compose.material.icons.rounded.UnfoldLess
-import androidx.compose.material.icons.rounded.UnfoldMore
 import androidx.compose.material.icons.automirrored.rounded.Label
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.VerticalAlignBottom
 import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material.icons.rounded.WarningAmber
-import androidx.compose.material.icons.automirrored.rounded.WrapText
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilledIconToggleButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.InputChip
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -90,32 +90,55 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.dialog.CouiDialogAction
+import com.itos.coui.dialog.CouiDialogDefaults
+import com.itos.coui.dialog.Dialog
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Item
+import com.itos.coui.layout.Scaffold
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.rememberCouiImeInsets
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.Menu
+import com.itos.coui.menu.rememberCouiWindowBackdrop
+import com.itos.coui.shape.CouiCapsuleShape
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.sheet.BottomSheet
+import com.itos.coui.sheet.CouiSheetButton
+import com.itos.coui.switch.Switch
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
+import com.itos.coui.theme.CouiTheme
+import com.itos.coui.theme.LocalCouiTextStyle
+import com.itos.coui.topappbar.LargeTopAppBar
+import com.itos.coui.topappbar.TopAppBarButton
 import kotlinx.coroutines.launch
 import org.matrix.vector.ui.LocalDialogLocalizer
-import org.matrix.vector.ui.PanelHeader
-import org.matrix.vector.ui.SearchField
-import org.matrix.vector.ui.SharedAlertDialog
-import org.matrix.vector.ui.ToggleRow
 import org.matrix.vector.ui.R
+import org.matrix.vector.ui.components.CouiIconAction
+import org.matrix.vector.ui.components.CouiSearchField
 import org.matrix.vector.ui.copyToClipboard
-import org.matrix.vector.ui.sheetRowColors
-import org.matrix.vector.ui.theme.Mono
 
 /**
  * The diagnose surface: two log streams, read from the end.
@@ -137,6 +160,7 @@ fun LogsScreen(
     source: LogSource,
     onOpenTrace: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onNavigateBack: (() -> Unit)? = null,
 ) {
     val viewModel: LogsViewModel =
         viewModel(
@@ -150,9 +174,6 @@ fun LogsScreen(
                 }
         )
 
-    // One pane, one search field, and the source is a control inside it. Two tabs would mean two
-    // search boxes, two filter states and two scroll positions for what is one question — "what
-    // does the log say" — whose answer often has to be looked for in both streams.
     var currentTab by rememberSaveable { mutableStateOf(LogTab.MODULES) }
     // Read from the source rather than snapshotted in the view model: a host can gain or lose its
     // verbose stream while the screen is open (a backend granted, a service lost), and the control
@@ -169,8 +190,13 @@ fun LogsScreen(
     val context = LocalContext.current
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var menuOpen by remember { mutableStateOf(false) }
+    val settingsVisible = rememberSaveable { mutableStateOf(false) }
+    val filterVisible = rememberSaveable { mutableStateOf(false) }
     var confirmReset by remember { mutableStateOf(false) }
+    var rawView by rememberSaveable { mutableStateOf(false) }
+    var shareAfterSave by rememberSaveable { mutableStateOf(false) }
+    var exportTab by rememberSaveable { mutableStateOf(LogTab.MODULES) }
+    val listState = key(currentTab) { rememberLazyListState() }
 
     val saveLauncher =
         rememberLauncherForActivityResult(
@@ -178,9 +204,13 @@ fun LogsScreen(
                 ActivityResultContracts.CreateDocument(viewModel.archiveMimeType)
             }
         ) { uri: Uri? ->
-            if (uri != null) viewModel.saveTo(uri, verbose = currentTab == LogTab.VERBOSE)
+            if (uri != null) viewModel.saveTo(uri, verbose = exportTab == LogTab.VERBOSE)
+            else shareAfterSave = false
         }
-    fun launchSave() {
+    fun launchSave(share: Boolean) {
+        if (saveState != LogSaveState.Idle) return
+        shareAfterSave = share
+        exportTab = currentTab
         saveLauncher.launch(viewModel.archiveName())
     }
 
@@ -193,11 +223,18 @@ fun LogsScreen(
                 snackbars.showSnackbar(savingLabel, duration = SnackbarDuration.Indefinite)
             is LogSaveState.Saved -> {
                 snackbars.currentSnackbarData?.dismiss()
-                val result = snackbars.showSnackbar(savedLabel, actionLabel = shareLabel)
-                if (result == SnackbarResult.ActionPerformed) shareFile(context, s.uri, viewModel.archiveMimeType)
                 viewModel.consumeSaveState()
+                if (shareAfterSave) {
+                    shareAfterSave = false
+                    shareFile(context, s.uri, viewModel.archiveMimeType)
+                }
+                scope.launch {
+                    val result = snackbars.showSnackbar(savedLabel, actionLabel = shareLabel)
+                    if (result == SnackbarResult.ActionPerformed) shareFile(context, s.uri, viewModel.archiveMimeType)
+                }
             }
             is LogSaveState.Failed -> {
+                shareAfterSave = false
                 snackbars.currentSnackbarData?.dismiss()
                 // Whatever words came back are shown rather than a generic "failed": the two ways
                 // this arrives — the document could not be opened, or the transaction did not
@@ -213,110 +250,241 @@ fun LogsScreen(
     }
 
     LaunchedEffect(currentTab) { viewModel.open(currentTab) }
+    val resetKind = viewModel.resetKind
+    val reset = resetKind?.let(::resetCopy)
+    val canExport = saveState == LogSaveState.Idle
+    val filtersActive = currentState.query.levels.isNotEmpty() || currentState.query.uids.isNotEmpty() ||
+        currentState.query.tags.isNotEmpty()
 
     Scaffold(
-        modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbars) },
-    ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-            // The same header the other two list panels use, so the search field below it sits at
-            // the same height on all three.
-            PanelHeader(
-                title = stringResource(R.string.logs_title),
-                modifier =
-                    Modifier.partSwipe(currentState) { viewModel.selectPart(currentTab, it) },
-                description = {
-                    WindowCounter(currentState) { viewModel.selectPart(currentTab, it) }
-                },
-                search = {
-                    LogSearch(
-                        tab = currentTab,
-                        state = currentState,
-                        viewModel = viewModel,
-                        onSelectTab = { currentTab = it },
-                        showSourceToggle = hasVerboseStream,
-                    )
-                },
-                actions = {
-                    // Selected, not shouted: a quiet neutral container says pressed-in without
-                    // making a reading preference look like the most important control here.
-                    FilledIconToggleButton(
-                        checked = wordWrap,
-                        onCheckedChange = { viewModel.setWordWrap(it) },
-                        colors =
-                            IconButtonDefaults.filledIconToggleButtonColors(
-                                containerColor = Color.Transparent,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                checkedContainerColor =
-                                    MaterialTheme.colorScheme.surfaceContainerHighest,
-                                checkedContentColor = MaterialTheme.colorScheme.onSurface,
-                            ),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.WrapText,
-                            contentDescription = stringResource(R.string.logs_word_wrap),
-                        )
-                    }
-                    IconButton(onClick = { menuOpen = true }) {
-                        Icon(
+        modifier = modifier.windowInsetsPadding(rememberCouiImeInsets()),
+        topBar = {
+            Column {
+                LargeTopAppBar(
+                    title = { BasicText(stringResource(R.string.logs_title), style = LocalCouiTextStyle.current) },
+                    navigationIcon = {
+                        if (onNavigateBack != null) {
+                            LogToolbarButton(Icons.AutoMirrored.Rounded.ArrowBack, R.string.back, onClick = onNavigateBack)
+                        }
+                    },
+                    windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                    actions = {
+                        LogToolbarButton(
                             Icons.Rounded.Tune,
-                            contentDescription = stringResource(R.string.logs_settings),
+                            R.string.logs_filter,
+                            tint = if (filtersActive) CouiTheme.colorScheme.accentOnSurface else CouiTheme.colorScheme.onSurface,
+                        ) {
+                            filterVisible.value = true
+                            viewModel.loadFacets(currentTab)
+                        }
+                        if (viewModel.canSaveArchive) {
+                            LogToolbarButton(Icons.Rounded.IosShare, R.string.logs_share, enabled = canExport) { launchSave(share = true) }
+                            LogToolbarButton(Icons.Rounded.SaveAlt, R.string.logs_save, enabled = canExport) { launchSave(share = false) }
+                        }
+                        LogActions(
+                            state = currentState,
+                            listState = listState,
+                            tab = currentTab,
+                            rawView = rawView,
+                            resetLabel = reset?.label,
+                            onRawView = { rawView = !rawView },
+                            onTop = { viewModel.jumpToOldest(currentTab) },
+                            onBottom = { viewModel.jumpToNewest(currentTab) },
+                            onReset = { confirmReset = true },
+                            onRefresh = { viewModel.refresh(currentTab) },
+                            onCopy = { copyToClipboard(context, it) },
+                            onSettings = { settingsVisible.value = true },
                         )
+                    },
+                )
+                key(currentTab) {
+                    CouiSearchField(
+                        query = currentState.query.text,
+                        onQueryChange = { viewModel.setQuery(currentTab, it) },
+                        placeholder = stringResource(R.string.logs_search_hint),
+                        showIdlePlaceholder = true,
+                    )
+                }
+                if (hasVerboseStream) LogSourceToggle(currentTab) { currentTab = it }
+            }
+        },
+        floatingActionButton = {
+            SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) { data ->
+                Row(
+                    modifier = Modifier.padding(12.dp).background(CouiTheme.colorScheme.menuSurface, CouiShape(20.dp))
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(text = data.visuals.message, kind = CouiTextKind.ItemSummary, modifier = Modifier.weight(1f))
+                    data.visuals.actionLabel?.let { label ->
+                        Button(text = label, onClick = data::performAction, style = CouiButtonStyle.Transparent)
                     }
-                },
-            )
+                }
+            }
+        },
+    ) { innerPadding ->
+        Column(
+            Modifier.padding(innerPadding).consumeWindowInsets(innerPadding).fillMaxSize()
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            WindowCounter(currentState) { viewModel.selectPart(currentTab, it) }
             LogPane(
                 tab = currentTab,
                 viewModel = viewModel,
+                listState = listState,
                 wordWrap = wordWrap,
+                rawView = rawView,
                 onOpenTrace = onOpenTrace,
             )
         }
     }
 
-    if (menuOpen) {
-        LogSettingsSheet(
-            viewModel = viewModel,
-            onDismiss = { menuOpen = false },
-            onSave = {
-                menuOpen = false
-                launchSave()
-            },
-            onReset = {
-                menuOpen = false
-                confirmReset = true
-            },
-        )
-    }
+    LogFilterSheet(
+        visible = filterVisible,
+        state = currentState,
+        onToggleLevel = { viewModel.toggleLevel(currentTab, it) },
+        onToggleWriter = { viewModel.toggleWriter(currentTab, it) },
+        writerLabel = { currentState.writerNames[it] ?: it.toString() },
+        onToggleTag = { viewModel.toggleTag(currentTab, it) },
+        onClear = { viewModel.clearFilter(currentTab) },
+    )
 
-    val resetKind = viewModel.resetKind
-    if (confirmReset && resetKind != null) {
-        val copy = resetCopy(resetKind)
+    LogSettingsSheet(
+        visible = settingsVisible,
+        viewModel = viewModel,
+        wordWrap = wordWrap,
+        onSave = {
+            settingsVisible.value = false
+            launchSave(share = false)
+        },
+        onReset = {
+            settingsVisible.value = false
+            confirmReset = true
+        },
+    )
+
+    if (reset != null) {
+        val copy = reset
         val done = stringResource(copy.done)
         val failed = stringResource(copy.unreachable)
-        SharedAlertDialog(
+        val backdrop = rememberCouiWindowBackdrop()
+        Dialog(
+            visible = confirmReset,
             onDismissRequest = { confirmReset = false },
-            title = { Text(stringResource(copy.title)) },
-            text = { Text(stringResource(copy.body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmReset = false
-                        viewModel.reset(currentTab) { ok ->
-                            scope.launch { snackbars.showSnackbar(if (ok) done else failed) }
-                        }
-                    }
-                ) {
-                    Text(stringResource(copy.confirm))
+            title = stringResource(copy.title),
+            message = stringResource(copy.body),
+            confirmAction = CouiDialogAction(stringResource(copy.confirm), {
+                confirmReset = false
+                viewModel.reset(currentTab) { ok ->
+                    scope.launch { snackbars.showSnackbar(if (ok) done else failed) }
                 }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmReset = false }) {
-                    Text(stringResource(R.string.logs_cancel))
-                }
-            },
+            }),
+            dismissAction = CouiDialogAction(stringResource(R.string.logs_cancel), { confirmReset = false }),
+            backdrop = backdrop,
+            material = if (backdrop != null && CouiDialogDefaults.isMaterialSupported()) {
+                CouiDialogDefaults.material(CouiTheme.isDark)
+            } else null,
         )
     }
+}
+
+@Composable
+private fun LogActions(
+    state: LogPaneState,
+    listState: LazyListState,
+    tab: LogTab,
+    rawView: Boolean,
+    resetLabel: Int?,
+    onRawView: () -> Unit,
+    onTop: () -> Unit,
+    onBottom: () -> Unit,
+    onReset: () -> Unit,
+    onRefresh: () -> Unit,
+    onCopy: (String) -> Unit,
+    onSettings: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val ready = state.status is LogStatus.Ready
+    val canCopy = ready && listState.layoutInfo.visibleItemsInfo.any {
+        val row = state.rows.getOrNull(it.index)
+        row != null && row !is LogRow.DayBreak
+    }
+    val source = stringResource(if (tab == LogTab.VERBOSE) R.string.logs_source_full else R.string.logs_source_modules)
+    val part = if (state.parts.isEmpty()) null else stringResource(R.string.logs_part, state.partIndex + 1, state.parts.size)
+    val range = logWindowLabel(state)
+    val secondaryActions = listOf(
+        CouiMenuItem(R.string.logs_settings, stringResource(R.string.logs_settings)),
+        CouiMenuItem(R.string.logs_refresh, stringResource(R.string.logs_refresh), enabled = !state.refreshing),
+        CouiMenuItem(R.string.logs_copy, stringResource(R.string.logs_copy), enabled = canCopy),
+        CouiMenuItem(R.string.logs_copy_diagnostics, stringResource(R.string.logs_copy_diagnostics), enabled = canCopy),
+    )
+    val items = buildList {
+        add(CouiMenuItem(R.string.logs_raw_view, stringResource(R.string.logs_raw_view), selected = rawView))
+        add(CouiMenuItem(R.string.logs_jump_oldest, stringResource(R.string.logs_jump_oldest), enabled = ready, dividerBefore = true))
+        add(CouiMenuItem(R.string.logs_jump_newest, stringResource(R.string.logs_jump_newest), enabled = ready))
+        if (resetLabel != null) add(CouiMenuItem(resetLabel, stringResource(resetLabel), dividerBefore = true))
+        add(CouiMenuItem(R.string.logs_actions, stringResource(R.string.logs_other_actions), dividerBefore = true,
+            children = secondaryActions))
+    }
+    Box {
+        LogToolbarButton(Icons.Rounded.MoreHoriz, R.string.logs_actions) { expanded = true }
+        Menu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            items = items,
+            onItemClick = { item ->
+                expanded = false
+                when (item.value) {
+                    R.string.logs_raw_view -> onRawView()
+                    R.string.logs_jump_oldest -> onTop()
+                    R.string.logs_jump_newest -> onBottom()
+                    resetLabel -> onReset()
+                    R.string.logs_refresh -> onRefresh()
+                    R.string.logs_settings -> onSettings()
+                    R.string.logs_copy, R.string.logs_copy_diagnostics -> {
+                        val rows = listState.layoutInfo.visibleItemsInfo.mapNotNull { state.rows.getOrNull(it.index) }
+                        val text = rows.toClipboardText()
+                        if (text.isBlank()) return@Menu
+                        val header = if (item.value == R.string.logs_copy_diagnostics) {
+                            listOfNotNull(source, part, range).joinToString(" · ", postfix = "\n\n")
+                        } else ""
+                        onCopy(header + text)
+                    }
+                }
+            },
+            offset = DpOffset(0.dp, 4.dp),
+        )
+    }
+}
+
+@Composable
+internal fun LogToolbarButton(
+    icon: ImageVector,
+    label: Int,
+    enabled: Boolean = true,
+    tint: Color = CouiTheme.colorScheme.onSurface,
+    onClick: () -> Unit,
+) {
+    val description = stringResource(label)
+    if (Build.VERSION.SDK_INT >= 34) {
+        TopAppBarButton(onClick = onClick, enabled = enabled) {
+            LogIcon(icon, description, tint = tint)
+        }
+    } else {
+        CouiIconAction(icon, description, tint, enabled, onClick)
+    }
+}
+
+@Composable
+private fun LogIcon(
+    icon: ImageVector,
+    description: String?,
+    modifier: Modifier = Modifier.size(24.dp),
+    tint: Color = CouiTheme.colorScheme.onSurfaceVariant,
+) {
+    Image(icon, description, modifier, colorFilter = ColorFilter.tint(tint))
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -324,38 +492,33 @@ fun LogsScreen(
 private fun LogPane(
     tab: LogTab,
     viewModel: LogsViewModel,
+    listState: LazyListState,
     wordWrap: Boolean,
+    rawView: Boolean,
     onOpenTrace: (String) -> Unit,
 ) {
     val inlineTraces by viewModel.tracesInline.collectAsStateWithLifecycle()
     val state by viewModel.state(tab).collectAsStateWithLifecycle()
-    val listState = rememberLazyListState()
     val pan = rememberLogPan()
     val context = LocalContext.current
 
-    // The jump buttons float over the list, so the list has to end above them. Measured rather than
-    // hardcoded: a constant stops clearing what it was meant to clear the moment the buttons, the
-    // density or the font scale change. Both buttons are always present so the height is stable
-    // once measured; a container that grew and shrank would move the log under the reader's eye.
-    var jumpInset by remember { mutableIntStateOf(0) }
-    // Shown whenever the log does not fit, rather than only past a window's worth of lines. A
-    // freshly rotated module log is a few hundred lines — far under the window — and still far too
-    // long to thumb to the end of, which is where the line everyone opened this screen for lives.
-    val showJump by remember {
-        derivedStateOf { listState.canScrollForward || listState.canScrollBackward }
-    }
-
     // The pan extent is a running maximum over the rows measured so far, so it is reset only when
     // the whole reading changes — not while paging, which would snap the offset back mid-scroll.
-    LaunchedEffect(wordWrap, state.query) { pan.reset() }
+    LaunchedEffect(tab, wordWrap, rawView, state.query) { pan.reset() }
 
-    // Keyed on the inset as well as on the command, because the first layout measures the buttons
-    // *after* the open-at-the-tail scroll has run. Without the second pass the newest line — the
-    // one line everybody opens this screen to read — sits underneath them.
-    LaunchedEffect(state.scroll?.token, jumpInset) {
+    LaunchedEffect(listState, state.scroll?.token) {
         val command = state.scroll ?: return@LaunchedEffect
         if (state.rows.isNotEmpty()) {
-            listState.scrollToItem(command.position.coerceIn(0, state.rows.lastIndex))
+            val index = command.position.coerceIn(0, state.rows.lastIndex)
+            listState.scrollToItem(index)
+            if (command.position == state.rows.lastIndex) {
+                val layout = listState.layoutInfo
+                val row = layout.visibleItemsInfo.lastOrNull()
+                if (row?.index == index) {
+                    val overflow = row.offset + row.size + layout.afterContentPadding - layout.viewportEndOffset
+                    if (overflow > 0) listState.scrollBy(overflow.toFloat())
+                }
+            }
         }
     }
 
@@ -385,7 +548,9 @@ private fun LogPane(
             val s = viewModel.state(tab).value
             if (
                 s.status is LogStatus.Ready &&
-                    s.atNewest &&
+                    s.windowLast >= s.visibleLines &&
+                    !listState.canScrollForward &&
+                    !listState.isScrollInProgress &&
                     s.partIndex >= s.parts.lastIndex
             ) {
                 viewModel.tail(tab)
@@ -394,8 +559,6 @@ private fun LogPane(
     }
 
     Column(Modifier.fillMaxSize()) {
-        // The active tag is stated once, here, instead of on every line — see the tag column in
-        // LogRows, which disappears while this is showing.
         ActiveFilterRow(
             state = state,
             onClearTag = { viewModel.toggleTag(tab, it) },
@@ -406,9 +569,8 @@ private fun LogPane(
 
         if (state.droppedLeading > 0) {
             Text(
-                stringResource(R.string.logs_dropped, state.droppedLeading),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
+                text = stringResource(R.string.logs_dropped, state.droppedLeading),
+                kind = CouiTextKind.GroupFooter,
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp),
             )
         }
@@ -465,9 +627,7 @@ private fun LogPane(
                         listState = listState,
                         pan = pan,
                         wordWrap = wordWrap,
-                        showJump = showJump,
-                        jumpInset = jumpInset,
-                        onJumpInset = { jumpInset = it },
+                        rawView = rawView,
                         onCopy = { copyToClipboard(context, it) },
                         inlineTraces = inlineTraces,
                         onOpenTrace = onOpenTrace,
@@ -483,12 +643,10 @@ private fun LogList(
     tab: LogTab,
     viewModel: LogsViewModel,
     state: LogPaneState,
-    listState: androidx.compose.foundation.lazy.LazyListState,
+    listState: LazyListState,
     pan: LogPan,
     wordWrap: Boolean,
-    showJump: Boolean,
-    jumpInset: Int,
-    onJumpInset: (Int) -> Unit,
+    rawView: Boolean,
     onCopy: (String) -> Unit,
     inlineTraces: Boolean,
     onOpenTrace: (String) -> Unit,
@@ -497,9 +655,7 @@ private fun LogList(
     // then owns vertical extent exclusively and each row's sideways extent depends only on its own
     // intrinsic width, so nothing is recomputed as the reader scrolls.
     val gesture = panGesture(pan)
-    val density = LocalDensity.current
-
-    Box(Modifier.fillMaxSize()) {
+    key(state.parts.getOrNull(state.partIndex)) {
         PullToRefreshBox(
             isRefreshing = state.refreshing,
             onRefresh = { viewModel.refresh(tab) },
@@ -512,11 +668,8 @@ private fun LogList(
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding =
-                        PaddingValues(
-                            top = 8.dp,
-                            bottom = 8.dp + with(density) { if (showJump) jumpInset.toDp() else 0.dp },
-                        ),
+                    contentPadding = PaddingValues(bottom = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     // Keyed by absolute line number. That is what lets the window be extended
                     // upwards without the viewport lurching: the list re-resolves its first visible
@@ -525,8 +678,7 @@ private fun LogList(
                         LogRowItem(
                             row = row,
                             wordWrap = wordWrap,
-                            // Redundant only when every row on screen carries the same tag.
-                            showTag = state.query.tags.size != 1,
+                            rawView = rawView,
                             pan = pan,
                             query = state.query.text,
                             inlineTraces = inlineTraces,
@@ -539,107 +691,35 @@ private fun LogList(
             }
         }
 
-        // On a thirty-thousand-line log the newest line is unreachable by thumb, and it is the one
-        // line everybody opens this screen to read. Both buttons stay put even at an end of the
-        // file: hiding one would change the container's height, which is the list's bottom inset,
-        // and so shift the log under the reader as a side effect of scrolling.
-        if (showJump) {
-            Row(
-                modifier =
-                    Modifier.align(Alignment.BottomEnd)
-                        .onSizeChanged { onJumpInset(it.height) }
-                        .padding(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                SmallFloatingActionButton(onClick = { viewModel.jumpToOldest(tab) }) {
-                    Icon(
-                        Icons.Rounded.VerticalAlignTop,
-                        contentDescription = stringResource(R.string.logs_jump_oldest),
-                    )
-                }
-                SmallFloatingActionButton(onClick = { viewModel.jumpToNewest(tab) }) {
-                    Icon(
-                        Icons.Rounded.VerticalAlignBottom,
-                        contentDescription = stringResource(R.string.logs_jump_newest),
-                    )
-                }
-            }
-        }
     }
 }
 
-/** The log search field, as the header's third row: query, source and filters together. */
-@Composable
-private fun LogSearch(
-    tab: LogTab,
-    state: LogPaneState,
-    viewModel: LogsViewModel,
-    onSelectTab: (LogTab) -> Unit,
-    showSourceToggle: Boolean,
-) {
-    var filterOpen by remember { mutableStateOf(false) }
-    SearchField(
-        query = state.query.text,
-        onQueryChange = { viewModel.setQuery(tab, it) },
-        placeholder = stringResource(R.string.logs_search_hint),
-        trailing = {
-            if (showSourceToggle) LogSourceToggle(tab = tab, onSelect = onSelectTab)
-            IconButton(
-                onClick = {
-                    filterOpen = true
-                    viewModel.loadFacets(tab)
-                }
-            ) {
-                Icon(
-                    Icons.Rounded.FilterList,
-                    contentDescription = stringResource(R.string.logs_filter),
-                    tint =
-                        if (
-                            state.query.levels.isNotEmpty() ||
-                                state.query.uids.isNotEmpty() ||
-                                state.query.tags.isNotEmpty()
-                        )
-                            MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-    )
-    if (filterOpen) {
-        LogFilterSheet(
-            state = state,
-            onDismiss = { filterOpen = false },
-            onToggleLevel = { viewModel.toggleLevel(tab, it) },
-            onToggleWriter = { viewModel.toggleWriter(tab, it) },
-            writerLabel = { state.writerNames[it] ?: it.toString() },
-            onToggleTag = { viewModel.toggleTag(tab, it) },
-            onClear = { viewModel.clearFilter(tab) },
-        )
-    }
-}
-
-/**
- * Which log is being read, as one button.
- *
- * The verbose log is not a different subject, it is the same one with the framework's own lines
- * left in — module logs plus everything underneath them. So this is a detail control, not a choice
- * between two places: unfold for more, fold for less, in one icon rather than a two-segment control
- * spending half the search field on a decision that does not need making.
- */
 @Composable
 private fun LogSourceToggle(tab: LogTab, onSelect: (LogTab) -> Unit) {
-    val verbose = tab == LogTab.VERBOSE
-    IconButton(onClick = { onSelect(if (verbose) LogTab.MODULES else LogTab.VERBOSE) }) {
-        Icon(
-            if (verbose) Icons.Rounded.UnfoldLess else Icons.Rounded.UnfoldMore,
-            contentDescription =
-                stringResource(
-                    if (verbose) R.string.logs_source_less else R.string.logs_source_more
-                ),
-            tint =
-                if (verbose) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val colors = CouiTheme.colorScheme
+    val shape = CouiShape(12.dp)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        LogTab.entries.forEach { option ->
+            val selected = option == tab
+            Box(
+                Modifier.weight(1f).heightIn(min = 40.dp).clip(shape)
+                    .then(if (selected) Modifier.background(CouiPageDefaults.themeColors().card)
+                        else Modifier.border(1.dp, colors.outlineVariant, shape))
+                    .selectable(selected, role = Role.Tab) { onSelect(option) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(if (option == LogTab.MODULES) R.string.logs_source_modules else R.string.logs_source_full),
+                    kind = if (selected) CouiTextKind.GroupTitle else CouiTextKind.ItemSummary,
+                    color = if (selected) colors.onSurface else colors.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
     }
 }
 
@@ -662,183 +742,114 @@ private fun ActiveFilterRow(
 
     Row(
         modifier =
-            Modifier.fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp, vertical = 2.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         state.query.tags.sorted().forEach { tag ->
-            InputChip(
-                selected = true,
-                onClick = { onClearTag(tag) },
-                label = { Text(tag, style = Mono, maxLines = 1) },
-                avatar = {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.Label,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-                trailingIcon = {
-                    Icon(
-                        Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.logs_filter_clear_tag),
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-            )
+            ActiveFilterPill(tag, Icons.AutoMirrored.Rounded.Label, R.string.logs_filter_clear_tag) { onClearTag(tag) }
         }
         // Its own avatar, not the tag's: these chips sit side by side and say different things, so
         // wearing the same mark would leave the row reading as a list of tags, one of which is an
         // application.
         state.query.uids.sorted().forEach { uid ->
-            val label = writerLabel(uid)
-            InputChip(
-                selected = true,
-                onClick = { onClearWriter(uid) },
-                label = { Text(label, maxLines = 1) },
-                avatar = {
-                    Icon(
-                        Icons.Rounded.Apps,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-                trailingIcon = {
-                    Icon(
-                        Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.logs_filter_clear_writer),
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-            )
+            ActiveFilterPill(writerLabel(uid), Icons.Rounded.Apps, R.string.logs_filter_clear_writer) { onClearWriter(uid) }
         }
         state.query.levels.sortedBy { it.ordinal }.forEach { level ->
-            InputChip(
-                selected = true,
-                onClick = { onClearLevel(level) },
-                label = { Text(level.name, style = MaterialTheme.typography.labelMedium) },
-                trailingIcon = {
-                    Icon(
-                        Icons.Rounded.Close,
-                        contentDescription = null,
-                        modifier = Modifier.size(16.dp),
-                    )
-                },
-            )
+            ActiveFilterPill(level.name, null, R.string.logs_filter_clear_level) { onClearLevel(level) }
         }
+    }
+}
+
+@Composable
+private fun ActiveFilterPill(label: String, icon: ImageVector?, clearLabel: Int, onClear: () -> Unit) {
+    val colors = CouiTheme.colorScheme
+    Row(
+        modifier = Modifier.clip(CouiCapsuleShape).background(colors.container)
+            .clickable(role = Role.Button, onClickLabel = stringResource(clearLabel), onClick = onClear)
+            .heightIn(min = 48.dp).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        if (icon != null) LogIcon(icon, null, Modifier.size(16.dp), tint = colors.accentOnSurface)
+        Text(text = label, kind = CouiTextKind.GroupTitle, color = colors.accentOnSurface, maxLines = 1)
+        LogIcon(Icons.Rounded.Close, null, Modifier.size(16.dp), tint = colors.accentOnSurface)
     }
 }
 
 /**
  * Everything about the log that is a setting rather than a filter.
  *
- * A half sheet, matching the filter sheet next to it, because these are the same kind of thing:
- * something you open, change, and dismiss. Rows the host cannot back are simply absent.
+ * Rows the host cannot back are simply absent.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LogSettingsSheet(
+    visible: MutableState<Boolean>,
     viewModel: LogsViewModel,
-    onDismiss: () -> Unit,
+    wordWrap: Boolean,
     onSave: () -> Unit,
     onReset: () -> Unit,
 ) {
     val enabled by viewModel.verboseEnabled.collectAsStateWithLifecycle()
     val enforced by viewModel.verboseEnforced.collectAsStateWithLifecycle()
     val inlineTraces by viewModel.tracesInline.collectAsStateWithLifecycle()
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val resetKind = viewModel.resetKind
 
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    BottomSheet(
+        visible = visible,
+        titleContent = { Text(text = stringResource(R.string.logs_settings), kind = CouiTextKind.SheetTitle) },
+    ) {
         LocalDialogLocalizer.current {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-                Text(
-                    stringResource(R.string.logs_settings),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp),
-                )
-
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 8.dp)) {
+                LogSetting(R.string.logs_word_wrap, wordWrap, viewModel::setWordWrap)
+                LogSetting(R.string.logs_traces_inline, inlineTraces, viewModel::setTracesInline, R.string.logs_traces_inline_summary)
                 if (viewModel.canConfigureVerbose) {
-                    ListItem(
-                        // Never disabled. A host that overrides the setting is a reason to *say so*,
-                        // not a reason to take the control away.
-                        modifier = Modifier.clickable { viewModel.setVerbose(!enabled) },
-                        supportingContent = {
-                            Column {
-                                Text(
-                                    stringResource(R.string.logs_verbose_summary),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                if (enforced) {
-                                    Spacer(Modifier.height(4.dp))
-                                    Text(
-                                        stringResource(R.string.logs_verbose_enforced),
-                                        color = MaterialTheme.colorScheme.tertiary,
-                                    )
-                                }
-                            }
-                        },
-                        leadingContent = {
-                            Icon(
-                                Icons.Rounded.Visibility,
-                                contentDescription = null,
-                                // The point of this row is a warning, so it is coloured like one.
-                                tint = MaterialTheme.colorScheme.tertiary,
-                            )
-                        },
-                        trailingContent = {
-                            Switch(checked = enabled, onCheckedChange = { viewModel.setVerbose(it) })
-                        },
-                        colors = sheetRowColors,
-                    ) { Text(stringResource(R.string.logs_verbose_switch)) }
+                    LogSetting(
+                        R.string.logs_verbose_switch, enabled, viewModel::setVerbose, R.string.logs_verbose_summary,
+                        warning = if (enforced) R.string.logs_verbose_enforced else null,
+                    )
                 }
-
-                ToggleRow(
-                    title = stringResource(R.string.logs_traces_inline),
-                    icon = Icons.AutoMirrored.Rounded.Notes,
-                    checked = inlineTraces,
-                    onCheckedChange = { viewModel.setTracesInline(it) },
-                    subtitle = stringResource(R.string.logs_traces_inline_summary),
-                )
-
-                if (viewModel.canSaveArchive || resetKind != null) {
-                    HorizontalDivider(Modifier.padding(vertical = 4.dp))
-                }
-
+                if (viewModel.canSaveArchive || resetKind != null) Divider()
                 if (viewModel.canSaveArchive) {
-                    ListItem(
-                        modifier = Modifier.clickable(onClick = onSave),
-                        supportingContent = { Text(stringResource(R.string.logs_save_summary)) },
-                        leadingContent = { Icon(Icons.Rounded.Save, contentDescription = null) },
-                        colors = sheetRowColors,
-                    ) { Text(stringResource(R.string.logs_save)) }
+                    Item(
+                        onClick = onSave,
+                        summary = { Text(text = stringResource(R.string.logs_save_summary), kind = CouiTextKind.ItemSummary) },
+                        icon = { LogIcon(Icons.Rounded.Save, null) },
+                    ) { Text(text = stringResource(R.string.logs_save), kind = CouiTextKind.ItemTitle) }
                 }
-
                 if (resetKind != null) {
                     val copy = resetCopy(resetKind)
-                    ListItem(
-                        modifier = Modifier.clickable(onClick = onReset),
-                        supportingContent = { Text(stringResource(copy.summary)) },
-                        leadingContent = {
-                            Icon(
-                                copy.icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                            )
-                        },
-                        colors = sheetRowColors,
-                    ) { Text(stringResource(copy.label)) }
+                    Item(
+                        onClick = onReset,
+                        summary = { Text(text = stringResource(copy.summary), kind = CouiTextKind.ItemSummary) },
+                        icon = { LogIcon(copy.icon, null) },
+                    ) { Text(text = stringResource(copy.label), kind = CouiTextKind.ItemTitle) }
                 }
             }
         }
     }
 }
 
+@Composable
+private fun LogSetting(title: Int, checked: Boolean, onChange: (Boolean) -> Unit, summary: Int? = null, warning: Int? = null) {
+    Item(
+        modifier = Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange),
+        summary = summary?.let {
+            {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(text = stringResource(it), kind = CouiTextKind.ItemSummary)
+                    if (warning != null) {
+                        Text(text = stringResource(warning), kind = CouiTextKind.ItemSummary, color = CouiTheme.colorScheme.accentOnSurface)
+                    }
+                }
+            }
+        },
+        trailing = { Switch(checked = checked, onCheckedChange = null) },
+    ) { Text(text = stringResource(title), kind = CouiTextKind.ItemTitle) }
+}
+
 /**
- * Drag the title block sideways to move between rotated parts.
+ * Drag the counter sideways to move between rotated parts.
  *
  * The chevrons beside the counter are the discoverable way to do it; this is the fast one, and it
  * goes on the header rather than on the log because nothing else in the header wants a horizontal
@@ -880,30 +891,35 @@ private fun Modifier.partSwipe(state: LogPaneState, onSelectPart: (Int) -> Unit)
  * a line counter is read to answer; the window's bounds answer a question about paging.
  */
 @Composable
-private fun WindowCounter(state: LogPaneState, onSelectPart: (Int) -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val text =
-        when {
-            state.status is LogStatus.Ready || state.status is LogStatus.Scanning ->
-                if (state.filtered)
-                    pluralStringResource(
-                        R.plurals.logs_matches,
-                        state.visibleLines,
-                        state.visibleLines,
-                    )
-                else
-                    stringResource(
-                        R.string.logs_window,
-                        state.visibleFirst.coerceAtLeast(1),
-                        state.visibleLast.coerceAtLeast(state.visibleFirst),
-                        state.totalLines,
-                    )
-            state.status is LogStatus.Loading -> stringResource(R.string.logs_loading)
-            else -> null
-        }
+private fun logWindowLabel(state: LogPaneState): String? =
+    when {
+        state.status is LogStatus.Ready || state.status is LogStatus.Scanning ->
+            if (state.filtered)
+                pluralStringResource(
+                    R.plurals.logs_matches,
+                    state.visibleLines,
+                    state.visibleLines,
+                )
+            else
+                stringResource(
+                    R.string.logs_window,
+                    state.visibleFirst.coerceAtLeast(1),
+                    state.visibleLast.coerceAtLeast(state.visibleFirst),
+                    state.totalLines,
+                )
+        state.status is LogStatus.Loading -> stringResource(R.string.logs_loading)
+        else -> null
+    }
 
+@Composable
+private fun WindowCounter(state: LogPaneState, onSelectPart: (Int) -> Unit) {
+    val text = logWindowLabel(state)
     val parts = state.parts.size
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    if (text == null && parts < 2) return
+    Row(
+        modifier = Modifier.fillMaxWidth().partSwipe(state, onSelectPart),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         if (parts > 1) {
             // Older is to the left, the way earlier is to the left of later everywhere else.
             PartStep(
@@ -913,17 +929,14 @@ private fun WindowCounter(state: LogPaneState, onSelectPart: (Int) -> Unit) {
                 onClick = { onSelectPart(state.partIndex - 1) },
             )
         }
-        if (text != null) {
-            Text(
-                text =
-                    if (parts > 1)
-                        "$text  ·  " + stringResource(R.string.logs_part, state.partIndex + 1, parts)
-                    else text,
-                style = Mono,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-            )
-        }
+        val part = if (parts > 1) stringResource(R.string.logs_part, state.partIndex + 1, parts) else null
+        Text(
+            modifier = Modifier.weight(1f),
+            text = listOfNotNull(text, part).joinToString(" · "),
+            kind = CouiTextKind.GroupFooter,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
         if (parts > 1) {
             PartStep(
                 icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
@@ -943,16 +956,12 @@ private fun PartStep(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(28.dp)) {
-        Icon(
-            icon,
-            contentDescription = stringResource(descriptionRes),
-            modifier = Modifier.size(20.dp),
-            tint =
-                if (enabled) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
-        )
-    }
+    CouiIconAction(
+        icon, stringResource(descriptionRes),
+        tint = if (enabled) CouiTheme.colorScheme.accentOnSurface else CouiTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+        enabled = enabled,
+        onClick = onClick,
+    )
 }
 
 /**
@@ -969,155 +978,128 @@ private fun LogEmptyState(icon: ImageVector, title: String, body: String) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        LogIcon(icon, null)
         Spacer(Modifier.height(12.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(text = title, kind = CouiTextKind.ItemTitle, textAlign = TextAlign.Center)
         Spacer(Modifier.height(6.dp))
         Text(
-            body,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = body,
+            kind = CouiTextKind.ItemSummary,
             textAlign = TextAlign.Center,
         )
     }
 }
 
-/** Levels and tags the file actually contains, with their counts. Never a hardcoded list. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LogFilterSheet(
+    visible: MutableState<Boolean>,
     state: LogPaneState,
-    onDismiss: () -> Unit,
     onToggleLevel: (LogLevel) -> Unit,
     onToggleWriter: (Int) -> Unit,
     writerLabel: (Int) -> String,
     onToggleTag: (String) -> Unit,
     onClear: () -> Unit,
 ) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    BottomSheet(
+        visible = visible,
+        titleContent = { Text(text = stringResource(R.string.logs_filter), kind = CouiTextKind.SheetTitle) },
+        trailingButton = CouiSheetButton(onClick = onClear, label = stringResource(R.string.logs_filter_clear)),
+        scrollableContent = false,
+    ) {
         LocalDialogLocalizer.current {
-            Column(
-                Modifier.verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 24.dp)
+            val facets = state.facets
+            val writers = facets?.writers.orEmpty().filter { it.count > 0 || it.uid in state.query.uids }
+            val tags = facets?.tags.orEmpty().filter { it.second > 0 || it.first in state.query.tags }
+            LazyColumn(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        stringResource(R.string.logs_filter_levels),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    TextButton(onClick = onClear) {
-                        Text(stringResource(R.string.logs_filter_clear))
-                    }
+                item {
+                    Text(text = stringResource(R.string.logs_filter_levels), kind = CouiTextKind.GroupTitle)
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    LogLevel.selectable.forEach { level ->
-                        val count = state.facets?.levels?.get(level) ?: 0
-                        FilterChip(
-                            selected = level in state.query.levels,
-                            onClick = { onToggleLevel(level) },
-                            // A chosen level stays clickable even at zero: the other facets can
-                            // count it out, and a chip that cannot be pressed cannot be unset.
-                            enabled = state.facets == null || count > 0 || level in state.query.levels,
-                            label = { Text(level.char.toString(), style = Mono) },
-                        )
-                    }
-                }
-
-                // Whoever wrote the line, where the host can say. Chips like the levels rather than
-                // a single choice like the tags: reading two applications against each other is the
-                // ordinary case, and each one is switched off the way it was switched on.
-                // Counted under the other categories, so this lists what the rest of the filter
-                // leaves available -- with one exception: a chosen chip stays whatever its count,
-                // since a filter the reader set has to remain visible to be unset.
-                val writers =
-                    state.facets?.writers.orEmpty().filter {
-                        it.count > 0 || it.uid in state.query.uids
-                    }
-                if (writers.isNotEmpty()) {
-                    Spacer(Modifier.height(16.dp))
-                    Text(
-                        stringResource(R.string.logs_filter_writers),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Spacer(Modifier.height(8.dp))
+                item {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        writers.forEach { writer ->
-                            FilterChip(
-                                selected = writer.uid in state.query.uids,
-                                onClick = { onToggleWriter(writer.uid) },
-                                label = {
-                                    // The count is the half that must survive a long name, so the
-                                    // name is what gives way: a chip is one line tall and a wrapped
-                                    // label would push the number out of it.
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(
-                                            writerLabel(writer.uid),
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f, fill = false),
-                                        )
-                                        Spacer(Modifier.width(8.dp))
-                                        Text(writer.count.toString(), style = Mono)
-                                    }
-                                },
+                        LogLevel.selectable.forEach { level ->
+                            val selected = level in state.query.levels
+                            FacetPill(
+                                label = level.char.toString(),
+                                selected = selected,
+                                enabled = facets == null || (facets.levels[level] ?: 0) > 0 || selected,
+                                onToggle = { onToggleLevel(level) },
                             )
                         }
                     }
                 }
-
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    stringResource(R.string.logs_filter_tags),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Spacer(Modifier.height(8.dp))
-                val facets = state.facets
-                if (facets == null) {
-                    Text(
-                        stringResource(R.string.logs_filter_scanning),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    val tags = facets.tags.filter { it.second > 0 || it.first in state.query.tags }
-                    if (tags.isEmpty()) {
-                        // The rest of the filter can leave no tag at all, and a fixed-height list
-                        // would answer that with 280dp of nothing.
-                        Text(
-                            stringResource(R.string.logs_filter_none),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                if (writers.isNotEmpty()) {
+                    item {
+                        Text(text = stringResource(R.string.logs_filter_writers), kind = CouiTextKind.GroupTitle)
                     }
-                    LazyColumn(modifier = Modifier.height(if (tags.isEmpty()) 0.dp else 280.dp)) {
-                        items(tags, key = { it.first }) { (tag, count) ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                FilterChip(
-                                    selected = tag in state.query.tags,
-                                    onClick = { onToggleTag(tag) },
-                                    label = { Text(tag, style = Mono) },
-                                )
-                                Spacer(Modifier.width(10.dp))
-                                Text(
-                                    count.toString(),
-                                    style = Mono,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    item {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            writers.forEach { writer ->
+                                FacetPill(
+                                    label = writerLabel(writer.uid),
+                                    count = writer.count,
+                                    selected = writer.uid in state.query.uids,
+                                    onToggle = { onToggleWriter(writer.uid) },
                                 )
                             }
                         }
                     }
                 }
+                item {
+                    Text(text = stringResource(R.string.logs_filter_tags), kind = CouiTextKind.GroupTitle)
+                }
+                if (tags.isEmpty()) {
+                    item {
+                        val message = when {
+                            state.status is LogStatus.DaemonUnavailable -> R.string.logs_state_daemon_title
+                            facets == null && (state.status is LogStatus.Ready || state.status is LogStatus.Loading || state.status is LogStatus.Scanning) -> R.string.logs_filter_scanning
+                            else -> R.string.logs_filter_none
+                        }
+                        Text(text = stringResource(message), kind = CouiTextKind.ItemSummary)
+                    }
+                } else {
+                    items(tags, key = { it.first }) { (tag, count) ->
+                        FacetPill(
+                            label = tag,
+                            count = count,
+                            selected = tag in state.query.tags,
+                            onToggle = { onToggleTag(tag) },
+                        )
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun FacetPill(
+    label: String,
+    selected: Boolean,
+    onToggle: () -> Unit,
+    count: Int? = null,
+    enabled: Boolean = true,
+) {
+    val colors = CouiTheme.colorScheme
+    val textColor = when {
+        selected -> colors.onAccent
+        enabled -> colors.onSurface
+        else -> colors.onSurfaceVariant.copy(alpha = 0.5f)
+    }
+    Row(
+        modifier = Modifier.heightIn(min = 48.dp)
+            .clip(CouiCapsuleShape)
+            .background(if (selected) colors.accent else colors.container)
+            .toggleable(value = selected, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(text = label, kind = CouiTextKind.GroupTitle, color = textColor, maxLines = 1,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        if (count != null) Text(text = count.toString(), kind = CouiTextKind.GroupFooter, color = textColor)
     }
 }
 
@@ -1167,6 +1149,7 @@ private fun shareFile(context: Context, uri: Uri, mimeType: String) {
         Intent(Intent.ACTION_SEND).apply {
             type = mimeType
             putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newRawUri(null, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     runCatching {

@@ -9,6 +9,15 @@
 <resources>
 
     <string name="logs_title">Logs</string>
+    <string name="logs_actions">Log actions</string>
+    <string name="logs_raw_view">Raw view</string>
+    <string name="logs_other_actions">Display and other actions</string>
+    <string name="logs_refresh">Refresh</string>
+    <string name="logs_copy">Copy visible logs</string>
+    <string name="logs_copy_diagnostics">Copy diagnostic information</string>
+    <string name="logs_source_modules">Module log</string>
+    <string name="logs_source_full">Full log</string>
+    <string name="logs_filter_clear_level">Clear level filter</string>
 
     <!-- Top bar actions -->
     <string name="logs_word_wrap">Wrap long lines</string>
@@ -16,7 +25,7 @@
     <string name="logs_rotate">Start a new log…</string>
 
     <!-- Search and filter -->
-    <string name="logs_search_hint">Search this log</string>
+    <string name="logs_search_hint">Search</string>
     <string name="logs_filter">Filter by level, app and tag</string>
     <string name="logs_filter_levels">Level</string>
     <string name="logs_filter_tags">Tag</string>
@@ -66,8 +75,8 @@
     <string name="logs_verbose_enforced">The running daemon is forcing this on regardless.</string>
 
     <!-- Navigation within a long log -->
-    <string name="logs_jump_oldest">Jump to the oldest line</string>
-    <string name="logs_jump_newest">Jump to the newest line</string>
+    <string name="logs_jump_oldest">Scroll to top</string>
+    <string name="logs_jump_newest">Scroll to bottom</string>
 
     <!-- Per-row actions -->
     <string name="logs_row_detail">uid %1$d · pid %2$d · tid %3$d</string>
