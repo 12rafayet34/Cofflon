@@ -1,7 +1,6 @@
 package org.matrix.vector.ui.store
 
 import android.text.format.DateUtils
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +35,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,8 +42,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -57,8 +53,6 @@ import com.itos.coui.layout.Scaffold
 import com.itos.coui.layout.rememberCouiImeInsets
 import com.itos.coui.menu.CouiMenuItem
 import com.itos.coui.menu.Menu
-import com.itos.coui.search.SearchBar
-import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text
 import com.itos.coui.theme.CouiTheme
@@ -66,6 +60,8 @@ import com.itos.coui.theme.LocalCouiTextStyle
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.LargeTopAppBar
 import org.matrix.vector.ui.R
+import org.matrix.vector.ui.components.CouiIconAction
+import org.matrix.vector.ui.components.CouiSearchField
 import java.time.Instant
 import java.util.Locale
 
@@ -91,13 +87,6 @@ fun RepoScreen(
         list.canScrollBackward || list.canScrollForward
     }
     val density = LocalDensity.current
-    val searchLabel = stringResource(R.string.store_search_hint)
-    var searching by rememberSaveable { mutableStateOf(false) }
-    val closeSearch = {
-        searching = false
-        viewModel.setQuery("")
-    }
-    BackHandler(searching, closeSearch)
     LaunchedEffect(query, sort, priorities) { list.requestScrollToItem(0) }
     val firstModule = entries.firstOrNull()?.module?.name
     SideEffect {
@@ -111,23 +100,17 @@ fun RepoScreen(
             Column {
                 LargeTopAppBar(
                     title = { BasicText(stringResource(R.string.nav_store), style = LocalCouiTextStyle.current) },
-                    actions = {
-                        actions?.invoke(this)
-                        StoreSortMenu(viewModel, sort, priorities, channel, refreshing, installedTimes.isNotEmpty())
-                    },
+                    actions = { actions?.invoke(this) },
                     windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                     scrollBehavior = scrollBehavior,
                 )
-                SearchBar(
-                    modifier = Modifier.padding(top = 8.dp).semantics { contentDescription = searchLabel },
-                    state = rememberCouiSearchBarState(searching),
+                CouiSearchField(
                     query = query,
                     onQueryChange = viewModel::setQuery,
-                    onExpandedChange = { if (it) searching = true else closeSearch() },
-                    placeholder = if (searching) searchLabel else "",
-                    cancelText = stringResource(R.string.store_cancel),
-                    clearDescription = stringResource(R.string.store_clear_search),
-                )
+                    placeholder = stringResource(R.string.store_search_hint),
+                ) {
+                    StoreSortMenu(viewModel, sort, priorities, channel, refreshing, installedTimes.isNotEmpty())
+                }
             }
         },
     ) { padding ->
@@ -192,7 +175,7 @@ private fun StoreSortMenu(
     val label = stringResource(R.string.store_filter)
     val selectedIcon = CouiTheme.colorScheme.accentOnSurface
     Box {
-        StoreToolbarButton(Icons.AutoMirrored.Rounded.Sort, label) { expanded = true }
+        CouiIconAction(Icons.AutoMirrored.Rounded.Sort, label) { expanded = true }
         Menu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
