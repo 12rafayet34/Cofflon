@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -12,12 +14,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -60,6 +64,7 @@ import org.matrix.vector.ui.logs.LogTraceScreen
 import org.matrix.vector.ui.logs.LogsScreen
 import org.matrix.vector.ui.navigation.LocalNavigator
 import org.matrix.vector.ui.navigation.LocalPanelNavigationHeight
+import org.matrix.vector.ui.navigation.MainPagerState
 import org.matrix.vector.ui.navigation.Navigator
 import org.matrix.vector.ui.navigation.PanelNavigationBar
 import org.matrix.vector.ui.navigation.rememberNavigator
@@ -89,6 +94,13 @@ fun VectorApp() {
         return
     }
 
+    val pagerState = rememberPagerState(
+        initialPage = catalogue.indexOfFirst { it.route == backStack.firstOrNull() }.coerceAtLeast(0),
+        pageCount = { catalogue.size },
+    )
+    val scope = rememberCoroutineScope()
+    val pager = remember(pagerState, scope) { MainPagerState(pagerState, scope) }
+
     // Where the launch intent asked to open. The activity has no back stack to act on, so it leaves
     // the destination here and this is the first place there is one — on a cold start the splash is
     // still playing when the intent arrives.
@@ -103,45 +115,71 @@ fun VectorApp() {
         // It is not what keeps a rotation harmless. Whether an offer is a launch or a recreation
         // replaying the intent it was created with is decided in DeepLink, which knows what it last
         // applied; here there is only where the reader is standing.
-        if (navigator.current == (destination.detail ?: destination.tab)) return@LaunchedEffect
+        val page = catalogue.indexOfFirst { it.route == destination.tab }
+        val detail = destination.detail
+        if (detail != null && navigator.current == detail) return@LaunchedEffect
+        if (detail == null && !navigator.canGoBack && page == pager.selectedPage && !pagerState.isScrollInProgress) {
+            return@LaunchedEffect
+        }
         // The tab goes down first and the screen on top of it: a notification about a module opens
         // that module's scope editor, and back from there should be the module list rather than the
         // door out of the app it just opened. Switching also discards whatever detail screen was
         // already up, so the reader is not left with a stale one buried underneath.
-        navigator.switchTo(destination.tab)
-        destination.detail?.let { navigator.go(it) }
+        Snapshot.withMutableSnapshot {
+            navigator.switchTo(destination.tab)
+            detail?.let { navigator.go(it) }
+        }
+        if (page >= 0) pager.snapToPage(page)
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
         val density = LocalDensity.current
-        val atRoot = backStack.size == 1 && catalogue.any { it.route == backStack[0] }
+        val atRoot = !navigator.canGoBack
         val showBar = atRoot && WindowInsets.ime.getBottom(density) == 0
-        var barHeightPx by remember(showBar) { mutableIntStateOf(0) }
+        var barHeightPx by remember { mutableIntStateOf(0) }
         val backdrop = rememberCouiBackdrop()
         val background = CouiTheme.colorScheme.background
-        val barHeight = if (showBar) with(density) { barHeightPx.toDp() } else 0.dp
+        val barHeight = if (atRoot && !showBar) 0.dp else with(density) { barHeightPx.toDp() }
         Box(Modifier.fillMaxSize()) {
             val backdropModifier = if (showBar) Modifier.couiBackdrop(backdrop) else Modifier
             Box(Modifier.fillMaxSize().then(backdropModifier).background(background)) {
                 CompositionLocalProvider(LocalPanelNavigationHeight provides barHeight) {
-                    NavDisplay(
-                        backStack = navigator.backStack,
-                        onBack = { navigator.back() },
-                        entryDecorators = listOf(
-                            rememberSaveableStateHolderNavEntryDecorator(),
-                            rememberViewModelStoreNavEntryDecorator(),
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.fillMaxSize().then(
+                            if (atRoot) Modifier else Modifier.clearAndSetSemantics {},
                         ),
-                        entryProvider = entryProvider { registerRoutes(navigator) },
-                    )
+                        beyondViewportPageCount = catalogue.lastIndex,
+                        userScrollEnabled = showBar,
+                        key = { catalogue[it].key },
+                    ) { page ->
+                        val route = catalogue[page].route
+                        RootPage(route) open@{ detail ->
+                            if (navigator.canGoBack) return@open
+                            Snapshot.withMutableSnapshot {
+                                navigator.switchTo(route)
+                                navigator.go(detail)
+                            }
+                            pager.snapToPage(page)
+                        }
+                    }
                 }
+                NavDisplay(
+                    backStack = listOf(TopLevelRoute.Home) + backStack.drop(1),
+                    onBack = { navigator.back() },
+                    entryDecorators = listOf(
+                        rememberSaveableStateHolderNavEntryDecorator(),
+                        rememberViewModelStoreNavEntryDecorator(),
+                    ),
+                    entryProvider = entryProvider { registerRoutes(navigator) },
+                )
             }
             if (showBar) {
                 Box(Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height }) {
                     PanelNavigationBar(
                         panels = catalogue,
-                        current = navigator.currentTopLevel,
+                        pager = pager,
                         backdrop = backdrop,
-                        onSelect = navigator::switchTo,
                     )
                 }
             }
@@ -149,39 +187,31 @@ fun VectorApp() {
     }
 }
 
-/**
- * Every destination, registered.
- *
- * All panels keep their entry whether or not the reader has hidden them. A saved stack names
- * its keys by class, and entryProvider throws for one it was never given, so dropping the
- * registration of a hidden panel would turn a stale saved stack into a crash.
- */
-private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
-    entry<TopLevelRoute.Home> {
-        HomeScreen(
-            onOpenLogs = { navigator.go(Logs) },
-            onOpenUpdate = { versionCode -> navigator.go(FrameworkUpdate(versionCode)) },
-            onOpenStatus = { navigator.go(SystemStatus) },
+@Composable
+private fun RootPage(route: NavKey, open: (NavKey) -> Unit) {
+    when (route) {
+        TopLevelRoute.Home -> HomeScreen(
+            onOpenLogs = { open(Logs) },
+            onOpenUpdate = { versionCode -> open(FrameworkUpdate(versionCode)) },
+            onOpenStatus = { open(SystemStatus) },
         )
-    }
-    entry<TopLevelRoute.Settings> {
-        SettingsScreen(
-            onOpenCanary = { navigator.go(Canary) },
+        TopLevelRoute.Settings -> SettingsScreen(
+            onOpenCanary = { open(Canary) },
         )
-    }
-    entry<TopLevelRoute.Modules> {
-        ModulesScreen(
-            onModuleClick = { packageName, userId -> navigator.go(Scope(packageName, userId)) },
-            onOpenStore = { packageName -> navigator.go(StoreDetail(packageName)) },
+        TopLevelRoute.Modules -> ModulesScreen(
+            onModuleClick = { packageName, userId -> open(Scope(packageName, userId)) },
+            onOpenStore = { packageName -> open(StoreDetail(packageName)) },
         )
-    }
-    entry<TopLevelRoute.Store> {
-        RepoScreen(
-            onModuleClick = { packageName -> navigator.go(StoreDetail(packageName)) },
+        TopLevelRoute.Store -> RepoScreen(
+            onModuleClick = { packageName -> open(StoreDetail(packageName)) },
             dataSource = ServiceLocator.store,
             settings = ServiceLocator.settings,
         )
     }
+}
+
+private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
+    entry<TopLevelRoute.Home> {}
     entry<Logs> {
         val logSource = remember { VectorLogSource() }
         LogsScreen(

@@ -62,7 +62,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
-import androidx.navigation3.runtime.NavKey
 import com.itos.coui.backdrop.CouiBackdrop
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.effect.CouiFloatingSurface
@@ -87,16 +86,15 @@ val LocalPanelNavigationHeight = compositionLocalOf { 0.dp }
 @Composable
 fun PanelNavigationBar(
     panels: List<TopLevelDestination>,
-    current: NavKey?,
+    pager: MainPagerState,
     backdrop: CouiBackdrop? = null,
-    onSelect: (NavKey) -> Unit,
 ) {
-    val selected = panels.indexOfFirst { it.route == current }
+    val selected = pager.selectedPage
     if (selected !in panels.indices) return
     val items = panels.map {
         CouiNavigationItem(title = stringResource(it.labelRes), icon = it.icon, selectedIcon = it.selectedIcon)
     }
-    val onSelection: (Int) -> Unit = { index -> panels.getOrNull(index)?.let { onSelect(it.route) } }
+    val onSelection = pager::animateToPage
     when {
         Build.VERSION.SDK_INT >= 34 && backdrop != null -> FloatingNavigationBar(items, selected, backdrop, onSelection)
         else -> StaticNavigationBar(items, selected, onSelection)
