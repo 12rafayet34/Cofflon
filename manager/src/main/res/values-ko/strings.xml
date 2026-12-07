@@ -383,4 +383,16 @@
     <string name="scope_no_daemon">Vector가 실행 중이 아니므로 범위를 사용할 수 없습니다.</string>
     <string name="modules_select_module">모듈 선택</string>
     <string name="modules_card_version">버전: %1$s (%2$d)</string>
+    <string name="settings_title">설정</string>
+    <string name="settings_framework">프레임워크</string>
+    <string name="settings_backup_restore">백업 및 복원</string>
+    <string name="settings_system">시스템</string>
+    <string name="settings_module_update_channel">모듈 업데이트 채널</string>
+    <string name="settings_change_failed">이 설정을 변경할 수 없습니다.</string>
+    <string name="settings_unavailable">사용할 수 없음</string>
+    <string name="settings_activity">활동 피드</string>
+    <string name="settings_window_all">처음부터</string>
+    <plurals name="settings_window_months">
+        <item quantity="other">최근 %1$d개월</item>
+    </plurals>
 </resources>

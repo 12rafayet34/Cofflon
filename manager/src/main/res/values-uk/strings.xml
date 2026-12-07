@@ -421,4 +421,19 @@
     <string name="scope_no_daemon">Vector не запущено, тому область недоступна.</string>
     <string name="modules_select_module">Вибрати модуль</string>
     <string name="modules_card_version">Версія: %1$s (%2$d)</string>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_framework">Фреймворк</string>
+    <string name="settings_backup_restore">Резервне копіювання та відновлення</string>
+    <string name="settings_system">Система</string>
+    <string name="settings_module_update_channel">Канал оновлення модулів</string>
+    <string name="settings_change_failed">Не вдалося змінити цей параметр.</string>
+    <string name="settings_unavailable">Недоступно</string>
+    <string name="settings_activity">Стрічка активності</string>
+    <string name="settings_window_all">Від початку</string>
+    <plurals name="settings_window_months">
+        <item quantity="one">Останній %1$d місяць</item>
+        <item quantity="few">Останні %1$d місяці</item>
+        <item quantity="many">Останні %1$d місяців</item>
+        <item quantity="other">Останні %1$d місяця</item>
+    </plurals>
 </resources>

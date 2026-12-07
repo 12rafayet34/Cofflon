@@ -389,4 +389,17 @@
     <string name="scope_no_daemon">Vector n’est pas en cours d’exécution, le périmètre est donc indisponible.</string>
     <string name="modules_select_module">Sélectionner un module</string>
     <string name="modules_card_version">Version : %1$s (%2$d)</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_framework">Cadre logiciel</string>
+    <string name="settings_backup_restore">Sauvegarde et restauration</string>
+    <string name="settings_system">Système</string>
+    <string name="settings_module_update_channel">Canal de mise à jour des modules</string>
+    <string name="settings_change_failed">Impossible de modifier ce paramètre.</string>
+    <string name="settings_unavailable">Indisponible</string>
+    <string name="settings_activity">Fil d\'activité</string>
+    <string name="settings_window_all">Depuis le début</string>
+    <plurals name="settings_window_months">
+        <item quantity="one">Dernier %1$d mois</item>
+        <item quantity="other">%1$d derniers mois</item>
+    </plurals>
 </resources>

@@ -4,7 +4,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Home
+import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavKey
+import com.itos.coui.icons.CouiIcons
 import kotlinx.serialization.Serializable
 import org.matrix.vector.manager.R
 import org.matrix.vector.ui.R as UiR
@@ -40,11 +42,15 @@ sealed interface TopLevelRoute : Route {
 
     @Serializable data object Store : TopLevelRoute
 
+    @Serializable data object Settings : TopLevelRoute
+
     // Saved stacks still resolve this exact class name before migration runs.
     @Serializable data object Logs : TopLevelRoute
 }
 
 @Serializable data object Logs : Route
+
+@Serializable data object Settings : Route
 
 @Serializable data class Scope(val packageName: String, val userId: Int) : Route
 
@@ -87,7 +93,8 @@ sealed interface TopLevelRoute : Route {
 /** GitHub, shown in the built-in viewer rather than handed to a browser. */
 @Serializable data class Web(val url: String) : Route
 
-val TOP_LEVEL_DESTINATIONS: List<TopLevelDestination> =
+val TOP_LEVEL_DESTINATIONS: List<TopLevelDestination>
+    @Composable get() =
     listOf(
         TopLevelDestination("home", TopLevelRoute.Home, R.string.nav_home, Icons.Rounded.Home),
         TopLevelDestination(
@@ -103,5 +110,13 @@ val TOP_LEVEL_DESTINATIONS: List<TopLevelDestination> =
             TopLevelRoute.Store,
             UiR.string.nav_store,
             Icons.Rounded.CloudDownload,
+        ),
+        TopLevelDestination(
+            "settings",
+            TopLevelRoute.Settings,
+            R.string.settings_title,
+            CouiIcons.Outlined.Setting,
+            selectedIcon = CouiIcons.Filled.Setting,
+            canBeHidden = false,
         ),
     )

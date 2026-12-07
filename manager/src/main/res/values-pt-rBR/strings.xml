@@ -389,4 +389,17 @@
     <string name="scope_no_daemon">O Vector não está em execução, então o escopo não está disponível.</string>
     <string name="modules_select_module">Selecionar módulo</string>
     <string name="modules_card_version">Versão: %1$s (%2$d)</string>
+    <string name="settings_title">Configurações</string>
+    <string name="settings_framework">Estrutura</string>
+    <string name="settings_backup_restore">Backup e restauração</string>
+    <string name="settings_system">Sistema</string>
+    <string name="settings_module_update_channel">Canal de atualização de módulos</string>
+    <string name="settings_change_failed">Não foi possível alterar esta configuração.</string>
+    <string name="settings_unavailable">Indisponível</string>
+    <string name="settings_activity">Feed de atividade</string>
+    <string name="settings_window_all">Desde o início</string>
+    <plurals name="settings_window_months">
+        <item quantity="one">Último %1$d mês</item>
+        <item quantity="other">Últimos %1$d meses</item>
+    </plurals>
 </resources>

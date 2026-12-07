@@ -405,4 +405,19 @@
     <string name="scope_no_daemon">Vector אינו פועל, ולכן ההיקף אינו זמין.</string>
     <string name="modules_select_module">בחר מודול</string>
     <string name="modules_card_version">גרסה: %1$s (%2$d)</string>
+    <string name="settings_title">הגדרות</string>
+    <string name="settings_framework">מסגרת</string>
+    <string name="settings_backup_restore">גיבוי ושחזור</string>
+    <string name="settings_system">מערכת</string>
+    <string name="settings_module_update_channel">ערוץ עדכוני מודולים</string>
+    <string name="settings_change_failed">לא ניתן לשנות הגדרה זו.</string>
+    <string name="settings_unavailable">לא זמין</string>
+    <string name="settings_activity">זרם הפעילות</string>
+    <string name="settings_window_all">מההתחלה</string>
+    <plurals name="settings_window_months">
+        <item quantity="one">החודש האחרון</item>
+        <item quantity="two">החודשיים האחרונים</item>
+        <item quantity="many">%1$d החודשים האחרונים</item>
+        <item quantity="other">%1$d החודשים האחרונים</item>
+    </plurals>
 </resources>

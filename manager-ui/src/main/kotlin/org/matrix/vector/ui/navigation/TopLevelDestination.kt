@@ -30,4 +30,5 @@ class TopLevelDestination(
     val labelRes: Int,
     val icon: ImageVector,
     val selectedIcon: ImageVector = icon,
+    val canBeHidden: Boolean = true,
 )

@@ -7,12 +7,6 @@ import android.content.res.Resources
 import android.os.LocaleList
 import android.text.TextUtils
 import android.view.View
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -48,33 +42,16 @@ fun LocalizedContent(controller: LocaleController, content: @Composable () -> Un
             else Configuration(base).apply { setLocales(LocaleList.forLanguageTags(tag)) }
         }
 
-    if (localized == null) {
-        // No override: leave the tree exactly as the system built it, so the common case costs
-        // nothing.
-        content()
-        return
+    val localizedContext = remember(context, localized) {
+        if (localized == null) context else LocalizedContext(context, localized)
     }
-
-    val localizedContext = remember(localized) { LocalizedContext(context, localized) }
 
     CompositionLocalProvider(
-        LocalConfiguration provides localized,
+        LocalConfiguration provides (localized ?: base),
         LocalContext provides localizedContext,
-        LocalLayoutDirection provides localized.layoutDirection(),
-    ) {
-        // The whole app is about to say something different, and a cut makes that read as a glitch;
-        // crossfading makes the change look like the thing the user just asked for.
-        AnimatedContent(
-            targetState = tag,
-            transitionSpec = {
-                (fadeIn(tween(320)) + scaleIn(tween(320), initialScale = 0.985f))
-                    .togetherWith(fadeOut(tween(180)))
-            },
-            label = "language",
-        ) { _ ->
-            content()
-        }
-    }
+        LocalLayoutDirection provides (localized?.layoutDirection() ?: LocalLayoutDirection.current),
+        content = content,
+    )
 }
 
 /**
@@ -86,29 +63,8 @@ fun LocalizedContent(controller: LocaleController, content: @Composable () -> Un
  * shared sheet localises too.
  */
 @Composable
-fun LocalizedOverlay(controller: LocaleController, content: @Composable () -> Unit) {
-    val tag by controller.appLocale.collectAsStateWithLifecycle()
-    val base = LocalConfiguration.current
-    val context = LocalContext.current
-
-    if (tag.isBlank()) {
-        content()
-        return
-    }
-
-    val localized =
-        remember(tag, base) {
-            Configuration(base).apply { setLocales(LocaleList.forLanguageTags(tag)) }
-        }
-    val localizedContext = remember(localized) { LocalizedContext(context, localized) }
-
-    CompositionLocalProvider(
-        LocalConfiguration provides localized,
-        LocalContext provides localizedContext,
-        LocalLayoutDirection provides localized.layoutDirection(),
-        content = content,
-    )
-}
+fun LocalizedOverlay(controller: LocaleController, content: @Composable () -> Unit) =
+    LocalizedContent(controller, content)
 
 private fun Configuration.layoutDirection(): LayoutDirection {
     val locale = locales.takeIf { it.size() > 0 }?.get(0) ?: Locale.getDefault()

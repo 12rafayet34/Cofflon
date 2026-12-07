@@ -41,7 +41,7 @@ data class NavPanels(val order: List<TopLevelDestination>, val hidden: Set<Strin
 
     /** False on the last visible panel: a badge that does nothing is never offered. */
     fun canHide(destination: TopLevelDestination): Boolean =
-        !isHidden(destination) && visible.size > 1
+        destination.canBeHidden && !isHidden(destination) && visible.size > 1
 
     /**
      * Hide or restore the panel with this [key], or `this` when that would change nothing.
@@ -51,9 +51,9 @@ data class NavPanels(val order: List<TopLevelDestination>, val hidden: Set<Strin
      * same answer [canHide] gives the badge instead of each re-deciding it.
      */
     fun withHidden(key: String, hide: Boolean): NavPanels {
-        if (all.none { it.key == key }) return this
+        val destination = all.firstOrNull { it.key == key } ?: return this
         if (hide == (key in hidden)) return this
-        if (hide && visible.size <= 1) return this
+        if (hide && !canHide(destination)) return this
         return copy(hidden = if (hide) hidden + key else hidden - key)
     }
 
@@ -104,7 +104,7 @@ fun decodeNavPanels(stored: String, catalogue: List<TopLevelDestination>): NavPa
         val destination = catalogue.firstOrNull { it.key == key } ?: continue
         if (order.any { it.key == key }) continue
         order += destination
-        if (hide) hidden += key
+        if (hide && destination.canBeHidden) hidden += key
     }
     // Appended rather than slotted back into its declared position: someone who has arranged their
     // panels has said where the ones they know about go and has said nothing at all about this one,

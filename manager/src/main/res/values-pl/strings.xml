@@ -441,4 +441,19 @@
     <string name="scope_no_daemon">Vector nie działa, więc zakres jest niedostępny.</string>
     <string name="modules_select_module">Wybierz moduł</string>
     <string name="modules_card_version">Wersja: %1$s (%2$d)</string>
+    <string name="settings_title">Ustawienia</string>
+    <string name="settings_framework">Platforma</string>
+    <string name="settings_backup_restore">Kopia zapasowa i przywracanie</string>
+    <string name="settings_system">System</string>
+    <string name="settings_module_update_channel">Kanał aktualizacji modułów</string>
+    <string name="settings_change_failed">Nie udało się zmienić tego ustawienia.</string>
+    <string name="settings_unavailable">Niedostępne</string>
+    <string name="settings_activity">Strumień aktywności</string>
+    <string name="settings_window_all">Od początku</string>
+    <plurals name="settings_window_months">
+        <item quantity="one">Ostatni %1$d miesiąc</item>
+        <item quantity="few">Ostatnie %1$d miesiące</item>
+        <item quantity="many">Ostatnie %1$d miesięcy</item>
+        <item quantity="other">Ostatnie %1$d miesięcy</item>
+    </plurals>
 </resources>

@@ -387,4 +387,16 @@
     <string name="scope_no_daemon">Vector tidak berjalan, sehingga cakupan tidak tersedia.</string>
     <string name="modules_select_module">Pilih modul</string>
     <string name="modules_card_version">Versi: %1$s (%2$d)</string>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_framework">Kerangka kerja</string>
+    <string name="settings_backup_restore">Cadangkan dan pulihkan</string>
+    <string name="settings_system">Sistem</string>
+    <string name="settings_module_update_channel">Saluran pembaruan modul</string>
+    <string name="settings_change_failed">Setelan ini tidak dapat diubah.</string>
+    <string name="settings_unavailable">Tidak tersedia</string>
+    <string name="settings_activity">Umpan aktivitas</string>
+    <string name="settings_window_all">Sejak awal</string>
+    <plurals name="settings_window_months">
+        <item quantity="other">%1$d bulan terakhir</item>
+    </plurals>
 </resources>

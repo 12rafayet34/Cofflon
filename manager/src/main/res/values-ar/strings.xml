@@ -413,4 +413,21 @@
     <string name="scope_no_daemon">Vector غير قيد التشغيل، لذا يتعذر قراءة النطاق.</string>
     <string name="modules_select_module">اختر وحدة</string>
     <string name="modules_card_version">الإصدار: %1$s (%2$d)</string>
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_framework">إطار العمل</string>
+    <string name="settings_backup_restore">النسخ الاحتياطي والاستعادة</string>
+    <string name="settings_system">النظام</string>
+    <string name="settings_module_update_channel">قناة تحديث الوحدات</string>
+    <string name="settings_change_failed">تعذّر تغيير هذا الإعداد.</string>
+    <string name="settings_unavailable">غير متاح</string>
+    <string name="settings_activity">تدفّق النشاط</string>
+    <string name="settings_window_all">منذ البداية</string>
+    <plurals name="settings_window_months">
+        <item quantity="zero">بلا أشهر</item>
+        <item quantity="one">آخر شهر</item>
+        <item quantity="two">آخر شهرين</item>
+        <item quantity="few">آخر %1$d أشهر</item>
+        <item quantity="many">آخر %1$d شهرًا</item>
+        <item quantity="other">آخر %1$d شهر</item>
+    </plurals>
 </resources>

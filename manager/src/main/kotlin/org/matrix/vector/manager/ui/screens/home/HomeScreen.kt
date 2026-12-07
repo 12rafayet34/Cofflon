@@ -104,6 +104,7 @@ fun HomeScreen(
                 val base = scrollBehavior.state.contentPadding(padding, density)
                 object : PaddingValues by base {
                     override fun calculateTopPadding() = base.calculateTopPadding() + LargeTopBarContentSpacing
+                    override fun calculateBottomPadding() = base.calculateBottomPadding() + 16.dp
                 }
             },
         ) {
@@ -131,7 +132,7 @@ fun HomeScreen(
                 }
             }
             item(key = "info") { HomeInfoCard(status, viewModel.device) }
-            item(key = "entries") { HomeEntries(onOpenLogs = onOpenLogs) }
+            item(key = "entries") { HomeEntries(onOpenLogs) }
         }
     }
 }

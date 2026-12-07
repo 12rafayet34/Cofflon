@@ -436,4 +436,17 @@
     <string name="action_install_other_user_prompt_app">Choose the user to install this app for.</string>
     <string name="action_installed_other_user">Installed for %1$s.</string>
     <string name="action_install_other_user_failed">Could not install for %1$s.</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_framework">Framework</string>
+    <string name="settings_backup_restore">Backup and restore</string>
+    <string name="settings_system">System</string>
+    <string name="settings_module_update_channel">Module update channel</string>
+    <string name="settings_change_failed">Could not change this setting.</string>
+    <string name="settings_unavailable">Unavailable</string>
+    <string name="settings_activity">Activity feed</string>
+    <string name="settings_window_all">From the start</string>
+    <plurals name="settings_window_months">
+        <item quantity="one">Last %1$d month</item>
+        <item quantity="other">Last %1$d months</item>
+    </plurals>
 </resources>

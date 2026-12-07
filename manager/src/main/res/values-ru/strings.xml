@@ -384,4 +384,19 @@
     <string name="scope_no_daemon">Vector не запущен, поэтому область недоступна.</string>
     <string name="modules_select_module">Выбрать модуль</string>
     <string name="modules_card_version">Версия: %1$s (%2$d)</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_framework">Фреймворк</string>
+    <string name="settings_backup_restore">Резервное копирование и восстановление</string>
+    <string name="settings_system">Система</string>
+    <string name="settings_module_update_channel">Канал обновлений модулей</string>
+    <string name="settings_change_failed">Не удалось изменить эту настройку.</string>
+    <string name="settings_unavailable">Недоступно</string>
+    <string name="settings_activity">Лента активности</string>
+    <string name="settings_window_all">С самого начала</string>
+    <plurals name="settings_window_months">
+        <item quantity="one">Последний %1$d месяц</item>
+        <item quantity="few">Последние %1$d месяца</item>
+        <item quantity="many">Последние %1$d месяцев</item>
+        <item quantity="other">Последние %1$d месяцев</item>
+    </plurals>
 </resources>

@@ -387,4 +387,16 @@
     <string name="action_install_other_user_prompt_app">选择要为其安装此应用的用户。</string>
     <string name="action_installed_other_user">已为 %1$s 安装。</string>
     <string name="action_install_other_user_failed">无法为 %1$s 安装。</string>
+    <string name="settings_title">设置</string>
+    <string name="settings_framework">框架</string>
+    <string name="settings_backup_restore">备份与恢复</string>
+    <string name="settings_system">系统</string>
+    <string name="settings_module_update_channel">模块更新通道</string>
+    <string name="settings_change_failed">无法更改此设置。</string>
+    <string name="settings_unavailable">无法获取</string>
+    <string name="settings_activity">动态</string>
+    <string name="settings_window_all">从项目之初</string>
+    <plurals name="settings_window_months">
+        <item quantity="other">最近 %1$d 个月</item>
+    </plurals>
 </resources>

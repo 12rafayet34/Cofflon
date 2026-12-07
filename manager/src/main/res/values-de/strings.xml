@@ -389,4 +389,17 @@
     <string name="scope_no_daemon">Vector läuft nicht, daher ist der Bereich nicht verfügbar.</string>
     <string name="modules_select_module">Modul auswählen</string>
     <string name="modules_card_version">Version: %1$s (%2$d)</string>
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_framework">Framework</string>
+    <string name="settings_backup_restore">Sichern und wiederherstellen</string>
+    <string name="settings_system">System</string>
+    <string name="settings_module_update_channel">Modul-Updatekanal</string>
+    <string name="settings_change_failed">Diese Einstellung konnte nicht geändert werden.</string>
+    <string name="settings_unavailable">Nicht verfügbar</string>
+    <string name="settings_activity">Aktivitätsverlauf</string>
+    <string name="settings_window_all">Von Anfang an</string>
+    <plurals name="settings_window_months">
+        <item quantity="one">Letzter %1$d Monat</item>
+        <item quantity="other">Letzte %1$d Monate</item>
+    </plurals>
 </resources>

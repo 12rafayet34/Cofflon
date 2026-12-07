@@ -32,6 +32,7 @@ import org.matrix.vector.manager.ui.navigation.FrameworkUpdate
 import org.matrix.vector.manager.ui.navigation.Logs
 import org.matrix.vector.manager.ui.navigation.LogTrace
 import org.matrix.vector.manager.ui.navigation.Scope
+import org.matrix.vector.manager.ui.navigation.Settings
 import org.matrix.vector.manager.ui.navigation.StoreDetail
 import org.matrix.vector.manager.ui.navigation.SystemStatus
 import org.matrix.vector.manager.ui.navigation.TOP_LEVEL_DESTINATIONS
@@ -47,6 +48,7 @@ import org.matrix.vector.manager.ui.screens.home.SystemStatusScreen
 import org.matrix.vector.manager.ui.screens.modules.ModulesScreen
 import org.matrix.vector.manager.ui.screens.modules.ScopeScreen
 import org.matrix.vector.manager.ui.screens.report.TroubleshootScreen
+import org.matrix.vector.manager.ui.screens.settings.SettingsScreen
 import org.matrix.vector.manager.ui.screens.update.FrameworkUpdateScreen
 import org.matrix.vector.manager.ui.screens.web.WebScreen
 import org.matrix.vector.manager.ui.screens.web.fetchStoreSubresource
@@ -78,8 +80,16 @@ import org.matrix.vector.ui.store.RepoScreen
  */
 @Composable
 fun VectorApp() {
-    val navigator = rememberNavigator(VectorNavPanelStore, TOP_LEVEL_DESTINATIONS)
+    val destinations = TOP_LEVEL_DESTINATIONS
+    val catalogue = remember { destinations }
+    val navigator = rememberNavigator(VectorNavPanelStore, catalogue)
     val backStack = navigator.backStack
+    if (backStack.lastOrNull() == Settings) {
+        LaunchedEffect(backStack) {
+            Snapshot.withMutableSnapshot { navigator.switchTo(TopLevelRoute.Settings) }
+        }
+        return
+    }
     if (backStack.firstOrNull() == TopLevelRoute.Logs) {
         LaunchedEffect(backStack) {
             Snapshot.withMutableSnapshot {
@@ -213,6 +223,9 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
             onOpenLogs = { navigator.go(Logs) },
             onOpenUpdate = { versionCode -> navigator.go(FrameworkUpdate(versionCode)) },
         )
+    }
+    entry<TopLevelRoute.Settings> {
+        SettingsScreen(onRearrangePanels = { navigator.editingPanels = true })
     }
     entry<TopLevelRoute.Modules> {
         ModulesScreen(
