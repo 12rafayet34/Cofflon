@@ -83,7 +83,6 @@
     <string name="modules_filter">Süz</string>
     <string name="modules_section_active">Çalışıyor</string>
     <string name="modules_section_inactive">Çalışmıyor</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">Önce çalışanlar</string>
     <string name="modules_sort_name">Ada göre</string>
     <string name="modules_sort_recent">Yakında güncellenenler</string>
@@ -98,12 +97,6 @@
 
     <string name="web_open_external">Tarayıcıda aç</string>
 
-    <string name="settings_ambience">Başlık yüzeyi</string>
-    <string name="ambience_snow">Kar</string>
-    <string name="ambience_maze">Labirent</string>
-    <string name="ambience_circuit">Devre</string>
-    <string name="ambience_matrix">Kod yağmuru</string>
-    <string name="ambience_none">Durgun</string>
 
     <string name="settings_navigation">Gezinme</string>
     <string name="settings_floating_nav">Yüzen gezinme</string>
@@ -167,8 +160,6 @@
 
     <string name="appearance_color">Renk</string>
     <string name="appearance_custom_color">Bir renk seç</string>
-    <string name="modules_expand">Açıklamanın tamamını göster</string>
-    <string name="modules_collapse">Daha az göster</string>
     <string name="action_optimize_summary">Uygulamayı yeniden derler, böylece ART bir modülün hook takması gereken yöntemleri satır içine almaz</string>
     <string name="modules_scope_framework">Sistem çatısına hook takar</string>
     <string name="scope_origin_locked">Modül tarafından sabitlendi</string>
@@ -211,10 +202,7 @@
     <string name="home_custom_build">Özel derleme — master\'ın ilerisinde</string>
     <string name="language_title">Dil</string>
     <string name="language_system">Sistem varsayılanı</string>
-    <string name="language_system_summary">Telefonda ayarlı dili izle</string>
 
-    <string name="language_help_short">Çevir</string>
-    <string name="language_help">Vector\'ü çevirmeye yardım edin</string>
 
     <string name="update_title">Çatı güncellemesi</string>
     <string name="update_channel_canary">canary derlemesi</string>

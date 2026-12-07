@@ -19,7 +19,6 @@ import kotlinx.coroutines.withContext
 import org.matrix.vector.ipc.DeviceUser
 import org.matrix.vector.ipc.ScopeEntry
 import org.matrix.vector.manager.data.model.InstalledModule
-import org.matrix.vector.ui.REACH_PREVIEW_LIMIT
 import org.matrix.vector.ui.module.PER_USER_RANGE
 import org.matrix.vector.manager.data.repository.ModuleRepository
 import org.matrix.vector.ui.store.StoreEntry
@@ -96,6 +95,7 @@ enum class ModuleSort {
 
 /** The framework itself, which the daemon names in a scope like any package but which is not one. */
 private const val SYSTEM_FRAMEWORK = "system"
+private const val REACH_PREVIEW_LIMIT = 3
 
 class ModulesViewModel(
     private val daemonClient: DaemonClient,

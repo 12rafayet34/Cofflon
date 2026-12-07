@@ -83,7 +83,6 @@
     <string name="modules_filter">Filtra</string>
     <string name="modules_section_active">In esecuzione</string>
     <string name="modules_section_inactive">Fermi</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">Prima quelli in esecuzione</string>
     <string name="modules_sort_name">Per nome</string>
     <string name="modules_sort_recent">Aggiornati di recente</string>
@@ -98,12 +97,6 @@
 
     <string name="web_open_external">Apri nel browser</string>
 
-    <string name="settings_ambience">Superficie dell\'intestazione</string>
-    <string name="ambience_snow">Neve</string>
-    <string name="ambience_maze">Labirinto</string>
-    <string name="ambience_circuit">Circuito</string>
-    <string name="ambience_matrix">Pioggia di codice</string>
-    <string name="ambience_none">Ferma</string>
 
     <string name="settings_navigation">Navigazione</string>
     <string name="settings_floating_nav">Navigazione fluttuante</string>
@@ -167,8 +160,6 @@
 
     <string name="appearance_color">Colore</string>
     <string name="appearance_custom_color">Scegli un colore</string>
-    <string name="modules_expand">Mostra la descrizione completa</string>
-    <string name="modules_collapse">Mostra meno</string>
     <string name="action_optimize_summary">Ricompila l\'app perché ART smetta di fare inlining dei metodi che un modulo deve agganciare</string>
     <string name="modules_scope_framework">Aggancia il framework di sistema</string>
     <string name="scope_origin_locked">Fissata dal modulo</string>
@@ -211,10 +202,7 @@
     <string name="home_custom_build">Build personalizzata — avanti rispetto a master</string>
     <string name="language_title">Lingua</string>
     <string name="language_system">Predefinita di sistema</string>
-    <string name="language_system_summary">Segui la lingua impostata sul telefono</string>
 
-    <string name="language_help_short">Traduci</string>
-    <string name="language_help">Aiuta a tradurre Vector</string>
 
     <string name="update_title">Aggiornamento del framework</string>
     <string name="update_channel_canary">Build canary</string>

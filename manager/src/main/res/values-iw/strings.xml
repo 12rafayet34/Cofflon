@@ -89,7 +89,6 @@
     <string name="modules_filter">סינון</string>
     <string name="modules_section_active">פועלים</string>
     <string name="modules_section_inactive">לא פועלים</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">הפועלים קודם</string>
     <string name="modules_sort_name">לפי שם</string>
     <string name="modules_sort_recent">עודכנו לאחרונה</string>
@@ -104,12 +103,6 @@
 
     <string name="web_open_external">פתיחה בדפדפן</string>
 
-    <string name="settings_ambience">משטח הכותרת</string>
-    <string name="ambience_snow">שלג</string>
-    <string name="ambience_maze">מבוך</string>
-    <string name="ambience_circuit">מעגל</string>
-    <string name="ambience_matrix">גשם של קוד</string>
-    <string name="ambience_none">דומם</string>
 
     <string name="settings_navigation">ניווט</string>
     <string name="settings_floating_nav">ניווט צף</string>
@@ -173,8 +166,6 @@
 
     <string name="appearance_color">צבע</string>
     <string name="appearance_custom_color">בחירת צבע</string>
-    <string name="modules_expand">הצגת התיאור המלא</string>
-    <string name="modules_collapse">הצגה מצומצמת</string>
     <string name="action_optimize_summary">מהדר מחדש את האפליקציה כדי ש-ART יפסיק לשלב בקוד את המתודות שהמודול צריך להתחבר אליהן</string>
     <string name="modules_scope_framework">מתחבר למסגרת המערכת</string>
     <string name="scope_origin_locked">נקבע על ידי המודול</string>
@@ -225,10 +216,7 @@
     <string name="home_custom_build">גרסה עצמאית — מקדימה את master</string>
     <string name="language_title">שפה</string>
     <string name="language_system">ברירת המחדל של המערכת</string>
-    <string name="language_system_summary">לפי השפה שמוגדרת בטלפון</string>
 
-    <string name="language_help_short">תרגום</string>
-    <string name="language_help">עזרו לתרגם את Vector</string>
 
     <string name="update_title">עדכון המסגרת</string>
     <string name="update_channel_canary">גרסת canary</string>

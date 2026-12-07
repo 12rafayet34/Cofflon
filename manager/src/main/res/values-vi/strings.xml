@@ -82,7 +82,6 @@
     <string name="modules_filter">Lọc</string>
     <string name="modules_section_active">Đang chạy</string>
     <string name="modules_section_inactive">Không chạy</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">Đang chạy trước</string>
     <string name="modules_sort_name">Theo tên</string>
     <string name="modules_sort_recent">Cập nhật gần đây</string>
@@ -97,12 +96,6 @@
 
     <string name="web_open_external">Mở bằng trình duyệt</string>
 
-    <string name="settings_ambience">Nền phần đầu</string>
-    <string name="ambience_snow">Tuyết</string>
-    <string name="ambience_maze">Mê cung</string>
-    <string name="ambience_circuit">Mạch điện</string>
-    <string name="ambience_matrix">Mưa mã</string>
-    <string name="ambience_none">Đứng yên</string>
 
     <string name="settings_navigation">Điều hướng</string>
     <string name="settings_floating_nav">Điều hướng nổi</string>
@@ -166,8 +159,6 @@
 
     <string name="appearance_color">Màu</string>
     <string name="appearance_custom_color">Chọn một màu</string>
-    <string name="modules_expand">Xem mô tả đầy đủ</string>
-    <string name="modules_collapse">Thu gọn</string>
     <string name="action_optimize_summary">Biên dịch lại ứng dụng để ART thôi nội tuyến những phương thức mà mô-đun cần hook</string>
     <string name="modules_scope_framework">Hook framework hệ thống</string>
     <string name="scope_origin_locked">Do mô-đun cố định</string>
@@ -206,10 +197,7 @@
     <string name="home_custom_build">Bản dựng riêng — mới hơn master</string>
     <string name="language_title">Ngôn ngữ</string>
     <string name="language_system">Theo hệ thống</string>
-    <string name="language_system_summary">Dùng ngôn ngữ đã đặt trên điện thoại</string>
 
-    <string name="language_help_short">Dịch</string>
-    <string name="language_help">Giúp dịch Vector</string>
 
     <string name="update_title">Cập nhật framework</string>
     <string name="update_channel_canary">Bản canary</string>

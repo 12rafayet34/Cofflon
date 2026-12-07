@@ -9,10 +9,4 @@
     <string name="appearance_custom_color">Wybierz kolor</string>
     <string name="appearance_amoled">Prawdziwy czarny w trybie ciemnym</string>
     <string name="appearance_amoled_summary">Oszczędza energię na ekranach OLED.</string>
-    <string name="settings_ambience">Powierzchnia nagłówka</string>
-    <string name="ambience_snow">Śnieg</string>
-    <string name="ambience_maze">Labirynt</string>
-    <string name="ambience_circuit">Obwód</string>
-    <string name="ambience_matrix">Deszcz kodu</string>
-    <string name="ambience_none">Nieruchoma</string>
 </resources>

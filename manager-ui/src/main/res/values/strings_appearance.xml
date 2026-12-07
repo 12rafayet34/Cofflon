@@ -9,10 +9,4 @@
     <string name="appearance_custom_color">Pick a colour</string>
     <string name="appearance_amoled">True black in dark mode</string>
     <string name="appearance_amoled_summary">Saves power on OLED screens.</string>
-    <string name="settings_ambience">Header surface</string>
-    <string name="ambience_snow">Snow</string>
-    <string name="ambience_maze">Maze</string>
-    <string name="ambience_circuit">Circuit</string>
-    <string name="ambience_matrix">Code rain</string>
-    <string name="ambience_none">Still</string>
 </resources>

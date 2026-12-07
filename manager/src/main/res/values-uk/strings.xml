@@ -85,7 +85,6 @@
     <string name="modules_filter">Фільтр</string>
     <string name="modules_section_active">Працюють</string>
     <string name="modules_section_inactive">Не працюють</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">Спершу ті, що працюють</string>
     <string name="modules_sort_name">За назвою</string>
     <string name="modules_sort_recent">Нещодавно оновлені</string>
@@ -100,12 +99,6 @@
 
     <string name="web_open_external">Відкрити в браузері</string>
 
-    <string name="settings_ambience">Поверхня заголовка</string>
-    <string name="ambience_snow">Сніг</string>
-    <string name="ambience_maze">Лабіринт</string>
-    <string name="ambience_circuit">Схема</string>
-    <string name="ambience_matrix">Дощ із коду</string>
-    <string name="ambience_none">Нерухома</string>
 
     <string name="settings_navigation">Навігація</string>
     <string name="settings_floating_nav">Плаваюча навігація</string>
@@ -169,8 +162,6 @@
 
     <string name="appearance_color">Колір</string>
     <string name="appearance_custom_color">Вибрати колір</string>
-    <string name="modules_expand">Показати повний опис</string>
-    <string name="modules_collapse">Показати менше</string>
     <string name="action_optimize_summary">Перекомпільовує застосунок, щоб ART перестав вбудовувати методи, які модулю потрібно перехопити</string>
     <string name="modules_scope_framework">Перехоплює системний фреймворк</string>
     <string name="scope_origin_locked">Задано модулем</string>
@@ -221,10 +212,7 @@
     <string name="home_custom_build">Власна збірка — попереду master</string>
     <string name="language_title">Мова</string>
     <string name="language_system">Як у системі</string>
-    <string name="language_system_summary">Використовувати мову, налаштовану на телефоні</string>
 
-    <string name="language_help_short">Перекласти</string>
-    <string name="language_help">Допомогти з перекладом Vector</string>
 
     <string name="update_title">Оновлення фреймворку</string>
     <string name="update_channel_canary">Збірка canary</string>

@@ -83,7 +83,6 @@
     <string name="modules_filter">Filtrar</string>
     <string name="modules_section_active">Em execução</string>
     <string name="modules_section_inactive">Parados</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">Em execução primeiro</string>
     <string name="modules_sort_name">Por nome</string>
     <string name="modules_sort_recent">Atualizados recentemente</string>
@@ -98,12 +97,6 @@
 
     <string name="web_open_external">Abrir no navegador</string>
 
-    <string name="settings_ambience">Superfície do cabeçalho</string>
-    <string name="ambience_snow">Neve</string>
-    <string name="ambience_maze">Labirinto</string>
-    <string name="ambience_circuit">Circuito</string>
-    <string name="ambience_matrix">Chuva de código</string>
-    <string name="ambience_none">Parada</string>
 
     <string name="settings_navigation">Navegação</string>
     <string name="settings_floating_nav">Navegação flutuante</string>
@@ -167,8 +160,6 @@
 
     <string name="appearance_color">Cor</string>
     <string name="appearance_custom_color">Escolher uma cor</string>
-    <string name="modules_expand">Mostrar a descrição completa</string>
-    <string name="modules_collapse">Mostrar menos</string>
     <string name="action_optimize_summary">Recompila o app para que o ART pare de fazer inlining dos métodos em que um módulo precisa dar hook</string>
     <string name="modules_scope_framework">Dá hook no framework do sistema</string>
     <string name="scope_origin_locked">Fixado pelo módulo</string>
@@ -211,10 +202,7 @@
     <string name="home_custom_build">Versão própria — à frente da master</string>
     <string name="language_title">Idioma</string>
     <string name="language_system">Padrão do sistema</string>
-    <string name="language_system_summary">Seguir o idioma configurado no telefone</string>
 
-    <string name="language_help_short">Traduzir</string>
-    <string name="language_help">Ajude a traduzir o Vector</string>
 
     <string name="update_title">Atualização do framework</string>
     <string name="update_channel_canary">Versão canary</string>

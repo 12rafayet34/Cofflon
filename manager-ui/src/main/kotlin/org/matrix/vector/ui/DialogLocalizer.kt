@@ -1,9 +1,7 @@
 package org.matrix.vector.ui
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.Modifier
 
 /**
  * A hook a host installs to re-apply its in-composition language override inside a new window.
@@ -22,32 +20,4 @@ import androidx.compose.ui.Modifier
  */
 val LocalDialogLocalizer = staticCompositionLocalOf<@Composable (@Composable () -> Unit) -> Unit> {
     { content -> content() }
-}
-
-/**
- * Material's dialog, localised through [LocalDialogLocalizer].
- *
- * The shared replacement for each host's own localised-dialog wrapper. Every slot is wrapped so the
- * override lands inside the dialog's window rather than being lost at its boundary.
- */
-@Composable
-fun SharedAlertDialog(
-    onDismissRequest: () -> Unit,
-    confirmButton: @Composable () -> Unit,
-    modifier: Modifier = Modifier,
-    dismissButton: (@Composable () -> Unit)? = null,
-    icon: (@Composable () -> Unit)? = null,
-    title: (@Composable () -> Unit)? = null,
-    text: (@Composable () -> Unit)? = null,
-) {
-    val localize = LocalDialogLocalizer.current
-    AlertDialog(
-        onDismissRequest = onDismissRequest,
-        confirmButton = { localize(confirmButton) },
-        modifier = modifier,
-        dismissButton = dismissButton?.let { { localize(it) } },
-        icon = icon?.let { { localize(it) } },
-        title = title?.let { { localize(it) } },
-        text = text?.let { { localize(it) } },
-    )
 }

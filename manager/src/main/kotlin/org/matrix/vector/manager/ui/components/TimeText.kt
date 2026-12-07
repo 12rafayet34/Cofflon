@@ -6,9 +6,6 @@ import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 import org.matrix.vector.ui.locale.currentLocale
 
-// compactCount for the project footer now lives in the shared lib as org.matrix.vector.ui.compactCount
-// (used by the shared RepoStatsRow); it was lifted out of here so both apps' Home footers share it.
-
 /**
  * The precise moment a commit landed, in the device's locale and 12/24-hour preference.
  *

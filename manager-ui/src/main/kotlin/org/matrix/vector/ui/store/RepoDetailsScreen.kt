@@ -8,6 +8,7 @@ import android.os.Build
 import android.text.format.Formatter
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -43,8 +44,6 @@ import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.PersonOutline
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -58,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -88,6 +88,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.matrix.vector.ui.R
+import org.matrix.vector.ui.components.CouiIconAction
 
 @Composable
 fun RepoDetailsScreen(
@@ -401,11 +402,9 @@ private fun AssetRow(
             StoreSummary(listOfNotNull(size, downloads).joinToString(" / "))
         }
         asset.downloadUrl.webUrl()?.let { url ->
-            IconButton(onClick = {
+            CouiIconAction(Icons.Rounded.Share, shareLabel, CouiTheme.colorScheme.onSurface) {
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, url)
                 context.startActivity(Intent.createChooser(send, shareLabel))
-            }) {
-                Icon(Icons.Rounded.Share, contentDescription = shareLabel, tint = CouiTheme.colorScheme.onSurface)
             }
             val apk = asset.isApk && onInstall != null
             Button(text = stringResource(if (apk) installLabel else R.string.store_attachment),
@@ -486,12 +485,12 @@ private fun String?.webUrl(): String? = this?.takeIf {
 private fun InfoCard(icon: ImageVector, title: String, summary: String?, onClick: (() -> Unit)? = null) {
     TonalCard {
         Item(
-            icon = { Icon(icon, null, tint = CouiTheme.colorScheme.onSurface) },
+            icon = { Image(icon, null, Modifier.size(24.dp), colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurface)) },
             summary = summary?.let { { StoreSummary(it, maxLines = 2) } },
             onClick = onClick,
             trailing = {
-                if (onClick != null) Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
-                    Modifier.size(20.dp), tint = CouiTheme.colorScheme.onSurfaceVariant)
+                if (onClick != null) Image(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null,
+                    Modifier.size(20.dp), colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurfaceVariant))
             },
             title = { Text(text = title, kind = CouiTextKind.ItemTitle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         )

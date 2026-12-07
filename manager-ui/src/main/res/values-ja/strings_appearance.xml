@@ -9,10 +9,4 @@
     <string name="appearance_custom_color">色を選ぶ</string>
     <string name="appearance_amoled">ダークテーマでピュアブラックを使用</string>
     <string name="appearance_amoled_summary">OLED 画面での消費電力を抑えます。</string>
-    <string name="settings_ambience">ヘッダーの表現</string>
-    <string name="ambience_snow">雪</string>
-    <string name="ambience_maze">迷路</string>
-    <string name="ambience_circuit">回路</string>
-    <string name="ambience_matrix">コードの雨</string>
-    <string name="ambience_none">静止</string>
 </resources>

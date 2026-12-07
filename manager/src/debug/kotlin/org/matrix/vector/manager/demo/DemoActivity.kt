@@ -5,7 +5,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,20 +12,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Item
+import com.itos.coui.layout.Scaffold
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
 import kotlinx.coroutines.launch
 import org.matrix.vector.ipc.IManagerService
 import org.matrix.vector.manager.di.ServiceLocator
@@ -133,27 +131,25 @@ private fun ScenarioList(onPick: (DemoScenario) -> Unit) {
             item {
                 Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 8.dp)) {
                     Text(
-                        "Demo states",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
+                        text = "Demo states",
+                        kind = CouiTextKind.ItemTitle,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Device states that cannot be reached without breaking the phone. " +
+                        text = "Device states that cannot be reached without breaking the phone. " +
                             "The scripted answers stop at the binder; everything above it is " +
                             "real. Back returns here.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        kind = CouiTextKind.ItemSummary,
                     )
                 }
-                HorizontalDivider()
+                Divider()
             }
             items(DEMO_SCENARIOS, key = { it.id }) { scenario ->
-                ListItem(
-                    modifier = Modifier.clickable { onPick(scenario) },
-                    supportingContent = { Text(scenario.summary) },
+                Item(
+                    onClick = { onPick(scenario) },
+                    summary = { Text(text = scenario.summary, kind = CouiTextKind.ItemSummary) },
                 ) {
-                    Text(scenario.title)
+                    Text(text = scenario.title, kind = CouiTextKind.ItemTitle)
                 }
             }
         }

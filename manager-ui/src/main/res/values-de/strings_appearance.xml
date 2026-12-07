@@ -9,10 +9,4 @@
     <string name="appearance_custom_color">Farbe wählen</string>
     <string name="appearance_amoled">Reines Schwarz im dunklen Design</string>
     <string name="appearance_amoled_summary">Spart Strom auf OLED-Displays.</string>
-    <string name="settings_ambience">Kopfbereich-Fläche</string>
-    <string name="ambience_snow">Schnee</string>
-    <string name="ambience_maze">Labyrinth</string>
-    <string name="ambience_circuit">Leiterbahnen</string>
-    <string name="ambience_matrix">Coderegen</string>
-    <string name="ambience_none">Ruhig</string>
 </resources>

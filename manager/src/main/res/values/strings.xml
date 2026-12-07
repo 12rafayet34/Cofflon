@@ -159,7 +159,6 @@
     <string name="modules_filter">Filter</string>
     <string name="modules_section_active">Running</string>
     <string name="modules_section_inactive">Not running</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">Running first</string>
     <string name="modules_sort_name">By name</string>
     <string name="modules_sort_recent">Recently updated</string>
@@ -179,12 +178,6 @@
     <string name="web_open_external">Open in browser</string>
 
     <!-- The status header's living surface -->
-    <string name="settings_ambience">Header surface</string>
-    <string name="ambience_snow">Snow</string>
-    <string name="ambience_maze">Maze</string>
-    <string name="ambience_circuit">Circuit</string>
-    <string name="ambience_matrix">Code rain</string>
-    <string name="ambience_none">Still</string>
 
     <!-- Settings: where the panels live. Nothing on Android teaches a long press on a bar. -->
     <string name="settings_navigation">Navigation</string>
@@ -277,8 +270,6 @@
 
     <string name="appearance_color">Colour</string>
     <string name="appearance_custom_color">Pick a colour</string>
-    <string name="modules_expand">Show the full description</string>
-    <string name="modules_collapse">Show less</string>
     <string name="action_optimize_summary">Recompiles the app so ART stops inlining the methods a module needs to hook</string>
     <string name="modules_scope_framework">Hooks the system framework</string>
     <string name="scope_origin_locked">Fixed by the module</string>
@@ -357,10 +348,7 @@
     <string name="home_custom_build">Custom build — ahead of master</string>
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>
-    <string name="language_system_summary">Follow the language your phone is set to</string>
 
-    <string name="language_help_short">Translate</string>
-    <string name="language_help">Help translate Vector</string>
 
     <string name="update_title">Framework update</string>
     <string name="update_channel_canary">Canary build</string>

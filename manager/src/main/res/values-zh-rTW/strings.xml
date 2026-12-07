@@ -85,7 +85,6 @@
     <string name="modules_filter">篩選</string>
     <string name="modules_section_active">執行中</string>
     <string name="modules_section_inactive">未執行</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">執行中優先</string>
     <string name="modules_sort_name">依名稱</string>
     <string name="modules_sort_recent">最近更新</string>
@@ -100,12 +99,6 @@
 
     <string name="web_open_external">在瀏覽器中開啟</string>
 
-    <string name="settings_ambience">頁首動態效果</string>
-    <string name="ambience_snow">雪花</string>
-    <string name="ambience_maze">迷宮</string>
-    <string name="ambience_circuit">電路</string>
-    <string name="ambience_matrix">程式碼雨</string>
-    <string name="ambience_none">靜止</string>
 
     <string name="settings_navigation">導覽</string>
     <string name="settings_floating_nav">懸浮導覽</string>
@@ -169,8 +162,6 @@
 
     <string name="appearance_color">配色</string>
     <string name="appearance_custom_color">自選顏色</string>
-    <string name="modules_expand">顯示完整說明</string>
-    <string name="modules_collapse">收合</string>
     <string name="action_optimize_summary">重新編譯該應用程式，讓 ART 不再內聯模組需要掛鉤的方法</string>
     <string name="modules_scope_framework">掛鉤系統框架</string>
     <string name="scope_origin_locked">由模組固定</string>
@@ -210,10 +201,7 @@
 
     <string name="language_title">語言</string>
     <string name="language_system">跟隨系統</string>
-    <string name="language_system_summary">使用手機設定的語言</string>
 
-    <string name="language_help_short">翻譯</string>
-    <string name="language_help">協助翻譯 Vector</string>
 
     <string name="update_title">框架更新</string>
     <string name="update_channel_canary">Canary 版本</string>

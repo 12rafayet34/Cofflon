@@ -82,7 +82,6 @@
     <string name="modules_filter">필터</string>
     <string name="modules_section_active">실행 중</string>
     <string name="modules_section_inactive">실행 중 아님</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">실행 중인 것부터</string>
     <string name="modules_sort_name">이름순</string>
     <string name="modules_sort_recent">최근 업데이트순</string>
@@ -97,12 +96,6 @@
 
     <string name="web_open_external">브라우저에서 열기</string>
 
-    <string name="settings_ambience">헤더 표현</string>
-    <string name="ambience_snow">눈</string>
-    <string name="ambience_maze">미로</string>
-    <string name="ambience_circuit">회로</string>
-    <string name="ambience_matrix">코드 비</string>
-    <string name="ambience_none">정지</string>
 
     <string name="settings_navigation">탐색</string>
     <string name="settings_floating_nav">플로팅 탐색</string>
@@ -166,8 +159,6 @@
 
     <string name="appearance_color">색</string>
     <string name="appearance_custom_color">색 고르기</string>
-    <string name="modules_expand">설명 전체 보기</string>
-    <string name="modules_collapse">간략히 보기</string>
     <string name="action_optimize_summary">앱을 다시 컴파일해, 모듈이 후킹해야 하는 메서드를 ART가 인라인화하지 않도록 합니다</string>
     <string name="modules_scope_framework">시스템 프레임워크를 후킹함</string>
     <string name="scope_origin_locked">모듈이 고정함</string>
@@ -206,10 +197,7 @@
     <string name="home_custom_build">직접 만든 빌드 — master보다 앞섬</string>
     <string name="language_title">언어</string>
     <string name="language_system">시스템 기본값</string>
-    <string name="language_system_summary">휴대전화에 설정된 언어를 따릅니다</string>
 
-    <string name="language_help_short">번역</string>
-    <string name="language_help">Vector 번역에 참여하기</string>
 
     <string name="update_title">프레임워크 업데이트</string>
     <string name="update_channel_canary">canary 빌드</string>

@@ -82,7 +82,6 @@
     <string name="modules_filter">フィルター</string>
     <string name="modules_section_active">動作中</string>
     <string name="modules_section_inactive">停止中</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">動作中を先に</string>
     <string name="modules_sort_name">名前順</string>
     <string name="modules_sort_recent">最近更新された順</string>
@@ -97,12 +96,6 @@
 
     <string name="web_open_external">ブラウザで表示</string>
 
-    <string name="settings_ambience">ヘッダーの表現</string>
-    <string name="ambience_snow">雪</string>
-    <string name="ambience_maze">迷路</string>
-    <string name="ambience_circuit">回路</string>
-    <string name="ambience_matrix">コードの雨</string>
-    <string name="ambience_none">静止</string>
 
     <string name="settings_navigation">ナビゲーション</string>
     <string name="settings_floating_nav">フローティングナビゲーション</string>
@@ -166,8 +159,6 @@
 
     <string name="appearance_color">色</string>
     <string name="appearance_custom_color">色を選ぶ</string>
-    <string name="modules_expand">説明をすべて表示</string>
-    <string name="modules_collapse">表示を減らす</string>
     <string name="action_optimize_summary">モジュールがフックする必要のあるメソッドを ART がインライン化しないように、アプリを再コンパイルします</string>
     <string name="modules_scope_framework">システムフレームワークをフック</string>
     <string name="scope_origin_locked">モジュールによって固定</string>
@@ -206,10 +197,7 @@
     <string name="home_custom_build">独自ビルド — master より先行</string>
     <string name="language_title">言語</string>
     <string name="language_system">システムの設定に従う</string>
-    <string name="language_system_summary">デバイスで設定されている言語に従います</string>
 
-    <string name="language_help_short">翻訳</string>
-    <string name="language_help">Vector の翻訳に参加</string>
 
     <string name="update_title">フレームワークの更新</string>
     <string name="update_channel_canary">Canary ビルド</string>

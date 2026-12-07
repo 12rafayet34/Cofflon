@@ -87,7 +87,6 @@
     <string name="modules_filter">تصفية</string>
     <string name="modules_section_active">تعمل</string>
     <string name="modules_section_inactive">لا تعمل</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">العاملة أولًا</string>
     <string name="modules_sort_name">حسب الاسم</string>
     <string name="modules_sort_recent">المحدَّثة حديثًا</string>
@@ -102,12 +101,6 @@
 
     <string name="web_open_external">فتح في المتصفح</string>
 
-    <string name="settings_ambience">سطح الترويسة</string>
-    <string name="ambience_snow">ثلج</string>
-    <string name="ambience_maze">متاهة</string>
-    <string name="ambience_circuit">دارة</string>
-    <string name="ambience_matrix">مطر الشيفرة</string>
-    <string name="ambience_none">ساكن</string>
 
     <string name="settings_navigation">التنقّل</string>
     <string name="settings_floating_nav">تنقّل عائم</string>
@@ -171,8 +164,6 @@
 
     <string name="appearance_color">اللون</string>
     <string name="appearance_custom_color">اختر لونًا</string>
-    <string name="modules_expand">عرض الوصف كاملًا</string>
-    <string name="modules_collapse">عرض أقل</string>
     <string name="action_optimize_summary">يعيد ترجمة التطبيق كي يتوقف ART عن تضمين الدوال التي تحتاج الوحدة إلى ربطها</string>
     <string name="modules_scope_framework">يربط إطار النظام</string>
     <string name="scope_origin_locked">ثابت من الوحدة</string>
@@ -231,10 +222,7 @@
     <string name="home_custom_build">إصدار خاص — أحدث من master</string>
     <string name="language_title">اللغة</string>
     <string name="language_system">لغة النظام</string>
-    <string name="language_system_summary">اتّباع اللغة المضبوطة على الهاتف</string>
 
-    <string name="language_help_short">ترجمة</string>
-    <string name="language_help">ساعِد في ترجمة Vector</string>
 
     <string name="update_title">تحديث الإطار</string>
     <string name="update_channel_canary">إصدار canary</string>

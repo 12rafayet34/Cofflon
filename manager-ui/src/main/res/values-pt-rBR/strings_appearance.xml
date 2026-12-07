@@ -9,10 +9,4 @@
     <string name="appearance_custom_color">Escolher uma cor</string>
     <string name="appearance_amoled">Preto puro no tema escuro</string>
     <string name="appearance_amoled_summary">Economiza bateria em telas OLED.</string>
-    <string name="settings_ambience">Superfície do cabeçalho</string>
-    <string name="ambience_snow">Neve</string>
-    <string name="ambience_maze">Labirinto</string>
-    <string name="ambience_circuit">Circuito</string>
-    <string name="ambience_matrix">Chuva de código</string>
-    <string name="ambience_none">Parada</string>
 </resources>

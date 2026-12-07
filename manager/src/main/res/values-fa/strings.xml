@@ -83,7 +83,6 @@
     <string name="modules_filter">پالایه</string>
     <string name="modules_section_active">در حال اجرا</string>
     <string name="modules_section_inactive">متوقف</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">نخست در حال اجرا</string>
     <string name="modules_sort_name">بر پایهٔ نام</string>
     <string name="modules_sort_recent">تازه به‌روز شده</string>
@@ -98,12 +97,6 @@
 
     <string name="web_open_external">باز کردن در مرورگر</string>
 
-    <string name="settings_ambience">سطح سربرگ</string>
-    <string name="ambience_snow">برف</string>
-    <string name="ambience_maze">هزارتو</string>
-    <string name="ambience_circuit">مدار</string>
-    <string name="ambience_matrix">باران کد</string>
-    <string name="ambience_none">ساکن</string>
 
     <string name="settings_navigation">ناوبری</string>
     <string name="settings_floating_nav">ناوبری شناور</string>
@@ -167,8 +160,6 @@
 
     <string name="appearance_color">رنگ</string>
     <string name="appearance_custom_color">یک رنگ برگزینید</string>
-    <string name="modules_expand">نمایش توضیح کامل</string>
-    <string name="modules_collapse">نمایش کمتر</string>
     <string name="action_optimize_summary">برنامه را از نو ترجمه می‌کند تا ART متدهایی را که ماژول باید به آن‌ها قلاب بزند درون‌ریزی نکند</string>
     <string name="modules_scope_framework">به چارچوب سامانه قلاب می‌زند</string>
     <string name="scope_origin_locked">ثابت‌شده از سوی ماژول</string>
@@ -211,10 +202,7 @@
     <string name="home_custom_build">ساخت شخصی — جلوتر از master</string>
     <string name="language_title">زبان</string>
     <string name="language_system">پیش‌فرض سامانه</string>
-    <string name="language_system_summary">هماهنگ با زبانی که روی گوشی تنظیم شده است</string>
 
-    <string name="language_help_short">ترجمه</string>
-    <string name="language_help">در ترجمهٔ Vector کمک کنید</string>
 
     <string name="update_title">به‌روزرسانی چارچوب</string>
     <string name="update_channel_canary">ساخت canary</string>

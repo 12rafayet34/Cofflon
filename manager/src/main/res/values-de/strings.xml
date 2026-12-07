@@ -83,7 +83,6 @@
     <string name="modules_filter">Filtern</string>
     <string name="modules_section_active">Laufend</string>
     <string name="modules_section_inactive">Nicht laufend</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">Laufende zuerst</string>
     <string name="modules_sort_name">Nach Name</string>
     <string name="modules_sort_recent">Zuletzt aktualisiert</string>
@@ -98,12 +97,6 @@
 
     <string name="web_open_external">Im Browser öffnen</string>
 
-    <string name="settings_ambience">Kopfbereich-Fläche</string>
-    <string name="ambience_snow">Schnee</string>
-    <string name="ambience_maze">Labyrinth</string>
-    <string name="ambience_circuit">Leiterbahnen</string>
-    <string name="ambience_matrix">Coderegen</string>
-    <string name="ambience_none">Ruhig</string>
 
     <string name="settings_navigation">Navigation</string>
     <string name="settings_floating_nav">Schwebende Navigation</string>
@@ -167,8 +160,6 @@
 
     <string name="appearance_color">Farbe</string>
     <string name="appearance_custom_color">Farbe wählen</string>
-    <string name="modules_expand">Vollständige Beschreibung anzeigen</string>
-    <string name="modules_collapse">Weniger anzeigen</string>
     <string name="action_optimize_summary">Kompiliert die App neu, damit ART die Methoden nicht mehr wegoptimiert, die ein Modul hooken muss</string>
     <string name="modules_scope_framework">Hookt das System-Framework</string>
     <string name="scope_origin_locked">Vom Modul festgelegt</string>
@@ -211,10 +202,7 @@
     <string name="home_custom_build">Eigener Build — neuer als master</string>
     <string name="language_title">Sprache</string>
     <string name="language_system">Systemstandard</string>
-    <string name="language_system_summary">Der auf dem Telefon eingestellten Sprache folgen</string>
 
-    <string name="language_help_short">Übersetzen</string>
-    <string name="language_help">Vector übersetzen helfen</string>
 
     <string name="update_title">Framework-Update</string>
     <string name="update_channel_canary">Canary-Build</string>

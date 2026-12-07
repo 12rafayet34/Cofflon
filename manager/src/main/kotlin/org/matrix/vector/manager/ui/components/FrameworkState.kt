@@ -1,7 +1,6 @@
 package org.matrix.vector.manager.ui.components
 
 import org.matrix.vector.manager.R
-import org.matrix.vector.ui.StatusTone
 
 /** The four states the framework can be in, plus the moment before we know. */
 enum class FrameworkState {
@@ -20,16 +19,6 @@ enum class FrameworkState {
      */
     Mismatched,
 }
-
-/** How each framework state paints the shared [org.matrix.vector.ui.StatusHeader]. */
-fun FrameworkState.toTone(): StatusTone =
-    when (this) {
-        FrameworkState.Active -> StatusTone.Active
-        FrameworkState.Degraded -> StatusTone.Warning
-        FrameworkState.Inactive,
-        FrameworkState.Mismatched -> StatusTone.Error
-        FrameworkState.Checking -> StatusTone.Neutral
-    }
 
 /** The word the header shows beside the brand for each state. */
 fun FrameworkState.statusWordRes(): Int =

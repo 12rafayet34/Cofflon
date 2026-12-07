@@ -1,6 +1,7 @@
 package org.matrix.vector.ui.store
 
 import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,13 +10,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextOverflow
@@ -29,6 +29,7 @@ import com.itos.coui.text.Text
 import com.itos.coui.theme.CouiTheme
 import com.itos.coui.theme.LocalCouiContentColor
 import com.itos.coui.topappbar.TopAppBarButton
+import org.matrix.vector.ui.components.CouiIconAction
 
 @Composable
 fun TonalCard(
@@ -68,7 +69,7 @@ internal fun StorePill(text: String, accented: Boolean = false, icon: ImageVecto
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) Icon(icon, null, Modifier.size(14.dp), tint = foreground)
+            if (icon != null) Image(icon, null, Modifier.size(14.dp), colorFilter = ColorFilter.tint(foreground))
             Text(text = text, kind = CouiTextKind.ItemSummary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -76,9 +77,12 @@ internal fun StorePill(text: String, accented: Boolean = false, icon: ImageVecto
 
 @Composable
 internal fun StoreToolbarButton(icon: ImageVector, label: String, onClick: () -> Unit) {
-    val content: @Composable () -> Unit = {
-        Icon(icon, contentDescription = label, tint = CouiTheme.colorScheme.onSurface)
+    val tint = CouiTheme.colorScheme.onSurface
+    if (Build.VERSION.SDK_INT >= 34) {
+        TopAppBarButton(onClick = onClick) {
+            Image(icon, label, Modifier.size(24.dp), colorFilter = ColorFilter.tint(tint))
+        }
+    } else {
+        CouiIconAction(icon, label, tint, onClick = onClick)
     }
-    if (Build.VERSION.SDK_INT >= 34) TopAppBarButton(onClick = onClick) { content() }
-    else IconButton(onClick = onClick, content = content)
 }

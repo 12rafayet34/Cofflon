@@ -1,6 +1,7 @@
 package org.matrix.vector.ui.store
 
 import android.text.format.DateUtils
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -235,8 +236,8 @@ private fun StoreRow(entry: StoreEntry, onClick: () -> Unit) {
                 Box(Modifier.padding(vertical = 4.dp)) { TonalCardDivider() }
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     module.stargazerCount?.let {
-                        Icon(Icons.Outlined.FavoriteBorder, stringResource(R.string.store_info_stars),
-                            Modifier.size(14.dp), tint = secondary)
+                        Image(Icons.Outlined.FavoriteBorder, stringResource(R.string.store_info_stars),
+                            Modifier.size(14.dp), colorFilter = ColorFilter.tint(secondary))
                         StoreSummary(it.toString())
                     }
                     Box(Modifier.weight(1f)) {
@@ -249,7 +250,7 @@ private fun StoreRow(entry: StoreEntry, onClick: () -> Unit) {
                         }
                     }
                     if (date != null) {
-                        Icon(Icons.Rounded.Schedule, null, Modifier.size(14.dp), tint = secondary)
+                        Image(Icons.Rounded.Schedule, null, Modifier.size(14.dp), colorFilter = ColorFilter.tint(secondary))
                         StoreSummary(date, maxLines = 1)
                     }
                 }

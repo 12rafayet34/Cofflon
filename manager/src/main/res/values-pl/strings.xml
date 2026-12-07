@@ -153,7 +153,6 @@
     <string name="modules_filter">Filtr</string>
     <string name="modules_section_active">Uruchomione</string>
     <string name="modules_section_inactive">Nieuruchomione</string>
-    <string name="modules_scope_more">+%1$d</string>
     <string name="modules_sort_enabled">Najpierw uruchomione</string>
     <string name="modules_sort_name">Według nazwy</string>
     <string name="modules_sort_recent">Ostatnio zaktualizowane</string>
@@ -171,12 +170,6 @@
     <!-- Built-in web viewer -->
     <string name="web_open_external">Otwórz w przeglądarce</string>
     <!-- The status header's living surface -->
-    <string name="settings_ambience">Powierzchnia nagłówka</string>
-    <string name="ambience_snow">Śnieg</string>
-    <string name="ambience_maze">Labirynt</string>
-    <string name="ambience_circuit">Obwód</string>
-    <string name="ambience_matrix">Deszcz kodu</string>
-    <string name="ambience_none">Nieruchoma</string>
     <!-- Settings: where the panels live. Nothing on Android teaches a long press on a bar. -->
     <string name="settings_navigation">Nawigacja</string>
     <string name="settings_floating_nav">Pływająca nawigacja</string>
@@ -258,8 +251,6 @@
     <string name="retry">Spróbuj ponownie</string>
     <string name="appearance_color">Kolor</string>
     <string name="appearance_custom_color">Wybierz kolor</string>
-    <string name="modules_expand">Pokaż pełny opis</string>
-    <string name="modules_collapse">Pokaż mniej</string>
     <string name="action_optimize_summary">Ponownie kompiluje aplikację, aby ART przestał wbudowywać metody, których moduł potrzebuje do podłączenia</string>
     <string name="modules_scope_framework">Podłącza się do frameworka systemu</string>
     <string name="scope_origin_locked">Ustalone przez moduł</string>
@@ -358,9 +349,6 @@
     <string name="home_custom_build">Niestandardowa kompilacja — nowsza niż główna</string>
     <string name="language_title">Język</string>
     <string name="language_system">Domyślny systemowy</string>
-    <string name="language_system_summary">Używaj języka ustawionego w telefonie</string>
-    <string name="language_help_short">Tłumacz</string>
-    <string name="language_help">Pomóż tłumaczyć Vector</string>
     <string name="update_title">Aktualizacja frameworka</string>
     <string name="update_channel_canary">Kompilacja Canary</string>
     <string name="update_channel_release">Kompilacja stabilna</string>
