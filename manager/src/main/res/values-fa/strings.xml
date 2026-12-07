@@ -9,12 +9,6 @@
     <string name="nav_logs">گزارش‌ها</string>
 
     <string name="panels_done">انجام شد</string>
-    <string name="panels_hide">پنهان کردن %1$s</string>
-    <string name="panels_show">نمایش %1$s</string>
-    <string name="panels_move_earlier">انتقال به جلو</string>
-    <string name="panels_move_later">انتقال به عقب</string>
-    <string name="panels_ball_open">باز کردن ناوبری</string>
-    <string name="panels_ball_close">بستن ناوبری</string>
 
     <string name="status_active">فعال</string>
     <string name="status_degraded">نیازمند توجه</string>
@@ -96,9 +90,6 @@
     <string name="web_open_external">باز کردن در مرورگر</string>
 
 
-    <string name="settings_navigation">ناوبری</string>
-    <string name="settings_floating_nav">ناوبری شناور</string>
-    <string name="settings_floating_nav_summary">نوار را با توپ کوچکی جایگزین می‌کند که می‌توانید هرجا بکشید. برای بادبزنی شدن بخش‌ها آن را نگه دارید، یا برای باز ماندنشان ضربه بزنید.</string>
 
     <string name="settings_open_externally">باز کردن پیوندها در مرورگر</string>
     <string name="settings_open_externally_summary">خاموش: صفحه‌های GitHub درون Vector باز می‌شوند.</string>

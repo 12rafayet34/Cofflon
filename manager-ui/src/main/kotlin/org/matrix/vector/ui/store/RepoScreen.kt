@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import org.matrix.vector.ui.navigation.LocalPanelNavigationHeight
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
@@ -88,6 +89,7 @@ fun RepoScreen(
         list.canScrollBackward || list.canScrollForward
     }
     val density = LocalDensity.current
+    val barHeight = LocalPanelNavigationHeight.current
     LaunchedEffect(query, sort, priorities) { list.requestScrollToItem(0) }
     val firstModule = entries.firstOrNull()?.module?.name
     SideEffect {
@@ -115,11 +117,11 @@ fun RepoScreen(
             }
         },
     ) { padding ->
-        val listInsets = remember(scrollBehavior.state, density, padding) {
+        val listInsets = remember(scrollBehavior.state, density, padding, barHeight) {
             val base = scrollBehavior.state.contentPadding(padding, density)
             object : PaddingValues by base {
                 override fun calculateTopPadding() = base.calculateTopPadding() + 8.dp
-                override fun calculateBottomPadding() = base.calculateBottomPadding() + 16.dp
+                override fun calculateBottomPadding() = base.calculateBottomPadding() + 16.dp + barHeight
             }
         }
         LazyColumn(

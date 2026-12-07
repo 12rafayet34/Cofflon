@@ -120,6 +120,7 @@ import org.matrix.vector.ui.show
 import org.matrix.vector.manager.ui.components.PackageActionResult
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import org.matrix.vector.ui.navigation.LocalPanelNavigationHeight
 
 class ModulesViewModelFactory : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
@@ -253,6 +254,7 @@ fun ModulesScreen(
 
     val pagerState = rememberPagerState(pageCount = { tabs.size })
     val currentPage = pagerState.currentPage.coerceAtMost(tabs.lastIndex.coerceAtLeast(0))
+    val barHeight = LocalPanelNavigationHeight.current
     CouiScaffold(
         modifier = Modifier.windowInsetsPadding(rememberCouiImeInsets()),
         topBar = {
@@ -367,7 +369,7 @@ fun ModulesScreen(
                 val modules = tabs[page].modules
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 20.dp),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 20.dp + barHeight),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (modules.any { it.packageName in upgradable } || updateQueue.total > 0) item(key = "updates") {

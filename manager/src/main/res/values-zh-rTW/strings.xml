@@ -9,12 +9,6 @@
     <string name="nav_logs">日誌</string>
 
     <string name="panels_done">完成</string>
-    <string name="panels_hide">隱藏%1$s</string>
-    <string name="panels_show">顯示%1$s</string>
-    <string name="panels_move_earlier">向前移動</string>
-    <string name="panels_move_later">向後移動</string>
-    <string name="panels_ball_open">開啟導覽</string>
-    <string name="panels_ball_close">關閉導覽</string>
 
     <string name="status_active">已啟用</string>
     <string name="status_degraded">異常</string>
@@ -98,9 +92,6 @@
     <string name="web_open_external">在瀏覽器中開啟</string>
 
 
-    <string name="settings_navigation">導覽</string>
-    <string name="settings_floating_nav">懸浮導覽</string>
-    <string name="settings_floating_nav_summary">用一顆可以拖到任意位置的小球取代導覽列。按住小球會將面板呈扇形展開，輕觸則讓它們保持展開。</string>
 
     <string name="settings_open_externally">以瀏覽器開啟連結</string>
     <string name="settings_open_externally_summary">關閉時：GitHub 頁面在 Vector 內開啟。</string>

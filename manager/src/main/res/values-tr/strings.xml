@@ -9,12 +9,6 @@
     <string name="nav_logs">Günlükler</string>
 
     <string name="panels_done">Bitti</string>
-    <string name="panels_hide">%1$s öğesini gizle</string>
-    <string name="panels_show">%1$s öğesini göster</string>
-    <string name="panels_move_earlier">Öne taşı</string>
-    <string name="panels_move_later">Arkaya taşı</string>
-    <string name="panels_ball_open">Gezinmeyi aç</string>
-    <string name="panels_ball_close">Gezinmeyi kapat</string>
 
     <string name="status_active">Etkin</string>
     <string name="status_degraded">Sorun var</string>
@@ -96,9 +90,6 @@
     <string name="web_open_external">Tarayıcıda aç</string>
 
 
-    <string name="settings_navigation">Gezinme</string>
-    <string name="settings_floating_nav">Yüzen gezinme</string>
-    <string name="settings_floating_nav_summary">Çubuğu, istediğiniz yere sürükleyebileceğiniz küçük bir topla değiştirir. Panelleri yelpaze gibi açmak için basılı tutun, açık kalmaları için dokunun.</string>
 
     <string name="settings_open_externally">Bağlantıları tarayıcıda aç</string>
     <string name="settings_open_externally_summary">Kapalı: GitHub sayfaları Vector içinde açılır.</string>

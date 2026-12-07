@@ -9,12 +9,6 @@
     <string name="nav_logs">ログ</string>
 
     <string name="panels_done">完了</string>
-    <string name="panels_hide">%1$s を非表示</string>
-    <string name="panels_show">%1$s を表示</string>
-    <string name="panels_move_earlier">前へ移動</string>
-    <string name="panels_move_later">後ろへ移動</string>
-    <string name="panels_ball_open">ナビゲーションを開く</string>
-    <string name="panels_ball_close">ナビゲーションを閉じる</string>
 
     <string name="status_active">有効</string>
     <string name="status_degraded">確認が必要です</string>
@@ -95,9 +89,6 @@
     <string name="web_open_external">ブラウザで表示</string>
 
 
-    <string name="settings_navigation">ナビゲーション</string>
-    <string name="settings_floating_nav">フローティングナビゲーション</string>
-    <string name="settings_floating_nav_summary">バーの代わりに、どこへでもドラッグできる小さなボールを表示します。長押しするとパネルが扇状に開き、タップすると開いたままの状態になります。</string>
 
     <string name="settings_open_externally">リンクをブラウザで開く</string>
     <string name="settings_open_externally_summary">オフのとき、GitHub のページは Vector 内で開きます。</string>

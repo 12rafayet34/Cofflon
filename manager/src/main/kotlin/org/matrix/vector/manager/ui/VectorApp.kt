@@ -1,21 +1,24 @@
 package org.matrix.vector.manager.ui
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
+import androidx.compose.foundation.layout.ime
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
@@ -23,6 +26,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.itos.coui.backdrop.couiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
+import com.itos.coui.theme.CouiTheme
 import org.matrix.vector.manager.data.repository.VectorLogSource
 import org.matrix.vector.manager.data.repository.VectorStoreInstallHost
 import org.matrix.vector.manager.di.ServiceLocator
@@ -38,8 +44,6 @@ import org.matrix.vector.manager.ui.navigation.StoreDetail
 import org.matrix.vector.manager.ui.navigation.SystemStatus
 import org.matrix.vector.manager.ui.navigation.TOP_LEVEL_DESTINATIONS
 import org.matrix.vector.manager.ui.navigation.TopLevelRoute
-import org.matrix.vector.manager.ui.navigation.VectorFloatingNavSettings
-import org.matrix.vector.manager.ui.navigation.VectorNavPanelStore
 import org.matrix.vector.manager.ui.navigation.Web
 import org.matrix.vector.manager.ui.screens.canary.CanaryScreen
 import org.matrix.vector.manager.ui.screens.home.CrashTraceScreen
@@ -54,35 +58,20 @@ import org.matrix.vector.manager.ui.screens.web.fetchStoreSubresource
 import org.matrix.vector.manager.ui.screens.web.forWebView
 import org.matrix.vector.ui.logs.LogTraceScreen
 import org.matrix.vector.ui.logs.LogsScreen
-import org.matrix.vector.ui.navigation.FloatingPanelNav
 import org.matrix.vector.ui.navigation.LocalNavigator
+import org.matrix.vector.ui.navigation.LocalPanelNavigationHeight
 import org.matrix.vector.ui.navigation.Navigator
-import org.matrix.vector.ui.navigation.PanelBar
-import org.matrix.vector.ui.navigation.PanelEditDone
+import org.matrix.vector.ui.navigation.PanelNavigationBar
 import org.matrix.vector.ui.navigation.rememberNavigator
 import org.matrix.vector.ui.store.RepoDetailsScreen
 import org.matrix.vector.ui.store.RepoScreen
 
-/**
- * The app shell.
- *
- * [NavigationSuiteScaffold] picks the navigation container from the window size — a bottom bar on a
- * phone, a rail when there is width to spare. That is not decoration: from targetSdk 37 an app may
- * no longer lock itself to portrait or declare itself non-resizable on large screens, so the shell
- * has to work unfolded and in landscape regardless. The scaffold also owns where that container
- * sits, so the destinations below it are laid out beside or above it rather than under it.
- *
- * Which panels that container holds, in which order, is the reader's — see NavPanels — and there is
- * a third arrangement it can take, a ball floating over the content with no container at all. The
- * two are not independent: rearranging the panels needs something to rearrange, so edit mode always
- * puts the container back for as long as it lasts.
- */
 @Composable
 fun VectorApp() {
     val destinations = TOP_LEVEL_DESTINATIONS
     val catalogue = remember { destinations }
     // Reset stacks that can contain removed routes or old project URLs.
-    val navigator = key("vectorx-project-navigation") { rememberNavigator(VectorNavPanelStore, catalogue) }
+    val navigator = key("vectorx-project-navigation") { rememberNavigator(catalogue.first().route) }
     val backStack = navigator.backStack
     if (backStack.lastOrNull() == Settings) {
         LaunchedEffect(backStack) {
@@ -93,7 +82,7 @@ fun VectorApp() {
     if (backStack.firstOrNull() == TopLevelRoute.Logs) {
         LaunchedEffect(backStack) {
             Snapshot.withMutableSnapshot {
-                backStack[0] = TopLevelRoute.Home.takeIf(navigator.panels::isVisible) ?: navigator.panels.start.route
+                backStack[0] = TopLevelRoute.Home
                 backStack.add(1, Logs)
             }
         }
@@ -124,89 +113,39 @@ fun VectorApp() {
     }
 
     CompositionLocalProvider(LocalNavigator provides navigator) {
-        val settings = ServiceLocator.settings
-        val floating by settings.floatingNav.collectAsStateWithLifecycle()
-        val editing = navigator.editingPanels
-        // The container shows only at the root of a panel. On a detail screen none of the items is
-        // the current destination, and a navigation bar highlighting nothing is worse than none.
-        val atRoot = !navigator.canGoBack
-
-        // Driving the scaffold's own state rather than dropping the items: hiding the items alone
-        // leaves the container laid out, so a detail screen — the in-app browser especially —
-        // keeps a dead strip of navigation-bar-sized space at the bottom.
-        val suiteState = rememberNavigationSuiteScaffoldState()
-        LaunchedEffect(atRoot) { if (atRoot) suiteState.show() else suiteState.hide() }
-
-        // Computed rather than left to the scaffold's default, for two reasons: the floating style
-        // forces None, which is what actually removes the container instead of hiding it, and
-        // PanelBar has to be told which axis it is laying items along. Entering edit mode overrules
-        // the floating setting for as long as it lasts — there is nothing to rearrange otherwise.
-        val suiteType =
-            if (floating && !editing) NavigationSuiteType.None
-            else NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfoV2())
-
-        NavigationSuiteScaffold(
-            navigationItems = {
-                // NavigationSuite's `when` over the type has no None branch and no else, so under
-                // None this slot is silently dropped along with the container. Skipping it here
-                // says so out loud rather than leaving a composable that never runs.
-                if (suiteType != NavigationSuiteType.None) {
-                    PanelBar(
-                        panels = navigator.panels,
-                        current = navigator.currentTopLevel,
-                        editing = editing,
-                        suiteType = suiteType,
-                        onSelect = { route -> navigator.switchTo(route) },
-                        onEdit = { navigator.editingPanels = true },
-                        onToggleHidden = { key, hidden -> navigator.setPanelHidden(key, hidden) },
-                        onMove = { from, to -> navigator.movePanel(from, to) },
-                    )
-                }
-            },
-            navigationSuiteType = suiteType,
-            state = suiteState,
-            primaryActionContent = {
-                if (editing) PanelEditDone(onDone = { navigator.editingPanels = false })
-            },
-        ) {
-            Box(Modifier.fillMaxSize()) {
-                NavDisplay(
-                    backStack = navigator.backStack,
-                    onBack = { navigator.back() },
-                    // Naming any decorator replaces NavDisplay's default, which is the
-                    // saveable-state one alone, so it is repeated here; the scene-setup decorator
-                    // NavDisplay applies internally is untouched. The ViewModel one is what this
-                    // list is for: it scopes a ViewModelStore per entry, so opening the scope
-                    // editor for a second module builds a second ViewModel instead of reusing the
-                    // first (they would otherwise share one default key under the activity's
-                    // store).
-                    entryDecorators =
-                        listOf(
+        val density = LocalDensity.current
+        val atRoot = backStack.size == 1 && catalogue.any { it.route == backStack[0] }
+        val showBar = atRoot && WindowInsets.ime.getBottom(density) == 0
+        var barHeightPx by remember(showBar) { mutableIntStateOf(0) }
+        val backdrop = rememberCouiBackdrop()
+        val background = CouiTheme.colorScheme.background
+        val barHeight = if (showBar) with(density) { barHeightPx.toDp() } else 0.dp
+        Box(Modifier.fillMaxSize()) {
+            val backdropModifier = if (showBar) Modifier.couiBackdrop(backdrop) else Modifier
+            Box(Modifier.fillMaxSize().then(backdropModifier).background(background)) {
+                CompositionLocalProvider(LocalPanelNavigationHeight provides barHeight) {
+                    NavDisplay(
+                        backStack = navigator.backStack,
+                        onBack = { navigator.back() },
+                        entryDecorators = listOf(
                             rememberSaveableStateHolderNavEntryDecorator(),
                             rememberViewModelStoreNavEntryDecorator(),
                         ),
-                    entryProvider = entryProvider { registerRoutes(navigator) },
-                )
-                // Last child of the Box so it draws over the destination, and inside the app window
-                // rather than in one of its own: parasitically this app is com.android.shell, which
-                // must never ask for SYSTEM_ALERT_WINDOW. It follows the same rule the container
-                // does — present at the root of a panel, gone on a detail screen that has its own
-                // back affordance.
-                if (floating && !editing && atRoot) {
-                    FloatingPanelNav(
-                        panels = navigator.panels,
+                        entryProvider = entryProvider { registerRoutes(navigator) },
+                    )
+                }
+            }
+            if (showBar) {
+                Box(Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height }) {
+                    PanelNavigationBar(
+                        panels = catalogue,
                         current = navigator.currentTopLevel,
-                        onSelect = { route -> navigator.switchTo(route) },
-                        settings = VectorFloatingNavSettings,
+                        backdrop = backdrop,
+                        onSelect = navigator::switchTo,
                     )
                 }
             }
         }
-
-        // After the scaffold on purpose. Back callbacks are dispatched last-registered-first and
-        // BackHandler registers from an effect, which run in composition order, so this one
-        // outranks the handler NavDisplay installs and edit mode ends before the stack is touched.
-        BackHandler(enabled = editing) { navigator.editingPanels = false }
     }
 }
 
@@ -227,7 +166,6 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
     }
     entry<TopLevelRoute.Settings> {
         SettingsScreen(
-            onRearrangePanels = { navigator.editingPanels = true },
             onOpenCanary = { navigator.go(Canary) },
         )
     }

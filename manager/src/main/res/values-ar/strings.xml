@@ -9,12 +9,6 @@
     <string name="nav_logs">السجلات</string>
 
     <string name="panels_done">تمّ</string>
-    <string name="panels_hide">إخفاء %1$s</string>
-    <string name="panels_show">إظهار %1$s</string>
-    <string name="panels_move_earlier">نقل إلى الأمام</string>
-    <string name="panels_move_later">نقل إلى الخلف</string>
-    <string name="panels_ball_open">فتح التنقّل</string>
-    <string name="panels_ball_close">إغلاق التنقّل</string>
 
     <string name="status_active">نشط</string>
     <string name="status_degraded">يحتاج فحصًا</string>
@@ -100,9 +94,6 @@
     <string name="web_open_external">فتح في المتصفح</string>
 
 
-    <string name="settings_navigation">التنقّل</string>
-    <string name="settings_floating_nav">تنقّل عائم</string>
-    <string name="settings_floating_nav_summary">يستعيض عن الشريط بكرة صغيرة يمكن سحبها إلى أي مكان. المس مطوّلًا لنشر الأقسام، أو انقر لإبقائها مفتوحة.</string>
 
     <string name="settings_open_externally">فتح الروابط في المتصفح</string>
     <string name="settings_open_externally_summary">عند الإيقاف: تُفتح صفحات GitHub داخل Vector.</string>

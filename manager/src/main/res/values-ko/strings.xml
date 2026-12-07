@@ -9,12 +9,6 @@
     <string name="nav_logs">로그</string>
 
     <string name="panels_done">완료</string>
-    <string name="panels_hide">%1$s 숨기기</string>
-    <string name="panels_show">%1$s 표시</string>
-    <string name="panels_move_earlier">앞으로 이동</string>
-    <string name="panels_move_later">뒤로 이동</string>
-    <string name="panels_ball_open">탐색 열기</string>
-    <string name="panels_ball_close">탐색 닫기</string>
 
     <string name="status_active">활성</string>
     <string name="status_degraded">확인 필요</string>
@@ -95,9 +89,6 @@
     <string name="web_open_external">브라우저에서 열기</string>
 
 
-    <string name="settings_navigation">탐색</string>
-    <string name="settings_floating_nav">플로팅 탐색</string>
-    <string name="settings_floating_nav_summary">막대 대신 어디로든 끌 수 있는 작은 공을 띄웁니다. 길게 누르면 패널이 부채꼴로 펼쳐지고, 탭하면 펼친 채로 유지됩니다.</string>
 
     <string name="settings_open_externally">링크를 브라우저에서 열기</string>
     <string name="settings_open_externally_summary">꺼두면 GitHub 페이지가 Vector 안에서 열립니다.</string>

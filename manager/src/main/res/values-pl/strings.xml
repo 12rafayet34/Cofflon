@@ -18,13 +18,7 @@
     <!-- Rearranging the panels, and the ball that can stand in for the bar -->
     <string name="panels_done">Gotowe</string>
     <!-- Example: "Hide Store". The name is one of the four panels above. -->
-    <string name="panels_hide">Ukryj %1$s</string>
-    <string name="panels_show">Pokaż %1$s</string>
     <!-- Spoken actions while rearranging: a drag cannot be made with touch exploration on -->
-    <string name="panels_move_earlier">Przesuń wcześniej</string>
-    <string name="panels_move_later">Przesuń dalej</string>
-    <string name="panels_ball_open">Otwórz nawigację</string>
-    <string name="panels_ball_close">Zamknij nawigację</string>
     <!-- Framework status -->
     <string name="status_active">Aktywny</string>
     <string name="status_degraded">Problemy</string>
@@ -169,9 +163,6 @@
     <string name="web_open_external">Otwórz w przeglądarce</string>
     <!-- The status header's living surface -->
     <!-- Settings: where the panels live. Nothing on Android teaches a long press on a bar. -->
-    <string name="settings_navigation">Nawigacja</string>
-    <string name="settings_floating_nav">Pływająca nawigacja</string>
-    <string name="settings_floating_nav_summary">Zastępuje pasek małą kulką, którą można przeciągnąć w dowolne miejsce. Przytrzymaj ją, aby rozłożyć panele, lub naciśnij, aby pozostały otwarte.</string>
     <!-- Settings: activity feed -->
     <string name="settings_open_externally">Otwieraj linki w przeglądarce</string>
     <string name="settings_open_externally_summary">Wyłączone: strony GitHuba otwierają się wewnątrz Vectora.</string>

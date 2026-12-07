@@ -66,6 +66,7 @@ import org.matrix.vector.manager.ui.theme.availableLocales
 import org.matrix.vector.ui.ColorWheel
 import org.matrix.vector.ui.SharedSnackbarHost
 import org.matrix.vector.ui.locale.nativeName
+import org.matrix.vector.ui.navigation.LocalPanelNavigationHeight
 import org.matrix.vector.ui.net.DohStatus
 import org.matrix.vector.ui.store.StoreChannel
 import org.matrix.vector.ui.store.TonalCard
@@ -75,7 +76,6 @@ import org.matrix.vector.ui.R as UiR
 
 @Composable
 fun SettingsScreen(
-    onRearrangePanels: () -> Unit,
     onOpenCanary: () -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -88,6 +88,7 @@ fun SettingsScreen(
         listState.canScrollBackward || listState.canScrollForward
     }
     val density = LocalDensity.current
+    val barHeight = LocalPanelNavigationHeight.current
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         floatingActionButton = { SharedSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) },
@@ -104,11 +105,11 @@ fun SettingsScreen(
             modifier = Modifier.fillMaxSize().consumeWindowInsets(padding),
             overscrollEffect = rememberCouiOverscrollEffect(),
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            contentPadding = remember(scrollBehavior.state, padding, density) {
+            contentPadding = remember(scrollBehavior.state, padding, density, barHeight) {
                 val base = scrollBehavior.state.contentPadding(padding, density)
                 object : PaddingValues by base {
                     override fun calculateTopPadding() = base.calculateTopPadding() + 8.dp
-                    override fun calculateBottomPadding() = base.calculateBottomPadding() + 16.dp
+                    override fun calculateBottomPadding() = base.calculateBottomPadding() + 16.dp + barHeight
                     override fun calculateLeftPadding(layoutDirection: LayoutDirection) =
                         base.calculateLeftPadding(layoutDirection) + 12.dp
                     override fun calculateRightPadding(layoutDirection: LayoutDirection) =
@@ -160,9 +161,6 @@ fun SettingsScreen(
                         daemon::isForcedLauncherIcons, daemon::setForcedLauncherIcons,
                     )
                 }
-            }
-            item("navigation") {
-                SettingsGroup(R.string.settings_navigation) { NavigationSettings(onRearrangePanels) }
             }
             item("help") {
                 SettingsGroup(R.string.settings_help) {
@@ -283,17 +281,6 @@ private fun LanguageSetting() {
             controller.setAppLocale(it)
         },
     )
-}
-
-@Composable
-private fun NavigationSettings(onRearrangePanels: () -> Unit) {
-    val settings = ServiceLocator.settings
-    val floating by settings.floatingNav.collectAsStateWithLifecycle()
-    SettingSwitch(R.string.settings_floating_nav, floating, settings::setFloatingNav,
-        stringResource(R.string.settings_floating_nav_summary))
-    Divider()
-    SettingAction(UiR.string.settings_rearrange_panels, onRearrangePanels,
-        summary = stringResource(UiR.string.settings_rearrange_panels_summary))
 }
 
 @Composable

@@ -9,12 +9,6 @@
     <string name="nav_logs">Registros</string>
 
     <string name="panels_done">Listo</string>
-    <string name="panels_hide">Ocultar %1$s</string>
-    <string name="panels_show">Mostrar %1$s</string>
-    <string name="panels_move_earlier">Mover antes</string>
-    <string name="panels_move_later">Mover después</string>
-    <string name="panels_ball_open">Abrir la navegación</string>
-    <string name="panels_ball_close">Cerrar la navegación</string>
 
     <string name="status_active">Activo</string>
     <string name="status_degraded">Revisar</string>
@@ -96,9 +90,6 @@
     <string name="web_open_external">Abrir en el navegador</string>
 
 
-    <string name="settings_navigation">Navegación</string>
-    <string name="settings_floating_nav">Navegación flotante</string>
-    <string name="settings_floating_nav_summary">Sustituye la barra por una pequeña bola que puedes arrastrar a donde quieras. Mantenla pulsada para desplegar las secciones, o tócala para dejarlas abiertas.</string>
 
     <string name="settings_open_externally">Abrir los enlaces en un navegador</string>
     <string name="settings_open_externally_summary">Desactivado: las páginas de GitHub se abren dentro de Vector.</string>

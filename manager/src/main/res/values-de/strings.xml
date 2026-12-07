@@ -9,12 +9,6 @@
     <string name="nav_logs">Protokolle</string>
 
     <string name="panels_done">Fertig</string>
-    <string name="panels_hide">%1$s ausblenden</string>
-    <string name="panels_show">%1$s einblenden</string>
-    <string name="panels_move_earlier">Nach vorne verschieben</string>
-    <string name="panels_move_later">Nach hinten verschieben</string>
-    <string name="panels_ball_open">Navigation öffnen</string>
-    <string name="panels_ball_close">Navigation schließen</string>
 
     <string name="status_active">Aktiv</string>
     <string name="status_degraded">Prüfen nötig</string>
@@ -96,9 +90,6 @@
     <string name="web_open_external">Im Browser öffnen</string>
 
 
-    <string name="settings_navigation">Navigation</string>
-    <string name="settings_floating_nav">Schwebende Navigation</string>
-    <string name="settings_floating_nav_summary">Ersetzt die Leiste durch einen kleinen Ball, den du überallhin ziehen kannst. Halte ihn gedrückt, um die Bereiche aufzufächern, oder tippe ihn an, damit sie offen bleiben.</string>
 
     <string name="settings_open_externally">Links im Browser öffnen</string>
     <string name="settings_open_externally_summary">Aus: GitHub-Seiten öffnen sich in Vector.</string>
