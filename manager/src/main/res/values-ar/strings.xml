@@ -45,7 +45,6 @@
     <string name="info_not_injected">غير محقون</string>
     <string name="status_notification">إشعار الحالة</string>
     <string name="status_notification_summary">إشعار دائم يبيّن أن Vector يعمل.</string>
-    <string name="home_test_canary">جرّب Canary</string>
     <string name="home_open_issue">أبلغ عن مشكلة</string>
 
     <string name="home_with_coauthor">%1$s و%2$s</string>
@@ -200,6 +199,8 @@
     </plurals>
     <string name="canary_open_actions">فتح على GitHub</string>
     <string name="canary_none">لم يُنشر أي إصدار canary بعد.</string>
+    <string name="canary_builds_unavailable">تعذّرت قراءة معلومات الإصدارات التجريبية من المستودع.</string>
+    <string name="canary_history_unavailable">تعذّرت قراءة سجل الإيداعات أو المشكلات المغلقة من المستودع.</string>
     <string name="canary_what_title">ما هي نسخة canary</string>
     <string name="canary_what_body">الحالة الراهنة لفرع master، بُنيت وفُحصت بواسطة CI وحدها. تصل الإصلاحات إلى هنا قبل أيام أو أسابيع من وصولها إلى إصدار مستقر.</string>
     <string name="canary_keep_body">يُحتفظ بأحدث %1$d منها، وأي صفحة بناء تنقلك بينها أو تعيدك إلى آخر إصدار مستقر. لا شيء هنا طريق باتجاه واحد.</string>
@@ -224,23 +225,7 @@
     <string name="canary_diverged">تحمل نسختك رقم أحدث نسخة canary لكنها لم تُبنَ منها. ثبّتها لتتأكد مما تختبره.</string>
     <string name="canary_after_release">أنت على إصدار مستقر أحدث من كل نسخ canary هنا. ستُبنى نسخة canary التالية فوقه.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">هل وجدت شيئًا؟</string>
-    <string name="canary_report_body">سوء تصرّف نسخة canary هو تحديدًا سبب تشغيلها — والتبليغ هو ما يحوّله إلى إصلاح. خذ ملف ZIP من نوع Debug إن كنت تتعقّب علة: فهو يسجّل أكثر بكثير، وهو ما يحتاجه أي تبليغ.</string>
     <string name="scope_recommended_only">ما تطلبه الوحدة</string>
-    <string name="report_title">قبل أن تُبلِغ</string>
-    <string name="report_step_canary">جرّب أحدث canary أولًا</string>
-    <string name="report_step_canary_body">قد تكون المشكلة قد أُصلحت، وإصدار التنقيح هو ما يحتاجه المشرفون لمساعدتك. ابقَ على master — إصدارات طلبات السحب غير مستقرة.</string>
-    <string name="report_step_zygisk">لا تستخدم Magisk؟ حدِّث Zygisk</string>
-    <string name="report_step_zygisk_body">ثبّت أحدث تطبيق لـ Zygisk، بإصدار التنقيح إن وُجد.</string>
-    <string name="report_step_logs">أرفِق السجلات</string>
-    <string name="report_step_logs_body">البلاغ بلا سجلات محادثة تبدأ من الصفر. هذا يكتب السجلين في ملف zip يمكنك إرفاقه.</string>
-    <string name="report_step_crashed">إذا انهار Zygisk</string>
-    <string name="report_step_crashed_body">لم يعد بالإمكان طلب ملف zip من الخدمة، لكنها كتبت الملفات على أي حال. يستطيع الروت قراءتها حتى حين يعجز كل شيء آخر.</string>
-    <string name="report_open_tracker">فتح متتبّع المشكلات</string>
-    <string name="report_save_with_root">حفظ مجلد السجلات (يحتاج روت)</string>
-    <string name="report_saved_to">حُفظ في %1$s</string>
-    <string name="report_see_guide">الدليل الكامل في المشكلة</string>
-    <string name="report_root_refused">رُفض الروت. اسمح لـ Vector في مدير الروت لديك ثم أعد المحاولة%1$s</string>
     <string name="home_custom_build">إصدار خاص — أحدث من master</string>
     <string name="language_title">اللغة</string>
     <string name="language_system">لغة النظام</string>
@@ -430,4 +415,17 @@
         <item quantity="many">آخر %1$d شهرًا</item>
         <item quantity="other">آخر %1$d شهر</item>
     </plurals>
+    <string name="status_refresh">تحديث</string>
+    <string name="status_root">تنفيذ الروت</string>
+    <string name="status_root_none">لم يكتشف أي تنفيذ</string>
+    <string name="status_root_multiple">اكتُشف أكثر من تنفيذ</string>
+    <string name="status_dex2oat_inlining">التضمين في dex2oat</string>
+    <string name="status_value_enabled">مفعّل</string>
+    <string name="status_value_disabled">معطّل</string>
+    <string name="crash_share_failed">تعذّرت مشاركة تقرير التعطّل</string>
+    <string name="settings_help">المساعدة</string>
+    <string name="settings_canary">إصدارات Canary التجريبية</string>
+    <string name="update_build_stamp">معرّف البناء</string>
+    <string name="update_catalog_unavailable">سجل الإصدارات غير متاح.</string>
+    <string name="help_framework_disconnected">المدير غير متصل بإطار العمل.</string>
 </resources>

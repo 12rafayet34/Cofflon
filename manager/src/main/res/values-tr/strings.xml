@@ -45,7 +45,6 @@
     <string name="info_not_injected">Enjekte edilmedi</string>
     <string name="status_notification">Durum bildirimi</string>
     <string name="status_notification_summary">Vector\'ün çalıştığını gösteren kalıcı bir bildirim.</string>
-    <string name="home_test_canary">Canary dene</string>
     <string name="home_open_issue">Sorun bildir</string>
 
     <string name="home_with_coauthor">%1$s ve %2$s</string>
@@ -188,6 +187,8 @@
     </plurals>
     <string name="canary_open_actions">GitHub\'da aç</string>
     <string name="canary_none">Henüz yayımlanmış canary sürümü yok.</string>
+    <string name="canary_builds_unavailable">Derleme bilgileri depodan okunamadı.</string>
+    <string name="canary_history_unavailable">İşleme geçmişi veya kapatılan sorunlar depodan okunamadı.</string>
     <string name="canary_what_title">Canary nedir</string>
     <string name="canary_what_body">master dalının şu anki hâli; yalnızca CI tarafından derlenip denetlenir. Düzeltmeler buraya, bir sürüme ulaşmasından günler ya da haftalar önce iner.</string>
     <string name="canary_keep_body">En yeni %1$d tanesi saklanır ve herhangi bir yapı sayfası sizi bunlar arasında ya da son sürüme geri götürür. Burada hiçbir şey tek yönlü değildir.</string>
@@ -204,23 +205,7 @@
     <string name="canary_diverged">Yapınız en yeni canary sürümünün numarasını taşıyor ama ondan derlenmemiş. Ne test ettiğinizden emin olmak için onu kurun.</string>
     <string name="canary_after_release">Buradaki her canary sürümünden yeni bir sürümdesiniz. Sonraki canary bunun üzerine kurulacak.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">Bir şey mi buldunuz?</string>
-    <string name="canary_report_body">Hatalı davranan bir canary, onu çalıştırmanın asıl sebebidir — bildirim, onu bir düzeltmeye dönüştüren şeydir. Bir hatanın peşindeyseniz Debug ZIP dosyasını alın: çok daha fazlasını günlüğe yazar ve bir bildirimin ihtiyacı olan da budur.</string>
     <string name="scope_recommended_only">Modülün istedikleri</string>
-    <string name="report_title">Bildirmeden önce</string>
-    <string name="report_step_canary">Önce en son canary\'yi deneyin</string>
-    <string name="report_step_canary_body">Sorun çoktan giderilmiş olabilir; ayrıca bakımcıların size yardım edebilmesi için hata ayıklama sürümü gerekir. master\'da kalın — pull request derlemeleri kararsızdır.</string>
-    <string name="report_step_zygisk">Magisk kullanmıyor musunuz? Zygisk\'i güncelleyin</string>
-    <string name="report_step_zygisk_body">En son Zygisk uygulamasını, varsa hata ayıklama sürümüyle yükleyin.</string>
-    <string name="report_step_logs">Günlükleri ekleyin</string>
-    <string name="report_step_logs_body">Günlüksüz bir bildirim, baştan başlayan bir konuşmadır. Bu işlem iki günlüğü de ekleyebileceğiniz bir zip dosyasına yazar.</string>
-    <string name="report_step_crashed">Zygisk çöktüyse</string>
-    <string name="report_step_crashed_body">Artık zip\'i art alan sürecinden isteyemezsiniz ama dosyalar yine de yazıldı. Başka hiçbir şey okuyamazken root okuyabilir.</string>
-    <string name="report_open_tracker">Sorun takipçisini aç</string>
-    <string name="report_save_with_root">Günlük klasörünü kaydet (root gerekir)</string>
-    <string name="report_saved_to">%1$s konumuna kaydedildi</string>
-    <string name="report_see_guide">Tam kılavuz sorunda</string>
-    <string name="report_root_refused">Root reddedildi. Root yöneticinizde Vector\'e izin verip yeniden deneyin%1$s</string>
     <string name="home_custom_build">Özel derleme — master\'ın ilerisinde</string>
     <string name="language_title">Dil</string>
     <string name="language_system">Sistem varsayılanı</string>
@@ -402,4 +387,17 @@
         <item quantity="one">Son %1$d ay</item>
         <item quantity="other">Son %1$d ay</item>
     </plurals>
+    <string name="status_refresh">Yenile</string>
+    <string name="status_root">Kök erişimi uygulaması</string>
+    <string name="status_root_none">Algılanmadı</string>
+    <string name="status_root_multiple">Birden fazla algılandı</string>
+    <string name="status_dex2oat_inlining">dex2oat satır içi genişletme</string>
+    <string name="status_value_enabled">Etkin</string>
+    <string name="status_value_disabled">Devre dışı</string>
+    <string name="crash_share_failed">Çökme raporu paylaşılamadı</string>
+    <string name="settings_help">Yardım</string>
+    <string name="settings_canary">Canary derlemeleri</string>
+    <string name="update_build_stamp">Derleme kimliği</string>
+    <string name="update_catalog_unavailable">Sürüm geçmişi kullanılamıyor.</string>
+    <string name="help_framework_disconnected">Yönetici çerçeveye bağlı değil.</string>
 </resources>

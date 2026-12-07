@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.WindowInsets
@@ -70,6 +71,7 @@ private val LargeTopBarContentSpacing = 8.dp
 fun HomeScreen(
     onOpenLogs: () -> Unit,
     onOpenUpdate: (Long) -> Unit,
+    onOpenStatus: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val status by viewModel.status.collectAsStateWithLifecycle()
@@ -108,7 +110,7 @@ fun HomeScreen(
                 }
             },
         ) {
-            item(key = "status") { HomeStatusCard(status) }
+            item(key = "status") { HomeStatusCard(status, onOpenStatus) }
             if (status.issues.isNotEmpty()) {
                 item(key = "warning") { HomeWarningCard(status.issues) }
             }
@@ -131,14 +133,14 @@ fun HomeScreen(
                     }
                 }
             }
-            item(key = "info") { HomeInfoCard(status, viewModel.device) }
+            item(key = "info") { HomeInfoCard(status, viewModel.device) { onOpenUpdate(0) } }
             item(key = "entries") { HomeEntries(onOpenLogs) }
         }
     }
 }
 
 @Composable
-private fun HomeStatusCard(status: FrameworkStatus) {
+private fun HomeStatusCard(status: FrameworkStatus, onOpenStatus: () -> Unit) {
     val colors = CouiTheme.colorScheme
     val active = status.state == FrameworkState.Active
     val foreground = if (active) colors.onAccent else colors.onSurface
@@ -152,6 +154,13 @@ private fun HomeStatusCard(status: FrameworkStatus) {
 
     Group(colors = CouiPageDefaults.themeColors().copy(card = if (active) colors.accent else colors.card)) {
         Item(
+            modifier = Modifier.clickable(
+                interactionSource = null,
+                indication = null,
+                onClickLabel = stringResource(R.string.system_status),
+                role = Role.Button,
+                onClick = onOpenStatus,
+            ),
             contentPadding = PaddingValues(16.dp),
             icon = {
                 Image(
@@ -186,25 +195,37 @@ private fun HomeWarningCard(issues: List<HealthIssue>) {
 }
 
 @Composable
-private fun HomeInfoCard(status: FrameworkStatus, device: DeviceInfo) {
+private fun HomeInfoCard(status: FrameworkStatus, device: DeviceInfo, onOpenUpdate: () -> Unit) {
     val context = LocalContext.current
     val unknown = stringResource(R.string.home_info_unavailable)
     val rows = listOf(
-        stringResource(R.string.info_api_version) to (status.apiVersion?.toString() ?: unknown),
-        stringResource(R.string.info_dex2oat) to (status.dex2oatWrapperState?.let { dex2oatLabel(context, it) } ?: unknown),
-        stringResource(R.string.info_framework_version) to (status.versionLabel ?: unknown),
-        stringResource(R.string.info_manager_package) to context.packageName,
-        stringResource(R.string.info_android) to "${device.androidRelease} (API ${device.sdkInt})",
-        stringResource(R.string.info_device) to device.device,
-        stringResource(R.string.info_abi) to device.abi.ifBlank { unknown },
+        R.string.info_api_version to (status.apiVersion?.toString() ?: unknown),
+        R.string.info_dex2oat to (status.dex2oatWrapperState?.let { dex2oatLabel(context, it) } ?: unknown),
+        R.string.info_framework_version to (status.versionLabel ?: unknown),
+        R.string.info_manager_package to context.packageName,
+        R.string.info_android to "${device.androidRelease} (API ${device.sdkInt})",
+        R.string.info_device to device.device,
+        R.string.info_abi to device.abi.ifBlank { unknown },
     )
 
     Group {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
             rows.forEach { (label, value) ->
-                Column(Modifier.padding(vertical = 6.dp)) {
-                    Text(text = label, kind = CouiTextKind.ItemSummary, color = CouiTheme.colorScheme.onSurfaceVariant)
-                    Text(text = value, kind = CouiTextKind.ItemTitle)
+                val versionRow = label == R.string.info_framework_version
+                Row(
+                    modifier = if (versionRow) Modifier.fillMaxWidth().clickable(
+                        onClickLabel = stringResource(R.string.update_title), role = Role.Button, onClick = onOpenUpdate,
+                    ) else Modifier,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.padding(vertical = 6.dp).then(if (versionRow) Modifier.weight(1f) else Modifier)) {
+                        Text(text = stringResource(label), kind = CouiTextKind.ItemSummary, color = CouiTheme.colorScheme.onSurfaceVariant)
+                        Text(text = value, kind = CouiTextKind.ItemTitle)
+                    }
+                    if (versionRow) {
+                        Image(CouiIcons.Outlined.Next, null, Modifier.size(20.dp),
+                            colorFilter = ColorFilter.tint(CouiTheme.colorScheme.onSurfaceVariant))
+                    }
                 }
             }
         }

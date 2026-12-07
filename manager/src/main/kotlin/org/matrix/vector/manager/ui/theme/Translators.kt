@@ -21,6 +21,3 @@ val TRANSLATORS: Map<String, List<Translator>> =
     mapOf(
         // "de" to listOf(Translator("Your Name", "https://github.com/you")),
     )
-
-/** Where a translation is actually made. */
-const val CROWDIN_URL = "https://crowdin.com/project/lsposed_jingmatrix"

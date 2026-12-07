@@ -45,7 +45,6 @@
     <string name="info_not_injected">No inyectado</string>
     <string name="status_notification">Notificación de estado</string>
     <string name="status_notification_summary">Una notificación permanente que indica que Vector está en marcha.</string>
-    <string name="home_test_canary">Probar canary</string>
     <string name="home_open_issue">Informar de un problema</string>
 
     <string name="home_with_coauthor">%1$s y %2$s</string>
@@ -188,6 +187,8 @@
     </plurals>
     <string name="canary_open_actions">Abrir en GitHub</string>
     <string name="canary_none">Todavía no se ha publicado ninguna compilación canary.</string>
+    <string name="canary_builds_unavailable">No se pudo leer la información de las compilaciones del repositorio.</string>
+    <string name="canary_history_unavailable">No se pudo leer el historial de commits o las incidencias cerradas del repositorio.</string>
     <string name="canary_what_title">Qué es una canary</string>
     <string name="canary_what_body">El estado actual de master, compilado y comprobado solo por la CI. Las correcciones llegan aquí días o semanas antes que a una versión estable.</string>
     <string name="canary_keep_body">Se conservan las %1$d más recientes, y cualquier página de compilación te lleva de una a otra o de vuelta a la última versión. Nada de esto es un camino sin retorno.</string>
@@ -204,23 +205,7 @@
     <string name="canary_diverged">Tu compilación lleva el número de la canary más reciente, pero no se creó a partir de ella. Instálala para saber con certeza qué estás probando.</string>
     <string name="canary_after_release">Estás en una versión más reciente que cualquier canary de aquí. La próxima canary se construirá sobre ella.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">¿Has encontrado algo?</string>
-    <string name="canary_report_body">Que una canary falle es justamente el motivo de usarla: es el informe lo que la convierte en una corrección. Usa el ZIP Debug si persigues un fallo: registra mucho más, y es lo que hace falta para informar.</string>
     <string name="scope_recommended_only">Lo que el módulo pide</string>
-    <string name="report_title">Antes de informar</string>
-    <string name="report_step_canary">Prueba primero la última canary</string>
-    <string name="report_step_canary_body">Puede que ya esté arreglado, y una compilación de depuración es lo que los mantenedores necesitan para ayudarte. Quédate en master: las compilaciones de pull request son inestables.</string>
-    <string name="report_step_zygisk">¿No usas Magisk? Actualiza Zygisk</string>
-    <string name="report_step_zygisk_body">Flashea la última implementación de Zygisk, en su compilación de depuración si existe.</string>
-    <string name="report_step_logs">Adjunta los registros</string>
-    <string name="report_step_logs_body">Un informe sin registros es una conversación que empieza de cero. Esto escribe ambos registros en un zip que puedes adjuntar.</string>
-    <string name="report_step_crashed">Si Zygisk se ha caído</string>
-    <string name="report_step_crashed_body">Ya no se le puede pedir el zip al daemon, pero los archivos sí los escribió. Root puede leerlos aunque no pueda nada más.</string>
-    <string name="report_open_tracker">Abrir el gestor de incidencias</string>
-    <string name="report_save_with_root">Guardar la carpeta de registros (requiere root)</string>
-    <string name="report_saved_to">Guardado en %1$s</string>
-    <string name="report_see_guide">Guía completa en la incidencia</string>
-    <string name="report_root_refused">Root denegado. Autoriza a Vector en tu gestor de root y vuelve a intentarlo%1$s</string>
     <string name="home_custom_build">Compilación propia: por delante de master</string>
     <string name="language_title">Idioma</string>
     <string name="language_system">El del sistema</string>
@@ -402,4 +387,17 @@
         <item quantity="one">Último %1$d mes</item>
         <item quantity="other">Últimos %1$d meses</item>
     </plurals>
+    <string name="status_refresh">Actualizar</string>
+    <string name="status_root">Implementación de root</string>
+    <string name="status_root_none">No se detectó ninguna</string>
+    <string name="status_root_multiple">Se detectaron varias</string>
+    <string name="status_dex2oat_inlining">Inlining de dex2oat</string>
+    <string name="status_value_enabled">Activado</string>
+    <string name="status_value_disabled">Desactivado</string>
+    <string name="crash_share_failed">No se pudo compartir el informe de fallo</string>
+    <string name="settings_help">Ayuda</string>
+    <string name="settings_canary">Compilaciones Canary</string>
+    <string name="update_build_stamp">Identificador de compilación</string>
+    <string name="update_catalog_unavailable">El historial de versiones no está disponible.</string>
+    <string name="help_framework_disconnected">El gestor no está conectado al framework.</string>
 </resources>

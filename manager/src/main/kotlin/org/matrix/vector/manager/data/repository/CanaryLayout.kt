@@ -107,6 +107,9 @@ data class CanaryBoard(
     val items: List<CanaryItem> = emptyList(),
     /** False until the release list has answered; the screen spins rather than saying "none". */
     val loaded: Boolean = false,
+    val buildsUnavailable: Boolean = false,
+    val historyUnavailable: Boolean = false,
+    val refreshing: Boolean = true,
 )
 
 object CanaryLayout {
@@ -133,7 +136,7 @@ object CanaryLayout {
         val overview =
             CanaryOverview(
                 installedVersionCode = installed,
-                commitsAhead = (newest - installed).coerceAtLeast(0).toInt(),
+                commitsAhead = if (installed > 0) (newest - installed).coerceAtLeast(0).toInt() else 0,
                 fixed =
                     if (since == null) emptyList()
                     else closed.filter { it.closedAtEpoch > since },

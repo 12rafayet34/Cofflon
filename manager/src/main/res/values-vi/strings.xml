@@ -45,7 +45,6 @@
     <string name="info_not_injected">Chưa tiêm</string>
     <string name="status_notification">Thông báo trạng thái</string>
     <string name="status_notification_summary">Một thông báo thường trực cho biết Vector đang chạy.</string>
-    <string name="home_test_canary">Thử bản canary</string>
     <string name="home_open_issue">Báo lỗi</string>
 
     <string name="home_with_coauthor">%1$s và %2$s</string>
@@ -185,6 +184,8 @@
     </plurals>
     <string name="canary_open_actions">Mở trên GitHub</string>
     <string name="canary_none">Chưa có bản canary nào được phát hành.</string>
+    <string name="canary_builds_unavailable">Không thể đọc thông tin bản dựng từ kho lưu trữ.</string>
+    <string name="canary_history_unavailable">Không thể đọc lịch sử commit hoặc các vấn đề đã đóng từ kho lưu trữ.</string>
     <string name="canary_what_title">Bản canary là gì</string>
     <string name="canary_what_body">Trạng thái hiện tại của master, được dựng và kiểm tra bởi CI chứ không gì khác. Các bản sửa lỗi đến đây trước hàng ngày hoặc hàng tuần so với một bản phát hành.</string>
     <string name="canary_keep_body">%1$d bản mới nhất được giữ lại, và bất kỳ trang bản dựng nào cũng đưa bạn qua lại giữa chúng hoặc trở về bản phát hành gần nhất. Ở đây không có gì là một chiều.</string>
@@ -199,23 +200,7 @@
     <string name="canary_diverged">Bản dựng của bạn mang số hiệu của bản canary mới nhất nhưng không được dựng từ nó. Hãy cài bản đó để chắc chắn bạn đang thử gì.</string>
     <string name="canary_after_release">Bạn đang dùng một bản phát hành mới hơn mọi bản canary ở đây. Bản canary kế tiếp sẽ được dựng trên nó.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">Phát hiện điều gì chăng?</string>
-    <string name="canary_report_body">Một bản canary trục trặc chính là lý do để chạy nó — báo cáo mới là thứ biến nó thành bản sửa lỗi. Hãy lấy tệp ZIP Debug nếu bạn đang truy một lỗi: nó ghi log nhiều hơn hẳn, và đó là thứ một báo cáo cần.</string>
     <string name="scope_recommended_only">Những gì mô-đun yêu cầu</string>
-    <string name="report_title">Trước khi báo lỗi</string>
-    <string name="report_step_canary">Hãy thử bản canary mới nhất trước</string>
-    <string name="report_step_canary_body">Có thể lỗi đã được sửa rồi, và người bảo trì cần bản gỡ lỗi mới giúp được bạn. Hãy dùng bản từ master — bản dựng của pull request không ổn định.</string>
-    <string name="report_step_zygisk">Không dùng Magisk? Cập nhật Zygisk</string>
-    <string name="report_step_zygisk_body">Nạp bản Zygisk mới nhất, chọn bản gỡ lỗi nếu có.</string>
-    <string name="report_step_logs">Đính kèm nhật ký</string>
-    <string name="report_step_logs_body">Một báo cáo không có nhật ký là cuộc trò chuyện bắt đầu lại từ đầu. Thao tác này ghi cả hai nhật ký vào một tệp zip để bạn đính kèm.</string>
-    <string name="report_step_crashed">Nếu Zygisk đã sập</string>
-    <string name="report_step_crashed_body">Không thể xin tệp zip từ tiến trình nền nữa, nhưng nó vẫn đã ghi các tệp. Quyền root đọc được chúng ngay cả khi không còn cách nào khác.</string>
-    <string name="report_open_tracker">Mở trang theo dõi lỗi</string>
-    <string name="report_save_with_root">Lưu thư mục nhật ký (cần root)</string>
-    <string name="report_saved_to">Đã lưu vào %1$s</string>
-    <string name="report_see_guide">Hướng dẫn đầy đủ ở issue</string>
-    <string name="report_root_refused">Root bị từ chối. Hãy cho phép Vector trong trình quản lý root rồi thử lại%1$s</string>
     <string name="home_custom_build">Bản dựng riêng — mới hơn master</string>
     <string name="language_title">Ngôn ngữ</string>
     <string name="language_system">Theo hệ thống</string>
@@ -395,4 +380,17 @@
     <plurals name="settings_window_months">
         <item quantity="other">%1$d tháng gần nhất</item>
     </plurals>
+    <string name="status_refresh">Làm mới</string>
+    <string name="status_root">Bản triển khai root</string>
+    <string name="status_root_none">Không phát hiện thấy</string>
+    <string name="status_root_multiple">Phát hiện nhiều bản triển khai</string>
+    <string name="status_dex2oat_inlining">Nội tuyến hóa của dex2oat</string>
+    <string name="status_value_enabled">Đã bật</string>
+    <string name="status_value_disabled">Đã tắt</string>
+    <string name="crash_share_failed">Không thể chia sẻ báo cáo sự cố</string>
+    <string name="settings_help">Trợ giúp</string>
+    <string name="settings_canary">Bản dựng Canary</string>
+    <string name="update_build_stamp">Mã định danh bản dựng</string>
+    <string name="update_catalog_unavailable">Không có lịch sử phát hành.</string>
+    <string name="help_framework_disconnected">Trình quản lý chưa kết nối với khung làm việc.</string>
 </resources>

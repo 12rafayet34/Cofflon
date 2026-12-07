@@ -90,7 +90,6 @@
     <string name="force_launcher_icons_summary">Od Androida 10 aplikacja, która ukrywa własną ikonę launchera, otrzymuje z powrotem jedną ikonę, która otwiera stronę informacji o aplikacji. Wyłącz to, aby pozostała ukryta — launcher może się nie zaktualizować do czasu restartu. Nie dotyczy to aplikacji, które nigdy nie miały ikony launchera, w tym większość modułów.</string>
     <!-- Home: the community feed -->
     <!-- Example: "7 commits by 4 people" -->
-    <string name="home_test_canary">Wypróbuj Canary</string>
     <string name="home_open_issue">Zgłoś problem</string>
     <!-- Joins a commit's author with its co-authors, e.g. "Leaf-lsgtky &amp; Qing" -->
     <string name="home_with_coauthor">%1$s i %2$s</string>
@@ -326,6 +325,8 @@
     <!-- Canary builds: choosing which nightly to test, and why it is worth an evening -->
     <string name="canary_open_actions">Otwórz na GitHubie</string>
     <string name="canary_none">Nie opublikowano jeszcze żadnej kompilacji Canary.</string>
+    <string name="canary_builds_unavailable">Nie udało się odczytać informacji o kompilacjach z repozytorium.</string>
+    <string name="canary_history_unavailable">Nie udało się odczytać historii zmian lub zamkniętych zgłoszeń z repozytorium.</string>
     <string name="canary_what_title">Czym jest Canary?</string>
     <string name="canary_what_body">Bieżący stan gałęzi master, zbudowany i sprawdzony wyłącznie przez CI, nic więcej. Poprawki trafiają tutaj dni lub tygodnie przed tym, jak trafią do wydania.</string>
     <!-- %1$d is how many canaries CI keeps -->
@@ -351,23 +352,7 @@
     <string name="canary_after_release">Jesteś na wersji nowszej niż wszystkie Canary tutaj. Kolejne Canary zostanie zbudowane na jej podstawie.</string>
     <!-- The build number, shown in monospace: "canary 3049" -->
     <string name="canary_build">Canary %1$d</string>
-    <string name="canary_report_title">Znalazłeś coś?</string>
-    <string name="canary_report_body">Canary, która zawodzi, to właśnie powód, by ją uruchamiać — dopiero zgłoszenie zmienia to w poprawkę. Jeśli tropisz błąd, weź archiwum Debug: zapisuje znacznie więcej, a tego właśnie wymaga zgłoszenie.</string>
     <string name="scope_recommended_only">To, czego wymaga moduł</string>
-    <string name="report_title">Zanim zgłosisz</string>
-    <string name="report_step_canary">Najpierw wypróbuj najnowsze Canary</string>
-    <string name="report_step_canary_body">Może to być już naprawione, a kompilacja debug jest tym, czego potrzebują opiekunowie, aby ci pomóc. Pozostań na głównej gałęzi — kompilacje żądań zmian są niestabilne.</string>
-    <string name="report_step_zygisk">Nie masz Magiska? Zaktualizuj Zygisk</string>
-    <string name="report_step_zygisk_body">Wgraj najnowszą implementację Zygiska, w jego kompilacji debug, jeśli taka istnieje.</string>
-    <string name="report_step_logs">Dołącz dzienniki</string>
-    <string name="report_step_logs_body">Raport bez dzienników to rozmowa, która zaczyna się od początku. Spowoduje to zapisanie obu dzienników do pliku zip, który możesz dołączyć.</string>
-    <string name="report_step_crashed">Jeśli Zygisk uległ awarii</string>
-    <string name="report_step_crashed_body">Usługa nie może już udostępnić pliku zip na żądanie, ale pliki nadal zostały zapisane. Root może je odczytać, nawet gdy nic innego nie może.</string>
-    <string name="report_open_tracker">Otwórz system zgłaszania problemów</string>
-    <string name="report_save_with_root">Zapisz folder dziennika (wymaga roota)</string>
-    <string name="report_saved_to">Zapisano w %1$s</string>
-    <string name="report_see_guide">Pełny poradnik w zgłoszeniu</string>
-    <string name="report_root_refused">Odmówiono dostępu root. Zezwól Vectorowi na dostęp w swoim menedżerze roota, a następnie spróbuj ponownie%1$s</string>
     <string name="home_custom_build">Niestandardowa kompilacja — nowsza niż główna</string>
     <string name="language_title">Język</string>
     <string name="language_system">Domyślny systemowy</string>
@@ -456,4 +441,17 @@
         <item quantity="many">Ostatnie %1$d miesięcy</item>
         <item quantity="other">Ostatnie %1$d miesięcy</item>
     </plurals>
+    <string name="status_refresh">Odśwież</string>
+    <string name="status_root">Implementacja roota</string>
+    <string name="status_root_none">Nie wykryto</string>
+    <string name="status_root_multiple">Wykryto kilka</string>
+    <string name="status_dex2oat_inlining">Rozwijanie funkcji w dex2oat</string>
+    <string name="status_value_enabled">Włączone</string>
+    <string name="status_value_disabled">Wyłączone</string>
+    <string name="crash_share_failed">Nie udało się udostępnić raportu o awarii</string>
+    <string name="settings_help">Pomoc</string>
+    <string name="settings_canary">Kompilacje Canary</string>
+    <string name="update_build_stamp">Identyfikator kompilacji</string>
+    <string name="update_catalog_unavailable">Historia wydań jest niedostępna.</string>
+    <string name="help_framework_disconnected">Menedżer nie jest połączony z frameworkiem.</string>
 </resources>

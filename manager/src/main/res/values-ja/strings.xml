@@ -45,7 +45,6 @@
     <string name="info_not_injected">注入されていません</string>
     <string name="status_notification">ステータス通知</string>
     <string name="status_notification_summary">Vector が実行中であることを示す常時表示の通知です。</string>
-    <string name="home_test_canary">Canary を試す</string>
     <string name="home_open_issue">問題を報告</string>
 
     <string name="home_with_coauthor">%1$s と %2$s</string>
@@ -185,6 +184,8 @@
     </plurals>
     <string name="canary_open_actions">GitHub で開く</string>
     <string name="canary_none">Canary ビルドはまだ公開されていません。</string>
+    <string name="canary_builds_unavailable">リポジトリからビルド情報を取得できませんでした。</string>
+    <string name="canary_history_unavailable">リポジトリからコミット履歴またはクローズ済みの Issue を取得できませんでした。</string>
     <string name="canary_what_title">Canary とは</string>
     <string name="canary_what_body">CI によるビルドとチェックのみが行われている、現在の master ブランチの状態です。修正は、リリースに反映されるよりも数日あるいは数週間早く、ここにマージされます。</string>
     <string name="canary_keep_body">最新の %1$d 件が保持され、どのビルドページからでもそれらの間を移動したり、直前のリリースに戻ったりすることができます。ここには後戻りできない操作は一切ありません。</string>
@@ -199,23 +200,7 @@
     <string name="canary_diverged">お使いのビルドには最新の Canary 版の番号が付けられていますが、実際にはその Canary 版からビルドされたものではありません。何をテストしているのかを確実に把握するため、その Canary 版をインストールしてください。</string>
     <string name="canary_after_release">現在使用しているリリースは、ここにあるどの Canary 版よりも新しいものです。次回の Canary 版は、このリリースをベースにビルドされます。</string>
     <string name="canary_build">Canary %1$d</string>
-    <string name="canary_report_title">何か見つけましたか？</string>
-    <string name="canary_report_body">Canary 版を運用する最大の意義は、あえて不具合を起こさせることにあります。報告があって初めて、それが修正へとつながるのです。バグを追跡する際はデバッグの ZIP を使用してください。詳細なログが記録されるため、報告に必要な情報が得られます。</string>
     <string name="scope_recommended_only">モジュールが要求したもの</string>
-    <string name="report_title">報告する前に</string>
-    <string name="report_step_canary">まず最新の Canary を試す</string>
-    <string name="report_step_canary_body">すでに修正されている可能性があり、メンテナが問題を調査や支援をするにはデバッグビルドが必要です。master ブランチを使い続けてください (プルリクエストのビルドは不安定なため)。</string>
-    <string name="report_step_zygisk">Magisk 以外をお使いですか？ Zygisk を更新してください</string>
-    <string name="report_step_zygisk_body">最新の Zygisk 実装をフラッシュしてください。デバッグビルドが存在する場合は、それを使用してください。</string>
-    <string name="report_step_logs">ログを添付</string>
-    <string name="report_step_logs_body">ログのないバグレポートは、最初からやり直す会話のようなものです。この処理では、添付可能な ZIP ファイルに両方のログが書き出されます。</string>
-    <string name="report_step_crashed">Zygisk がクラッシュした場合</string>
-    <string name="report_step_crashed_body">もうデーモンに対して ZIP ファイルの作成を要求することはできませんが、ファイル自体は書き出されています。他のどのユーザーもアクセスできない状態であっても、root ユーザーであればそれらのファイルを読み取ることができます。</string>
-    <string name="report_open_tracker">課題トラッカーを開く</string>
-    <string name="report_save_with_root">ログフォルダを保存 (root 権限が必要です)</string>
-    <string name="report_saved_to">%1$s に保存しました</string>
-    <string name="report_see_guide">詳しい手引きは課題に</string>
-    <string name="report_root_refused">root 権限の付与が拒否されました。root 権限マネージャーで Vector を許可してから、もう一度試してください%1$s</string>
     <string name="home_custom_build">独自ビルド — master より先行</string>
     <string name="language_title">言語</string>
     <string name="language_system">システムの設定に従う</string>
@@ -385,4 +370,17 @@
     <plurals name="settings_window_months">
         <item quantity="other">直近 %1$d か月</item>
     </plurals>
+    <string name="status_refresh">更新</string>
+    <string name="status_root">root の実装</string>
+    <string name="status_root_none">検出されませんでした</string>
+    <string name="status_root_multiple">複数検出されました</string>
+    <string name="status_dex2oat_inlining">dex2oat のインライン化</string>
+    <string name="status_value_enabled">有効</string>
+    <string name="status_value_disabled">無効</string>
+    <string name="crash_share_failed">クラッシュレポートを共有できませんでした</string>
+    <string name="settings_help">ヘルプ</string>
+    <string name="settings_canary">Canary ビルド</string>
+    <string name="update_build_stamp">ビルド識別子</string>
+    <string name="update_catalog_unavailable">リリース履歴を利用できません。</string>
+    <string name="help_framework_disconnected">マネージャーはフレームワークに接続されていません。</string>
 </resources>

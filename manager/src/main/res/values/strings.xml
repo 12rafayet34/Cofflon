@@ -97,7 +97,6 @@
     <string name="force_launcher_icons_summary">Since Android 10, an app that hides its own launcher icon gets one back that opens its app info page. Turn this off to let it stay hidden — your launcher may not catch up until it restarts. Apps that never had a launcher icon, including most modules, are unaffected.</string>
     <!-- Home: the community feed -->
     <!-- Example: "7 commits by 4 people" -->
-    <string name="home_test_canary">Try a canary</string>
     <string name="home_open_issue">Report a problem</string>
 
     <!-- Joins a commit's author with its co-authors, e.g. "Leaf-lsgtky &amp; Qing" -->
@@ -329,6 +328,8 @@
     <!-- Canary builds: choosing which nightly to test, and why it is worth an evening -->
     <string name="canary_open_actions">Open on GitHub</string>
     <string name="canary_none">No canary builds published yet.</string>
+    <string name="canary_builds_unavailable">Unable to read build information from the repository.</string>
+    <string name="canary_history_unavailable">Unable to read commit history or closed issues from the repository.</string>
     <string name="canary_what_title">What a canary is</string>
     <string name="canary_what_body">The current state of master, built and checked by CI and nothing else. Fixes land here days or weeks before they reach a release.</string>
     <!-- %1$d is how many canaries CI keeps -->
@@ -350,23 +351,7 @@
     <string name="canary_after_release">You are on a release newer than every canary here. The next canary will be built on top of it.</string>
     <!-- The build number, shown in monospace: "canary 3049" -->
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">Found something?</string>
-    <string name="canary_report_body">A canary that misbehaves is the whole point of running one — a report is what turns it into a fix. Take the Debug zip if you are chasing a bug: it logs far more, and it is what a report needs.</string>
     <string name="scope_recommended_only">What the module asks for</string>
-    <string name="report_title">Before you report</string>
-    <string name="report_step_canary">Try the latest canary first</string>
-    <string name="report_step_canary_body">It may already be fixed, and a debug build is what maintainers need to help you. Stay on master — pull-request builds are unstable.</string>
-    <string name="report_step_zygisk">Not on Magisk? Update Zygisk</string>
-    <string name="report_step_zygisk_body">Flash the latest Zygisk implementation, in its debug build if one exists.</string>
-    <string name="report_step_logs">Attach logs</string>
-    <string name="report_step_logs_body">A report without logs is a conversation that starts over. This writes both logs to a zip you can attach.</string>
-    <string name="report_step_crashed">If Zygisk crashed</string>
-    <string name="report_step_crashed_body">The daemon can no longer be asked for the zip, but it still wrote the files. Root can read them even when nothing else can.</string>
-    <string name="report_open_tracker">Open the issue tracker</string>
-    <string name="report_save_with_root">Save the log folder (needs root)</string>
-    <string name="report_saved_to">Saved to %1$s</string>
-    <string name="report_see_guide">Full guide in issue</string>
-    <string name="report_root_refused">Root refused. Allow Vector in your root manager, then try again%1$s</string>
     <string name="home_custom_build">Custom build — ahead of master</string>
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>
@@ -449,4 +434,17 @@
         <item quantity="one">Last %1$d month</item>
         <item quantity="other">Last %1$d months</item>
     </plurals>
+    <string name="status_refresh">Refresh</string>
+    <string name="status_root">Root implementation</string>
+    <string name="status_root_none">None detected</string>
+    <string name="status_root_multiple">Multiple detected</string>
+    <string name="status_dex2oat_inlining">Dex2oat inlining</string>
+    <string name="status_value_enabled">Enabled</string>
+    <string name="status_value_disabled">Disabled</string>
+    <string name="crash_share_failed">Could not share the crash report</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_canary">Canary builds</string>
+    <string name="update_build_stamp">Build stamp</string>
+    <string name="update_catalog_unavailable">Release history is unavailable.</string>
+    <string name="help_framework_disconnected">The manager is not connected to the framework.</string>
 </resources>

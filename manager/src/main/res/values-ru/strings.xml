@@ -41,7 +41,6 @@
     <string name="info_not_injected">Не внедрён</string>
     <string name="status_notification">Уведомление о состоянии</string>
     <string name="status_notification_summary">Постоянное уведомление о том, что Vector работает.</string>
-    <string name="home_test_canary">Попробовать canary</string>
     <string name="home_open_issue">Сообщить о проблеме</string>
     <string name="home_with_coauthor">%1$s и %2$s</string>
     <string name="home_with_coauthors">%1$s и ещё %2$d</string>
@@ -176,6 +175,8 @@
     </plurals>
     <string name="canary_open_actions">Открыть на GitHub</string>
     <string name="canary_none">Canary-сборки пока не публиковались.</string>
+    <string name="canary_builds_unavailable">Не удалось получить сведения о сборках из репозитория.</string>
+    <string name="canary_history_unavailable">Не удалось получить историю коммитов или закрытые задачи из репозитория.</string>
     <string name="canary_what_title">Что такое canary</string>
     <string name="canary_what_body">Текущее состояние master, собранное и проверенное только CI. Исправления попадают сюда за дни или недели до того, как дойдут до релиза.</string>
     <string name="canary_keep_body">Хранятся %1$d самых свежих, и с любой страницы сборки можно перейти между ними или вернуться к последнему релизу. Здесь нет пути в один конец.</string>
@@ -196,23 +197,7 @@
     <string name="canary_diverged">Ваша сборка носит номер свежайшей canary, но собрана не из неё. Установите её, чтобы точно знать, что вы тестируете.</string>
     <string name="canary_after_release">У вас релиз новее всех canary в этом списке. Следующая canary будет собрана поверх него.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">Что-то нашли?</string>
-    <string name="canary_report_body">Сбой в canary — именно то, ради чего её и запускают: отчёт превращает его в исправление. Если вы ищете ошибку, берите Debug-архив: он пишет намного больше, и это как раз то, что нужно для отчёта.</string>
     <string name="scope_recommended_only">То, что просит модуль</string>
-    <string name="report_title">Прежде чем сообщать</string>
-    <string name="report_step_canary">Сначала попробуйте свежую canary-сборку</string>
-    <string name="report_step_canary_body">Возможно, это уже исправлено, а сопровождающим для помощи нужна отладочная сборка. Берите сборки из master — сборки из pull request нестабильны.</string>
-    <string name="report_step_zygisk">Не Magisk? Обновите Zygisk</string>
-    <string name="report_step_zygisk_body">Прошейте свежую реализацию Zygisk, по возможности отладочную.</string>
-    <string name="report_step_logs">Приложите журналы</string>
-    <string name="report_step_logs_body">Отчёт без журналов — это разговор с начала. Здесь оба журнала записываются в zip, который можно приложить.</string>
-    <string name="report_step_crashed">Если Zygisk упал</string>
-    <string name="report_step_crashed_body">Запросить zip у службы уже нельзя, но файлы она записала. Прочитать их может только root.</string>
-    <string name="report_open_tracker">Открыть трекер задач</string>
-    <string name="report_save_with_root">Сохранить папку журналов (нужен root)</string>
-    <string name="report_saved_to">Сохранено в %1$s</string>
-    <string name="report_see_guide">Полное руководство в issue</string>
-    <string name="report_root_refused">В root отказано. Разрешите Vector в вашем root-менеджере и повторите%1$s</string>
     <string name="home_custom_build">Своя сборка — новее master</string>
 
     <string name="language_title">Язык</string>
@@ -399,4 +384,17 @@
         <item quantity="many">Последние %1$d месяцев</item>
         <item quantity="other">Последние %1$d месяцев</item>
     </plurals>
+    <string name="status_refresh">Обновить</string>
+    <string name="status_root">Реализация root</string>
+    <string name="status_root_none">Не обнаружена</string>
+    <string name="status_root_multiple">Обнаружено несколько</string>
+    <string name="status_dex2oat_inlining">Встраивание методов dex2oat</string>
+    <string name="status_value_enabled">Включено</string>
+    <string name="status_value_disabled">Отключено</string>
+    <string name="crash_share_failed">Не удалось поделиться отчётом о сбое</string>
+    <string name="settings_help">Помощь</string>
+    <string name="settings_canary">Сборки Canary</string>
+    <string name="update_build_stamp">Идентификатор сборки</string>
+    <string name="update_catalog_unavailable">История выпусков недоступна.</string>
+    <string name="help_framework_disconnected">Менеджер не подключён к фреймворку.</string>
 </resources>

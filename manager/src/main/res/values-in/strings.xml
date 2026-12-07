@@ -49,7 +49,6 @@
     <string name="info_not_injected">Tidak terinjeksi</string>
     <string name="status_notification">Notifikasi status</string>
     <string name="status_notification_summary">Notifikasi permanen yang menandakan Vector sedang berjalan.</string>
-    <string name="home_test_canary">Coba canary</string>
     <string name="home_open_issue">Laporkan masalah</string>
 
     <string name="home_with_coauthor">%1$s &amp; %2$s</string>
@@ -189,6 +188,8 @@
     </plurals>
     <string name="canary_open_actions">Buka di GitHub</string>
     <string name="canary_none">Belum ada build canary yang diterbitkan.</string>
+    <string name="canary_builds_unavailable">Informasi build tidak dapat dibaca dari repositori.</string>
+    <string name="canary_history_unavailable">Riwayat commit atau isu yang ditutup tidak dapat dibaca dari repositori.</string>
     <string name="canary_what_title">Apa itu canary</string>
     <string name="canary_what_body">Kondisi master saat ini, dibangun dan diperiksa oleh CI dan tidak lebih. Perbaikan tiba di sini berhari-hari atau berminggu-minggu sebelum sampai ke rilis.</string>
     <string name="canary_keep_body">%1$d terbaru disimpan, dan halaman build mana pun bisa memindahkan Anda di antaranya atau kembali ke rilis terakhir. Tidak ada yang searah di sini.</string>
@@ -203,23 +204,7 @@
     <string name="canary_diverged">Build Anda membawa nomor canary terbaru tetapi tidak dibangun darinya. Pasang canary itu agar yakin apa yang Anda uji.</string>
     <string name="canary_after_release">Anda memakai rilis yang lebih baru daripada semua canary di sini. Canary berikutnya akan dibangun di atasnya.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">Menemukan sesuatu?</string>
-    <string name="canary_report_body">Canary yang bermasalah justru itulah gunanya dijalankan — laporanlah yang mengubahnya menjadi perbaikan. Ambil ZIP Debug jika Anda sedang memburu bug: log-nya jauh lebih banyak, dan itulah yang dibutuhkan sebuah laporan.</string>
     <string name="scope_recommended_only">Yang diminta modul</string>
-    <string name="report_title">Sebelum melapor</string>
-    <string name="report_step_canary">Coba dulu canary terbaru</string>
-    <string name="report_step_canary_body">Mungkin sudah diperbaiki, dan build debug adalah yang dibutuhkan pemelihara untuk membantu Anda. Tetap di master — build dari pull request tidak stabil.</string>
-    <string name="report_step_zygisk">Tidak memakai Magisk? Perbarui Zygisk</string>
-    <string name="report_step_zygisk_body">Pasang implementasi Zygisk terbaru, dalam build debug bila ada.</string>
-    <string name="report_step_logs">Lampirkan log</string>
-    <string name="report_step_logs_body">Laporan tanpa log adalah percakapan yang dimulai dari awal lagi. Ini menulis kedua log ke sebuah zip yang bisa Anda lampirkan.</string>
-    <string name="report_step_crashed">Jika Zygisk mogok</string>
-    <string name="report_step_crashed_body">Zip tidak bisa lagi diminta ke daemon, tetapi berkasnya sudah terlanjur ditulis. Root bisa membacanya bahkan ketika tidak ada cara lain.</string>
-    <string name="report_open_tracker">Buka pelacak masalah</string>
-    <string name="report_save_with_root">Simpan folder log (perlu root)</string>
-    <string name="report_saved_to">Disimpan ke %1$s</string>
-    <string name="report_see_guide">Panduan lengkap ada di isu</string>
-    <string name="report_root_refused">Root ditolak. Izinkan Vector di pengelola root Anda, lalu coba lagi%1$s</string>
     <string name="home_custom_build">Build sendiri — lebih maju dari master</string>
     <string name="language_title">Bahasa</string>
     <string name="language_system">Bawaan sistem</string>
@@ -399,4 +384,17 @@
     <plurals name="settings_window_months">
         <item quantity="other">%1$d bulan terakhir</item>
     </plurals>
+    <string name="status_refresh">Segarkan</string>
+    <string name="status_root">Implementasi root</string>
+    <string name="status_root_none">Tidak ada yang terdeteksi</string>
+    <string name="status_root_multiple">Beberapa terdeteksi</string>
+    <string name="status_dex2oat_inlining">Penyisipan kode dex2oat</string>
+    <string name="status_value_enabled">Aktif</string>
+    <string name="status_value_disabled">Nonaktif</string>
+    <string name="crash_share_failed">Laporan crash tidak dapat dibagikan</string>
+    <string name="settings_help">Bantuan</string>
+    <string name="settings_canary">Versi Canary</string>
+    <string name="update_build_stamp">Pengenal kompilasi</string>
+    <string name="update_catalog_unavailable">Riwayat rilis tidak tersedia.</string>
+    <string name="help_framework_disconnected">Pengelola tidak terhubung ke kerangka kerja.</string>
 </resources>

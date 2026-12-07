@@ -45,7 +45,6 @@
     <string name="info_not_injected">Non iniettato</string>
     <string name="status_notification">Notifica di stato</string>
     <string name="status_notification_summary">Una notifica permanente che indica che Vector è in esecuzione.</string>
-    <string name="home_test_canary">Prova canary</string>
     <string name="home_open_issue">Segnala un problema</string>
 
     <string name="home_with_coauthor">%1$s e %2$s</string>
@@ -188,6 +187,8 @@
     </plurals>
     <string name="canary_open_actions">Apri su GitHub</string>
     <string name="canary_none">Nessuna build canary pubblicata finora.</string>
+    <string name="canary_builds_unavailable">Impossibile leggere le informazioni sulle build dal repository.</string>
+    <string name="canary_history_unavailable">Impossibile leggere la cronologia dei commit o le segnalazioni chiuse dal repository.</string>
     <string name="canary_what_title">Che cos\'è una canary</string>
     <string name="canary_what_body">Lo stato attuale di master, compilato e verificato dalla CI e da nient\'altro. Le correzioni arrivano qui giorni o settimane prima di raggiungere una versione stabile.</string>
     <string name="canary_keep_body">Vengono conservate le %1$d più recenti, e qualsiasi pagina di build ti sposta tra loro o ti riporta all\'ultima versione. Qui nulla è a senso unico.</string>
@@ -204,23 +205,7 @@
     <string name="canary_diverged">La tua build porta il numero della canary più recente ma non deriva da essa. Installala per sapere con certezza cosa stai provando.</string>
     <string name="canary_after_release">Sei su una versione più recente di ogni canary elencata qui. La prossima canary sarà costruita su di essa.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">Hai trovato qualcosa?</string>
-    <string name="canary_report_body">Una canary che si comporta male è esattamente il motivo per cui la si usa: è la segnalazione a trasformarla in una correzione. Prendi lo ZIP Debug se stai cercando un bug: registra molto di più, ed è ciò che serve per una segnalazione.</string>
     <string name="scope_recommended_only">Quello che chiede il modulo</string>
-    <string name="report_title">Prima di segnalare</string>
-    <string name="report_step_canary">Prova prima l\'ultima canary</string>
-    <string name="report_step_canary_body">Potrebbe essere già risolto, e una build di debug è quello che serve ai manutentori per aiutarti. Resta su master — le build delle pull request sono instabili.</string>
-    <string name="report_step_zygisk">Non usi Magisk? Aggiorna Zygisk</string>
-    <string name="report_step_zygisk_body">Installa l\'ultima implementazione di Zygisk, nella build di debug se ne esiste una.</string>
-    <string name="report_step_logs">Allega i log</string>
-    <string name="report_step_logs_body">Una segnalazione senza log è una conversazione che ricomincia da capo. Questo scrive entrambi i log in uno zip che puoi allegare.</string>
-    <string name="report_step_crashed">Se Zygisk è andato in crash</string>
-    <string name="report_step_crashed_body">Non si può più chiedere lo zip al daemon, ma i file li ha scritti comunque. Root riesce a leggerli anche quando non ci riesce nient\'altro.</string>
-    <string name="report_open_tracker">Apri il tracker dei problemi</string>
-    <string name="report_save_with_root">Salva la cartella dei log (serve root)</string>
-    <string name="report_saved_to">Salvato in %1$s</string>
-    <string name="report_see_guide">Guida completa nella issue</string>
-    <string name="report_root_refused">Root negato. Autorizza Vector nel tuo gestore root, poi riprova%1$s</string>
     <string name="home_custom_build">Build personalizzata — avanti rispetto a master</string>
     <string name="language_title">Lingua</string>
     <string name="language_system">Predefinita di sistema</string>
@@ -402,4 +387,17 @@
         <item quantity="one">Ultimo %1$d mese</item>
         <item quantity="other">Ultimi %1$d mesi</item>
     </plurals>
+    <string name="status_refresh">Aggiorna</string>
+    <string name="status_root">Implementazione root</string>
+    <string name="status_root_none">Nessuna rilevata</string>
+    <string name="status_root_multiple">Più implementazioni rilevate</string>
+    <string name="status_dex2oat_inlining">Inlining di dex2oat</string>
+    <string name="status_value_enabled">Attivato</string>
+    <string name="status_value_disabled">Disattivato</string>
+    <string name="crash_share_failed">Impossibile condividere il rapporto di arresto anomalo</string>
+    <string name="settings_help">Guida</string>
+    <string name="settings_canary">Versioni Canary</string>
+    <string name="update_build_stamp">Identificativo della build</string>
+    <string name="update_catalog_unavailable">La cronologia delle versioni non è disponibile.</string>
+    <string name="help_framework_disconnected">Il gestore non è connesso al framework.</string>
 </resources>

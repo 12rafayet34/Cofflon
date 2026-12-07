@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
@@ -37,7 +38,6 @@ import org.matrix.vector.manager.ui.navigation.StoreDetail
 import org.matrix.vector.manager.ui.navigation.SystemStatus
 import org.matrix.vector.manager.ui.navigation.TOP_LEVEL_DESTINATIONS
 import org.matrix.vector.manager.ui.navigation.TopLevelRoute
-import org.matrix.vector.manager.ui.navigation.Troubleshoot
 import org.matrix.vector.manager.ui.navigation.VectorFloatingNavSettings
 import org.matrix.vector.manager.ui.navigation.VectorNavPanelStore
 import org.matrix.vector.manager.ui.navigation.Web
@@ -47,7 +47,6 @@ import org.matrix.vector.manager.ui.screens.home.HomeScreen
 import org.matrix.vector.manager.ui.screens.home.SystemStatusScreen
 import org.matrix.vector.manager.ui.screens.modules.ModulesScreen
 import org.matrix.vector.manager.ui.screens.modules.ScopeScreen
-import org.matrix.vector.manager.ui.screens.report.TroubleshootScreen
 import org.matrix.vector.manager.ui.screens.settings.SettingsScreen
 import org.matrix.vector.manager.ui.screens.update.FrameworkUpdateScreen
 import org.matrix.vector.manager.ui.screens.web.WebScreen
@@ -82,7 +81,8 @@ import org.matrix.vector.ui.store.RepoScreen
 fun VectorApp() {
     val destinations = TOP_LEVEL_DESTINATIONS
     val catalogue = remember { destinations }
-    val navigator = rememberNavigator(VectorNavPanelStore, catalogue)
+    // Reset stacks that can contain removed routes or old project URLs.
+    val navigator = key("vectorx-project-navigation") { rememberNavigator(VectorNavPanelStore, catalogue) }
     val backStack = navigator.backStack
     if (backStack.lastOrNull() == Settings) {
         LaunchedEffect(backStack) {
@@ -222,10 +222,14 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
         HomeScreen(
             onOpenLogs = { navigator.go(Logs) },
             onOpenUpdate = { versionCode -> navigator.go(FrameworkUpdate(versionCode)) },
+            onOpenStatus = { navigator.go(SystemStatus) },
         )
     }
     entry<TopLevelRoute.Settings> {
-        SettingsScreen(onRearrangePanels = { navigator.editingPanels = true })
+        SettingsScreen(
+            onRearrangePanels = { navigator.editingPanels = true },
+            onOpenCanary = { navigator.go(Canary) },
+        )
     }
     entry<TopLevelRoute.Modules> {
         ModulesScreen(
@@ -278,19 +282,12 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
     entry<LogTrace> { route ->
         LogTraceScreen(text = route.text, onNavigateBack = { navigator.back() })
     }
-    entry<Troubleshoot> {
-        TroubleshootScreen(
-            onNavigateBack = { navigator.back() },
-            onOpenUrl = { url -> navigator.go(Web(url)) },
-            onOpenCanary = { navigator.go(Canary) },
-        )
-    }
     entry<Canary> {
         CanaryScreen(
             onNavigateBack = { navigator.back() },
             onOpenUrl = { url -> navigator.go(Web(url)) },
             onInstall = { versionCode -> navigator.go(FrameworkUpdate(versionCode)) },
-            onOpenReport = { navigator.go(Troubleshoot) },
+            onOpenUpdates = { navigator.go(FrameworkUpdate()) },
         )
     }
     entry<FrameworkUpdate> { route ->

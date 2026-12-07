@@ -79,9 +79,6 @@ sealed interface TopLevelRoute : Route {
 /** CI builds, as prereleases anyone can download. */
 @Serializable data object Canary : Route
 
-/** What to try, and what to bring, before opening an issue. */
-@Serializable data object Troubleshoot : Route
-
 /**
  * What is in a build, and the installer's output while it is flashed.
  *

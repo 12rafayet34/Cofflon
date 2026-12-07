@@ -1,582 +1,374 @@
 package org.matrix.vector.manager.ui.screens.update
 
-import org.matrix.vector.ui.R as UiR
-import org.matrix.vector.manager.data.repository.FrameworkUpdateState
-import org.matrix.vector.manager.data.repository.divergesFrom
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import org.matrix.vector.ui.locale.currentLocale
-import org.matrix.vector.manager.data.repository.ReleaseDirection
-import org.matrix.vector.manager.data.github.FrameworkRelease
-import org.matrix.vector.manager.data.github.GitHubRepository
-import java.util.Date
-import java.text.DateFormat
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import org.matrix.vector.manager.data.github.ZipVariant
-import org.matrix.vector.manager.data.github.CanaryArtifact
-import org.matrix.vector.ui.update.VariantPicker
-import org.matrix.vector.ui.update.VariantChoice
-import org.matrix.vector.ui.update.VersionHistoryItem
-import org.matrix.vector.ui.update.VersionHistorySheet
-import org.matrix.vector.ui.update.VersionStatus
-import org.matrix.vector.ui.update.formatSize
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.SystemUpdateAlt
-import androidx.compose.material3.Button
+import androidx.compose.material.icons.rounded.RadioButtonChecked
+import androidx.compose.material.icons.rounded.RadioButtonUnchecked
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.layout.Divider
+import com.itos.coui.layout.Item
+import com.itos.coui.layout.Scaffold
+import com.itos.coui.sheet.BottomSheet
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
+import com.itos.coui.theme.CouiTheme
+import com.itos.coui.theme.LocalCouiTextStyle
+import com.itos.coui.topappbar.LargeTopAppBar
+import java.text.DateFormat
+import java.util.Date
 import kotlinx.coroutines.launch
 import org.matrix.vector.ipc.IFrameworkInstallReceiver
 import org.matrix.vector.manager.R
+import org.matrix.vector.manager.data.github.CanaryArtifact
+import org.matrix.vector.manager.data.github.FrameworkRelease
+import org.matrix.vector.manager.data.github.GitHubRepository
+import org.matrix.vector.manager.data.github.ZipVariant
+import org.matrix.vector.manager.data.repository.CatalogStatus
 import org.matrix.vector.manager.data.repository.FlashStep
-import org.matrix.vector.ui.store.StoreHtmlPane
-import org.matrix.vector.ui.store.releaseMarkdownToHtml
+import org.matrix.vector.manager.data.repository.FrameworkUpdateState
+import org.matrix.vector.manager.data.repository.ReleaseDirection
+import org.matrix.vector.manager.data.repository.divergesFrom
 import org.matrix.vector.manager.di.ServiceLocator
+import org.matrix.vector.manager.ui.screens.home.DiagnosticAction
 import org.matrix.vector.manager.ui.screens.web.fetchStoreSubresource
 import org.matrix.vector.manager.ui.screens.web.forWebView
+import org.matrix.vector.ui.R as UiR
+import org.matrix.vector.ui.locale.currentLocale
+import org.matrix.vector.ui.store.StoreHtmlPane
+import org.matrix.vector.ui.store.TonalCard
+import org.matrix.vector.ui.store.releaseMarkdownToHtml
 import org.matrix.vector.ui.theme.LogLine
+import org.matrix.vector.ui.update.formatSize
 
-/**
- * What is in the update, and what happened when it was installed.
- *
- * One screen for both because they are one act with a pause in it: the reader is deciding whether
- * to flash, and then watching the flash. Splitting them would mean navigating away from the notes
- * at the moment they become most relevant — when the installer complains about something.
- *
- * The output pane is the same monospace treatment the Logs panel uses, because it is the same kind
- * of thing and a reader who has seen one should recognise the other.
- */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FrameworkUpdateScreen(
-    /** The build to open on, when the caller had one in mind. Null means the screen's own choice. */
     openOnVersionCode: Long? = null,
     onNavigateBack: () -> Unit,
     onOpenUrl: (String) -> Unit,
-    viewModel: FrameworkUpdateViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    viewModel: FrameworkUpdateViewModel = viewModel(),
 ) {
-    // Before the list has loaded, which is the point: the pin is a number, and it is resolved
-    // against the catalogue whenever that arrives.
     LaunchedEffect(openOnVersionCode) { openOnVersionCode?.let(viewModel::select) }
     val update by viewModel.update.collectAsStateWithLifecycle()
     val flash by viewModel.flash.collectAsStateWithLifecycle()
     val lines by viewModel.lines.collectAsStateWithLifecycle()
     val chosenZip by viewModel.chosenZip.collectAsStateWithLifecycle()
     val root by viewModel.root.collectAsStateWithLifecycle()
-    val selected by viewModel.selected.collectAsStateWithLifecycle()
+    val release by viewModel.selected.collectAsStateWithLifecycle()
     val history by viewModel.history.collectAsStateWithLifecycle()
     val direction by viewModel.direction.collectAsStateWithLifecycle()
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var versionsOpen by remember { mutableStateOf(false) }
-    // The screen is about whichever release is selected, which defaults to the update when there
-    // is one and to the newest known build otherwise — so the page has something to show and
-    // something to do even when everything is up to date.
-    val release = selected
+    val installedVersion by viewModel.installedVersion.collectAsStateWithLifecycle()
+    val installedStamp by viewModel.installedStamp.collectAsStateWithLifecycle()
+    val retrying by viewModel.retrying.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val versionsOpen = remember { mutableStateOf(false) }
+    val showLog = flash !is FlashStep.Idle && (flash !is FlashStep.Downloading || lines.isNotEmpty())
 
-    if (versionsOpen) {
-        VersionsSheet(
-            history = history,
-            update = update,
-            selected = selected,
-            onSelect = viewModel::select,
-            onDismiss = { versionsOpen = false },
-        )
-    }
-
+    VersionsSheet(history, update, release, versionsOpen, viewModel::select)
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = release?.title ?: stringResource(R.string.update_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                        )
-                        if (release != null) {
-                            Text(
-                                text =
-                                    stringResource(
-                                        if (release.isCanary) R.string.update_channel_canary
-                                        else R.string.update_channel_release
-                                    ),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                },
+            LargeTopAppBar(
+                title = { BasicText(stringResource(R.string.update_title), style = LocalCouiTextStyle.current) },
+                windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
+                    DiagnosticAction(Icons.AutoMirrored.Rounded.ArrowBack, R.string.back, onClick = onNavigateBack)
                 },
                 actions = {
-                    if (history.size > 1) {
-                        IconButton(onClick = { versionsOpen = true }) {
-                            Icon(
-                                Icons.Rounded.History,
-                                contentDescription = stringResource(R.string.update_versions),
-                            )
-                        }
+                    DiagnosticAction(Icons.Rounded.History, R.string.update_versions, enabled = history.isNotEmpty()) {
+                        versionsOpen.value = true
                     }
                     release?.htmlUrl?.let { url ->
-                        IconButton(onClick = { onOpenUrl(url) }) {
-                            Icon(
-                                Icons.AutoMirrored.Rounded.OpenInNew,
-                                contentDescription = stringResource(UiR.string.store_open_release),
-                            )
-                        }
+                        DiagnosticAction(Icons.AutoMirrored.Rounded.OpenInNew, UiR.string.store_open_release) { onOpenUrl(url) }
                     }
                 },
             )
         },
         bottomBar = {
-            UpdateBar(
-                zips = release?.zips.orEmpty(),
-                chosen = chosenZip,
-                onChoose = viewModel::chooseVariant,
-                direction = direction,
-                diverged = update.divergesFrom(selected),
-                canFlash = chosenZip?.downloadUrl != null && root.canFlash,
-                // Null unless root itself is the obstacle; "nothing to install" is not a root
-                // problem and must not borrow its sentence.
-                rootLabel = root.label(),
-                flash = flash,
-                onFlash = { viewModel.flash() },
-                onCancelDownload = viewModel::cancelDownload,
-                onReboot = { scope.launch { viewModel.reboot() } },
-                onDismiss = viewModel::acknowledge,
-            )
+            if (flash !is FlashStep.Idle || chosenZip != null || !root.canFlash) {
+                TonalCard(Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    UpdateControls(
+                        zips = release?.zips.orEmpty(),
+                        chosen = chosenZip,
+                        onChoose = viewModel::chooseVariant,
+                        direction = direction,
+                        diverged = update.divergesFrom(release),
+                        canFlash = chosenZip?.downloadUrl != null && root.canFlash && update.installedVersionCode > 0,
+                        root = root,
+                        flash = flash,
+                        onFlash = viewModel::flash,
+                        onCancelDownload = viewModel::cancelDownload,
+                        onReboot = { scope.launch { viewModel.reboot() } },
+                        onDismiss = viewModel::acknowledge,
+                    )
+                }
+            }
         },
     ) { padding ->
-        // Decided per step rather than "log as soon as anything starts": a download produces no
-        // installer output, so switching at the start of one would leave a full-height empty box
-        // for the whole transfer. The notes are the most relevant thing there is to read while the
-        // release they describe is being fetched.
-        val showLog = flash !is FlashStep.Idle && (flash !is FlashStep.Downloading || lines.isNotEmpty())
-
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            if (!showLog) {
-                val html =
-                    remember(release?.notesMarkdown) {
-                        release?.notesMarkdown?.takeIf { it.isNotBlank() }?.let {
-                            releaseMarkdownToHtml(it, GitHubRepository.REPO_URL)
-                        }
+        Column(
+            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).padding(horizontal = 12.dp).padding(top = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            TonalCard {
+                val unavailable = stringResource(R.string.settings_unavailable)
+                ValueRow(stringResource(R.string.info_framework_version), installedVersion ?: unavailable)
+                Divider()
+                ValueRow(stringResource(R.string.update_build_stamp), installedStamp?.takeIf { it.isNotBlank() } ?: unavailable)
+            }
+            if (showLog) {
+                TonalCard(Modifier.weight(1f)) { InstallLog(lines, flash is FlashStep.Done || flash is FlashStep.Failed) }
+            } else {
+                release?.let { selected ->
+                    TonalCard {
+                        ValueRow(selected.title.ifBlank { selected.tag }, channelLabel(selected))
                     }
-                when {
-                    html != null ->
+                }
+                TonalCard(Modifier.weight(1f, fill = false)) {
+                    val notes = release?.notesMarkdown
+                    val html = remember(notes) { notes?.takeIf { it.isNotBlank() }?.let { releaseMarkdownToHtml(it, GitHubRepository.REPO_URL) } }
+                    if (retrying || update.catalogStatus == CatalogStatus.Pending) {
+                        CircularProgressIndicator(modifier = Modifier.padding(16.dp))
+                    } else if (html != null) {
                         StoreHtmlPane(
                             html = html,
-                            modifier = Modifier.fillMaxSize(),
+                            modifier = Modifier.fillMaxSize().padding(8.dp),
                             onOpenUrl = onOpenUrl,
-                            // Same sandbox the store README gets: subresources through the app's
-                            // client, and a context that forces the theme and network permission.
                             fetchSubresource = { fetchStoreSubresource(ServiceLocator.http, it) },
-                            contextForWebView = { ctx, dark -> ctx.forWebView(dark) },
+                            contextForWebView = { context, dark -> context.forWebView(dark) },
                         )
-                    release == null -> Empty(stringResource(R.string.update_none))
-                    else -> Empty(stringResource(R.string.update_no_notes))
+                    } else {
+                        val message = when {
+                            release != null -> R.string.update_no_notes
+                            update.catalogStatus == CatalogStatus.Unavailable || openOnVersionCode != null -> R.string.update_catalog_unavailable
+                            else -> R.string.update_none
+                        }
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(text = stringResource(message), kind = CouiTextKind.ItemSummary)
+                            if (release == null) {
+                                Button(text = stringResource(R.string.retry), onClick = viewModel::retry)
+                            }
+                        }
+                    }
                 }
-            } else {
-                InstallLog(lines, terminal = flash is FlashStep.Done || flash is FlashStep.Failed)
             }
         }
     }
 }
 
 @Composable
-private fun Empty(text: String) {
-    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+private fun ValueRow(title: String, value: String) {
+    Item(summary = { Text(text = value, kind = CouiTextKind.ItemSummary) }) {
+        Text(text = title, kind = CouiTextKind.ItemTitle)
     }
 }
 
-/**
- * The installer's output, live.
- *
- * Auto-follows the tail, because the interesting line during a flash is always the newest one, and
- * a reader who has scrolled up is a reader reading something — so it only follows while the list is
- * already at the bottom.
- */
 @Composable
 private fun InstallLog(lines: List<String>, terminal: Boolean) {
     val state = rememberLazyListState()
-
     LaunchedEffect(lines.size) {
-        if (lines.isEmpty()) return@LaunchedEffect
-        // Only while the tail is already in view: following unconditionally would yank a reader
-        // who has scrolled up to study an earlier line back to the bottom on every line the
-        // installer prints.
         val lastVisible = state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-        if (lastVisible >= lines.size - 2) state.animateScrollToItem(lines.lastIndex)
+        if (lines.isNotEmpty() && lastVisible >= lines.size - 2) state.animateScrollToItem(lines.lastIndex)
     }
-
-    // The daemon narrates its own failures, so this is rare — but a flash can still end with
-    // nothing in hand if the binder dies mid-install. An empty box would read as "still working"
-    // at exactly the moment the reader needs to know it stopped.
     if (lines.isEmpty() && terminal) {
-        Empty(stringResource(R.string.update_no_output))
-        return
-    }
-
-    LazyColumn(
-        state = state,
-        modifier =
-            Modifier.fillMaxSize()
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest),
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(12.dp),
-    ) {
-        items(lines) { line ->
-            Text(
-                text = line,
-                style = LogLine,
-                color = MaterialTheme.colorScheme.onSurface,
-                // Installers print progress bars and paths that are wider than any phone; wrapping
-                // them turns one line of output into four and makes the log unreadable.
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                maxLines = 1,
-            )
+        Text(text = stringResource(R.string.update_no_output), modifier = Modifier.padding(16.dp), kind = CouiTextKind.ItemSummary)
+    } else {
+        LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp)) {
+            items(lines) { line ->
+                BasicText(line, modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    style = LogLine.copy(color = CouiTheme.colorScheme.onSurface), maxLines = 1)
+            }
         }
     }
 }
 
 @Composable
-private fun UpdateBar(
+private fun UpdateControls(
     zips: List<CanaryArtifact>,
     chosen: CanaryArtifact?,
     onChoose: (ZipVariant) -> Unit,
     direction: ReleaseDirection,
     diverged: Boolean,
     canFlash: Boolean,
-    rootLabel: String?,
+    root: RootState,
     flash: FlashStep,
     onFlash: () -> Unit,
     onCancelDownload: () -> Unit,
     onReboot: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier =
-            Modifier.fillMaxWidth()
-                .background(colors.surfaceContainer)
-                // After the fill, before the padding: the container colour runs to the bottom edge
-                // of the window while the flash button stays clear of three-button navigation,
-                // which Scaffold leaves to its bottom slot rather than reserving itself.
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-    ) {
+    Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         when (flash) {
             is FlashStep.Downloading -> {
-                // The one step of a flash that comes with a way out. A release zip is tens of
-                // megabytes and the reader may be paying for them; more to the point, a download
-                // left to finish goes straight on to flash the build they have just decided
-                // against, and until this row had a button on it the only way to stop that was to
-                // force stop the app. The button names the download rather than saying "Cancel",
-                // because the installer that follows genuinely cannot be called off and a bare
-                // "Cancel" sitting on this bar would read as an offer to do that too.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text =
-                            stringResource(
-                                R.string.update_downloading,
-                                formatSize(flash.bytes),
-                                formatSize(flash.total),
-                            ),
-                        style = MaterialTheme.typography.labelMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onCancelDownload) {
-                        Text(stringResource(R.string.update_cancel_download))
-                    }
-                }
-                Spacer(Modifier.height(8.dp))
+                Text(text = stringResource(R.string.update_downloading, formatSize(flash.bytes), formatSize(flash.total)), kind = CouiTextKind.ItemTitle)
                 if (flash.total > 0) {
-                    LinearProgressIndicator(
-                        progress = { flash.bytes.toFloat() / flash.total },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    LinearProgressIndicator(progress = { flash.bytes.toFloat() / flash.total }, modifier = Modifier.fillMaxWidth())
                 } else {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
+                Button(text = stringResource(R.string.update_cancel_download), onClick = onCancelDownload)
             }
-            FlashStep.Flashing ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        stringResource(R.string.update_flashing),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+            FlashStep.Flashing -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                Text(text = stringResource(R.string.update_flashing), kind = CouiTextKind.ItemTitle)
+            }
+            FlashStep.Done -> {
+                Column(Modifier.fillMaxWidth().clickable(onClick = onDismiss)) {
+                    Text(text = stringResource(R.string.update_done), kind = CouiTextKind.ItemTitle)
+                    Text(text = stringResource(R.string.update_reboot_why), kind = CouiTextKind.ItemSummary)
                 }
-            // Both finished rows are put away by tapping them, the same press the modules list
-            // takes on its own settled update line. The flash now outlives the screen, so a result
-            // stays up until somebody reads it — and a build that was installed and not restarted
-            // straight away would otherwise sit on the bar for the life of the process, with the
-            // variant picker and the Install button behind it.
-            FlashStep.Done ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = onDismiss),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = colors.primary)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(R.string.update_done),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Text(
-                            stringResource(R.string.update_reboot_why),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.onSurfaceVariant,
-                        )
+                Button(text = stringResource(R.string.update_reboot), enabled = root.connected, onClick = onReboot)
+            }
+            is FlashStep.Failed -> {
+                Text(text = failureText(flash.code), modifier = Modifier.fillMaxWidth().clickable(onClick = onDismiss), kind = CouiTextKind.ItemTitle)
+                Button(text = stringResource(R.string.retry), enabled = canFlash, onClick = onFlash)
+            }
+            FlashStep.Idle -> {
+                if (zips.size > 1) {
+                    Column {
+                        zips.sortedBy { it.variant.ordinal }.forEachIndexed { index, zip ->
+                            if (index > 0) Divider()
+                            Item(
+                                onClick = { onChoose(zip.variant) },
+                                summary = { Text(text = formatSize(zip.sizeInBytes), kind = CouiTextKind.ItemSummary) },
+                                trailing = { SelectionIcon(zip == chosen) },
+                            ) { Text(text = variantLabel(zip), kind = CouiTextKind.ItemTitle) }
+                        }
                     }
-                    Spacer(Modifier.width(10.dp))
-                    Button(onClick = onReboot) {
-                        Icon(
-                            Icons.Rounded.RestartAlt,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.update_reboot))
+                    val reason = when (chosen?.variant) {
+                        ZipVariant.Release -> UiR.string.update_variant_release_why
+                        ZipVariant.Debug -> UiR.string.update_variant_debug_why
+                        else -> null
                     }
+                    reason?.let { Text(text = stringResource(it), kind = CouiTextKind.ItemSummary) }
                 }
-            is FlashStep.Failed ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().clickable(onClick = onDismiss),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = colors.error)
-                    Spacer(Modifier.width(10.dp))
-                    Text(
-                        text = failureText(flash.code),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.error,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onClick = onFlash) { Text(stringResource(R.string.retry)) }
+                root.label()?.let { Text(text = it, kind = CouiTextKind.ItemSummary) }
+                if (diverged) Text(text = stringResource(R.string.update_diverged), kind = CouiTextKind.ItemSummary)
+                if (direction == ReleaseDirection.Older) {
+                    Text(text = stringResource(R.string.update_rollback_warning), kind = CouiTextKind.ItemSummary)
                 }
-            FlashStep.Idle ->
-                Column {
-                    // Above the button and only while idle: it is the question the button answers,
-                    // and once a flash is running the choice has already been made. The picker is
-                    // the shared one in manager-ui; zips map to it by their variant key, and the
-                    // chosen key maps back to the ZipVariant the view model persists.
-                    VariantPicker(
-                        choices =
-                            zips.map {
-                                VariantChoice(it.variant.key, it.sizeInBytes, it.name)
-                            },
-                        selectedKey = chosen?.variant?.key,
-                        onSelect = { key ->
-                            ZipVariant.entries.firstOrNull { it.key == key }?.let(onChoose)
-                        },
-                    )
-                    // Only when root is genuinely the problem. Tying this to the button's disabled
-                    // state instead would tell a perfectly rooted device with nothing to install
-                    // that it had no root.
-                    if (rootLabel != null) {
-                        Text(
-                            text = rootLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.error,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    // Same number, different build. Worth saying plainly, because the number is
-                    // the only thing the rest of the screen compares by and it is not enough: the
-                    // version code is a commit count on master, so a branch build wears the same
-                    // one as the release it was never built from.
-                    if (diverged) {
-                        Text(
-                            text = stringResource(R.string.update_diverged),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.tertiary,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    if (direction == ReleaseDirection.Older) {
-                        // Specific, not a vague caution: the daemon's onDowngrade wipes the module
-                        // database whenever the schema on disk is newer than the build being
-                        // installed, and the manager cannot tell from a release list whether it
-                        // moved. Naming the consequence — and the backup that prevents it — is the
-                        // only useful thing to say.
-                        Text(
-                            text = stringResource(R.string.update_rollback_warning),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.tertiary,
-                        )
-                        Spacer(Modifier.height(8.dp))
+                if (chosen != null) {
+                    val label = when (direction) {
+                        ReleaseDirection.Newer -> R.string.update_install
+                        ReleaseDirection.Installed -> if (root.connected) R.string.update_reinstall else R.string.update_install
+                        ReleaseDirection.Older -> R.string.update_rollback
                     }
                     Button(
-                        onClick = onFlash,
-                        enabled = canFlash,
                         modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Icon(
-                            Icons.Rounded.SystemUpdateAlt,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        // The button says what it will actually do. "Install" on a build older
-                        // than the running one is not wrong so much as unhelpful — the word is
-                        // the last chance to notice you picked the wrong row.
-                        Text(
-                            stringResource(
-                                when (direction) {
-                                    ReleaseDirection.Newer -> R.string.update_install
-                                    ReleaseDirection.Installed -> R.string.update_reinstall
-                                    ReleaseDirection.Older -> R.string.update_rollback
-                                }
-                            )
-                        )
-                    }
+                        text = stringResource(label),
+                        style = CouiButtonStyle.Primary,
+                        enabled = canFlash,
+                        onClick = onFlash,
+                    )
                 }
+            }
         }
     }
 }
 
 @Composable
-private fun failureText(code: Int): String =
-    when (code) {
-        IFrameworkInstallReceiver.INSTALL_NO_ROOT -> stringResource(R.string.update_no_root)
-        IFrameworkInstallReceiver.INSTALL_NOT_EXECUTED ->
-            stringResource(R.string.update_failed_start)
-        IFrameworkInstallReceiver.INSTALL_NO_SUCH_FILE ->
-            stringResource(R.string.update_failed_download)
-        else -> stringResource(R.string.update_failed_exit, code)
-    }
+private fun variantLabel(zip: CanaryArtifact): String = when (zip.variant) {
+    ZipVariant.Release -> stringResource(UiR.string.update_variant_release)
+    ZipVariant.Debug -> stringResource(UiR.string.update_variant_debug)
+    ZipVariant.Other -> zip.name
+}
 
-/**
- * Every build on this channel, so "no update available" is not a dead end.
- *
- * The same list that answers "is there anything newer" also answers "what could I go back to",
- * and the second question is the one people ask after a build breaks something for them.
- *
- * The installed build is marked rather than hidden: it is the reference point every other row is
- * read against, and removing it would leave the reader counting positions to work out where they
- * are.
- *
- * "Installed" is decided by the same rule the bar above uses, not by the version number alone. That
- * number is `git rev-list --count` over master, so a build from a branch and a build from master at
- * the same depth wear it identically, and a locally built one may not come from any published
- * commit at all. Marking on the number alone would put a confident "Installed" against a row the
- * bar two lines up is calling divergent.
- */
+@Composable
+private fun failureText(code: Int): String = when (code) {
+    IFrameworkInstallReceiver.INSTALL_NO_ROOT -> stringResource(R.string.update_no_root)
+    IFrameworkInstallReceiver.INSTALL_NOT_EXECUTED -> stringResource(R.string.update_failed_start)
+    IFrameworkInstallReceiver.INSTALL_NO_SUCH_FILE -> stringResource(R.string.update_failed_download)
+    else -> stringResource(R.string.update_failed_exit, code)
+}
+
 @Composable
 private fun VersionsSheet(
     history: List<FrameworkRelease>,
     update: FrameworkUpdateState,
     selected: FrameworkRelease?,
+    visible: MutableState<Boolean>,
     onSelect: (FrameworkRelease) -> Unit,
-    onDismiss: () -> Unit,
 ) {
-    val locale = currentLocale()
-    // Resolved once, out of the map below: stringResource is @Composable and cannot be called from
-    // a plain transform lambda.
-    val heading = stringResource(R.string.update_versions)
-    val canaryLabel = stringResource(R.string.update_channel_canary)
-    val releaseLabel = stringResource(R.string.update_channel_release)
-    val installedLabel = stringResource(R.string.update_installed)
-    val sameNumberLabel = stringResource(R.string.update_same_number)
-    val olderLabel = stringResource(R.string.update_older)
-    val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, locale)
-
-    val items =
-        history.map { release ->
-            val sameNumber = release.versionCode == update.installedVersionCode
-            // A build that carries this number but was not made from this release: another branch,
-            // or a working tree with changes in it.
-            val diverged = update.divergesFrom(release)
-            val status =
-                when {
-                    sameNumber && !diverged -> VersionStatus.Installed
-                    diverged -> VersionStatus.Diverged
-                    release.versionCode < update.installedVersionCode -> VersionStatus.Older
-                    else -> VersionStatus.None
+    val dateFormat = DateFormat.getDateInstance(DateFormat.MEDIUM, currentLocale())
+    BottomSheet(
+        visible = visible,
+        titleContent = { Text(text = stringResource(R.string.update_versions), kind = CouiTextKind.SheetTitle) },
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            TonalCard {
+                history.forEachIndexed { index, release ->
+                    if (index > 0) Divider()
+                    val status = when {
+                        update.divergesFrom(release) -> stringResource(R.string.update_same_number)
+                        release.versionCode == update.installedVersionCode -> stringResource(R.string.update_installed)
+                        release.versionCode < update.installedVersionCode -> stringResource(R.string.update_older)
+                        else -> null
+                    }
+                    val detail = listOfNotNull(dateFormat.format(Date(release.epochSeconds * 1000)), channelLabel(release), status)
+                        .joinToString("  ·  ")
+                    Item(
+                        onClick = { onSelect(release); visible.value = false },
+                        icon = { SelectionIcon(release.tag == selected?.tag) },
+                        summary = { Text(text = detail, kind = CouiTextKind.ItemSummary) },
+                    ) { Text(text = release.title.ifBlank { release.tag }, kind = CouiTextKind.ItemTitle) }
                 }
-            VersionHistoryItem(
-                id = release.tag,
-                title = release.title,
-                subtitle =
-                    listOf(
-                            dateFormat.format(Date(release.epochSeconds * 1000)),
-                            if (release.isCanary) canaryLabel else releaseLabel,
-                        )
-                        .joinToString("  ·  "),
-                statusLabel =
-                    when (status) {
-                        VersionStatus.Installed -> installedLabel
-                        VersionStatus.Diverged -> sameNumberLabel
-                        VersionStatus.Older -> olderLabel
-                        VersionStatus.None -> null
-                    },
-                status = status,
-                selected = release.versionCode == selected?.versionCode,
-            )
+            }
         }
+    }
+}
 
-    VersionHistorySheet(
-        heading = heading,
-        items = items,
-        onSelect = { id -> history.firstOrNull { it.tag == id }?.let(onSelect) },
-        onDismiss = onDismiss,
+@Composable
+private fun SelectionIcon(selected: Boolean) {
+    val colors = CouiTheme.colorScheme
+    Image(
+        if (selected) Icons.Rounded.RadioButtonChecked else Icons.Rounded.RadioButtonUnchecked,
+        contentDescription = null,
+        modifier = Modifier.size(20.dp),
+        colorFilter = ColorFilter.tint(if (selected) colors.accentOnSurface else colors.onSurfaceVariant),
     )
 }
+
+@Composable
+private fun channelLabel(release: FrameworkRelease): String =
+    stringResource(if (release.isCanary) R.string.update_channel_canary else R.string.update_channel_release)

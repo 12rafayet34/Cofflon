@@ -48,7 +48,6 @@
     <string name="info_not_injected">未注入</string>
     <string name="status_notification">狀態通知</string>
     <string name="status_notification_summary">一則常駐通知，用於顯示 Vector 正在執行。</string>
-    <string name="home_test_canary">試用 Canary</string>
     <string name="home_open_issue">回報問題</string>
 
     <string name="home_with_coauthor">%1$s 與 %2$s</string>
@@ -188,6 +187,8 @@
     </plurals>
     <string name="canary_open_actions">在 GitHub 開啟</string>
     <string name="canary_none">尚未發行任何 Canary 版本。</string>
+    <string name="canary_builds_unavailable">無法從儲存庫讀取建置資訊。</string>
+    <string name="canary_history_unavailable">無法從儲存庫讀取提交記錄或已關閉的議題。</string>
     <string name="canary_what_title">什麼是 Canary</string>
     <string name="canary_what_body">master 分支的目前狀態，只經過 CI 建置與檢查。修正會先出現在這裡，比進入正式版早數天甚至數週。</string>
     <string name="canary_keep_body">最新的 %1$d 個會保留下來，任何建置頁面都能帶你在它們之間切換，或退回上一個正式版。這裡沒有單向的選擇。</string>
@@ -202,23 +203,7 @@
     <string name="canary_diverged">你的版本與最新 Canary 編號相同，但並非由它建置。安裝它才能確定你測試的究竟是什麼。</string>
     <string name="canary_after_release">你使用的正式版比這裡所有 Canary 都新。下一個 Canary 將在它之上建置。</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">發現問題了嗎？</string>
-    <string name="canary_report_body">Canary 出問題正是執行它的意義所在——是回報讓它變成修正。如果你正在追查缺陷，請選擇 Debug 壓縮檔：它記錄的資訊多得多，也正是回報所需要的。</string>
     <string name="scope_recommended_only">模組要求的應用程式</string>
-    <string name="report_title">回報之前</string>
-    <string name="report_step_canary">先試試最新的 Canary 版本</string>
-    <string name="report_step_canary_body">問題可能已經修正，而且維護者需要 Debug 版本才能協助你。請使用 master 分支的建置——來自 Pull Request 的建置並不穩定。</string>
-    <string name="report_step_zygisk">沒有使用 Magisk？請更新 Zygisk</string>
-    <string name="report_step_zygisk_body">刷入最新的 Zygisk 實作，若有 Debug 版本請優先使用。</string>
-    <string name="report_step_logs">附上日誌</string>
-    <string name="report_step_logs_body">沒有日誌的回報只能從頭問起。此操作會把兩份日誌寫入一個可供附加的 zip 檔案。</string>
-    <string name="report_step_crashed">如果 Zygisk 當掉了</string>
-    <string name="report_step_crashed_body">此時已無法向常駐程式索取 zip，但它仍然寫下了日誌檔案。只有 Root 才能讀取它們。</string>
-    <string name="report_open_tracker">開啟問題追蹤頁</string>
-    <string name="report_save_with_root">儲存日誌資料夾（需要 Root）</string>
-    <string name="report_saved_to">已儲存至 %1$s</string>
-    <string name="report_see_guide">完整指南見 issue</string>
-    <string name="report_root_refused">Root 要求遭拒。請在你的 Root 管理器中允許 Vector，然後重試%1$s</string>
     <string name="home_custom_build">自訂建置——領先於 master</string>
 
     <string name="language_title">語言</string>
@@ -399,4 +384,17 @@
     <plurals name="settings_window_months">
         <item quantity="other">最近 %1$d 個月</item>
     </plurals>
+    <string name="status_refresh">重新整理</string>
+    <string name="status_root">Root 實作</string>
+    <string name="status_root_none">未偵測到</string>
+    <string name="status_root_multiple">偵測到多個</string>
+    <string name="status_dex2oat_inlining">dex2oat 內聯</string>
+    <string name="status_value_enabled">已啟用</string>
+    <string name="status_value_disabled">已停用</string>
+    <string name="crash_share_failed">無法分享當機報告</string>
+    <string name="settings_help">說明</string>
+    <string name="settings_canary">Canary 組建</string>
+    <string name="update_build_stamp">組建識別碼</string>
+    <string name="update_catalog_unavailable">無法取得版本歷史。</string>
+    <string name="help_framework_disconnected">管理員未連線到框架。</string>
 </resources>

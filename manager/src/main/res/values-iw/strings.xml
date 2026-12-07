@@ -49,7 +49,6 @@
     <string name="info_not_injected">לא הוזרק</string>
     <string name="status_notification">התראת מצב</string>
     <string name="status_notification_summary">התראה קבועה שמראה ש-Vector פועל.</string>
-    <string name="home_test_canary">לנסות canary</string>
     <string name="home_open_issue">דיווח על תקלה</string>
 
     <string name="home_with_coauthor">%1$s ו-%2$s</string>
@@ -198,6 +197,8 @@
     </plurals>
     <string name="canary_open_actions">פתיחה ב-GitHub</string>
     <string name="canary_none">עדיין לא פורסמו גרסאות canary.</string>
+    <string name="canary_builds_unavailable">לא ניתן לקרוא את פרטי הבניות מהמאגר.</string>
+    <string name="canary_history_unavailable">לא ניתן לקרוא מהמאגר את היסטוריית השינויים או את רשימת הבעיות שנסגרו.</string>
     <string name="canary_what_title">מהי גרסת canary</string>
     <string name="canary_what_body">המצב הנוכחי של master, שנבנה ונבדק על ידי CI בלבד. תיקונים מגיעים לכאן ימים או שבועות לפני שהם מגיעים לגרסה יציבה.</string>
     <string name="canary_keep_body">‏%1$d החדשות ביותר נשמרות, וכל עמוד גרסה מאפשר לעבור ביניהן או לחזור לגרסה היציבה האחרונה. שום דבר כאן אינו חד־כיווני.</string>
@@ -218,23 +219,7 @@
     <string name="canary_diverged">הגרסה שלכם נושאת את מספרה של גרסת ה־canary החדשה ביותר אך לא נבנתה ממנה. התקינו אותה כדי לדעת בוודאות מה אתם בודקים.</string>
     <string name="canary_after_release">אתם על גרסה יציבה חדשה יותר מכל גרסאות ה־canary כאן. גרסת ה־canary הבאה תיבנה על גביה.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">מצאתם משהו?</string>
-    <string name="canary_report_body">גרסת canary שמתנהגת לא כשורה היא בדיוק הסיבה להריץ אותה — דיווח הוא מה שהופך אותה לתיקון. קחו את קובץ ה־ZIP מסוג Debug אם אתם מחפשים תקלה: הוא מתעד הרבה יותר, וזה בדיוק מה שדיווח צריך.</string>
     <string name="scope_recommended_only">מה שהמודול מבקש</string>
-    <string name="report_title">לפני שמדווחים</string>
-    <string name="report_step_canary">נסו קודם את ה-canary האחרון</string>
-    <string name="report_step_canary_body">ייתכן שזה כבר תוקן, וגרסת ניפוי שגיאות היא מה שהמתחזקים צריכים כדי לעזור לכם. הישארו על master — גרסאות מ-pull request אינן יציבות.</string>
-    <string name="report_step_zygisk">לא על Magisk? עדכנו את Zygisk</string>
-    <string name="report_step_zygisk_body">התקינו את המימוש העדכני של Zygisk, בגרסת ניפוי השגיאות אם קיימת.</string>
-    <string name="report_step_logs">צרפו יומנים</string>
-    <string name="report_step_logs_body">דיווח בלי יומנים הוא שיחה שמתחילה מהתחלה. הפעולה הזאת כותבת את שני היומנים לקובץ zip שאפשר לצרף.</string>
-    <string name="report_step_crashed">אם Zygisk קרס</string>
-    <string name="report_step_crashed_body">אי אפשר יותר לבקש את ה-zip מהשירות, אבל הקבצים נכתבו בכל זאת. הרשאות root יכולות לקרוא אותם גם כששום דבר אחר לא יכול.</string>
-    <string name="report_open_tracker">פתיחת מעקב התקלות</string>
-    <string name="report_save_with_root">שמירת תיקיית היומנים (דורש root)</string>
-    <string name="report_saved_to">נשמר ב-%1$s</string>
-    <string name="report_see_guide">המדריך המלא בתקלה</string>
-    <string name="report_root_refused">‏root נדחה. אשרו את Vector במנהל ה-root שלכם ונסו שוב%1$s</string>
     <string name="home_custom_build">גרסה עצמאית — מקדימה את master</string>
     <string name="language_title">שפה</string>
     <string name="language_system">ברירת המחדל של המערכת</string>
@@ -420,4 +405,17 @@
         <item quantity="many">%1$d החודשים האחרונים</item>
         <item quantity="other">%1$d החודשים האחרונים</item>
     </plurals>
+    <string name="status_refresh">רענון</string>
+    <string name="status_root">מימוש רוט</string>
+    <string name="status_root_none">לא זוהה מימוש</string>
+    <string name="status_root_multiple">זוהו כמה מימושים</string>
+    <string name="status_dex2oat_inlining">הטמעת קוד ב־dex2oat</string>
+    <string name="status_value_enabled">פעיל</string>
+    <string name="status_value_disabled">כבוי</string>
+    <string name="crash_share_failed">לא ניתן לשתף את דוח הקריסה</string>
+    <string name="settings_help">עזרה</string>
+    <string name="settings_canary">גרסאות Canary</string>
+    <string name="update_build_stamp">מזהה בנייה</string>
+    <string name="update_catalog_unavailable">היסטוריית הגרסאות אינה זמינה.</string>
+    <string name="help_framework_disconnected">המנהל אינו מחובר למסגרת.</string>
 </resources>

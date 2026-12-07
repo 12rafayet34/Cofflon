@@ -45,7 +45,6 @@
     <string name="info_not_injected">Nicht injiziert</string>
     <string name="status_notification">Statusbenachrichtigung</string>
     <string name="status_notification_summary">Eine dauerhafte Benachrichtigung, die anzeigt, dass Vector läuft.</string>
-    <string name="home_test_canary">Canary testen</string>
     <string name="home_open_issue">Problem melden</string>
 
     <string name="home_with_coauthor">%1$s &amp; %2$s</string>
@@ -188,6 +187,8 @@
     </plurals>
     <string name="canary_open_actions">Auf GitHub öffnen</string>
     <string name="canary_none">Noch keine Canary-Builds veröffentlicht.</string>
+    <string name="canary_builds_unavailable">Die Build-Informationen konnten nicht aus dem Repository gelesen werden.</string>
+    <string name="canary_history_unavailable">Der Commit-Verlauf oder die geschlossenen Issues konnten nicht aus dem Repository gelesen werden.</string>
     <string name="canary_what_title">Was ein Canary ist</string>
     <string name="canary_what_body">Der aktuelle Stand von master, gebaut und geprüft allein von der CI. Korrekturen landen hier Tage oder Wochen, bevor sie eine Veröffentlichung erreichen.</string>
     <string name="canary_keep_body">Die neuesten %1$d bleiben erhalten, und jede Build-Seite bringt dich zwischen ihnen hin und her oder zurück zur letzten Veröffentlichung. Nichts hier ist eine Einbahnstraße.</string>
@@ -204,23 +205,7 @@
     <string name="canary_diverged">Dein Build trägt die Nummer des neuesten Canary, wurde aber nicht daraus gebaut. Installiere es, um sicher zu sein, was du testest.</string>
     <string name="canary_after_release">Du nutzt eine Veröffentlichung, die neuer ist als jedes Canary hier. Das nächste Canary baut darauf auf.</string>
     <string name="canary_build">Canary %1$d</string>
-    <string name="canary_report_title">Etwas gefunden?</string>
-    <string name="canary_report_body">Ein Canary, das sich danebenbenimmt, ist genau der Zweck der Sache — erst eine Meldung macht daraus eine Korrektur. Nimm das Debug-ZIP, wenn du einem Fehler nachgehst: es protokolliert weit mehr, und genau das braucht eine Meldung.</string>
     <string name="scope_recommended_only">Was das Modul verlangt</string>
-    <string name="report_title">Bevor du meldest</string>
-    <string name="report_step_canary">Zuerst den neuesten Canary probieren</string>
-    <string name="report_step_canary_body">Vielleicht ist es schon behoben, und ein Debug-Build ist das, was die Maintainer brauchen, um dir zu helfen. Bleib bei master — Builds aus Pull Requests sind instabil.</string>
-    <string name="report_step_zygisk">Nicht auf Magisk? Zygisk aktualisieren</string>
-    <string name="report_step_zygisk_body">Flashe die neueste Zygisk-Implementierung, als Debug-Build, falls es einen gibt.</string>
-    <string name="report_step_logs">Protokolle anhängen</string>
-    <string name="report_step_logs_body">Eine Meldung ohne Protokolle ist ein Gespräch, das von vorn beginnt. Dies schreibt beide Protokolle in eine ZIP-Datei, die du anhängen kannst.</string>
-    <string name="report_step_crashed">Wenn Zygisk abgestürzt ist</string>
-    <string name="report_step_crashed_body">Der Daemon kann nicht mehr nach der ZIP-Datei gefragt werden, hat die Dateien aber trotzdem geschrieben. Root kann sie lesen, auch wenn sonst nichts mehr geht.</string>
-    <string name="report_open_tracker">Issue-Tracker öffnen</string>
-    <string name="report_save_with_root">Protokollordner sichern (benötigt Root)</string>
-    <string name="report_saved_to">Gespeichert unter %1$s</string>
-    <string name="report_see_guide">Vollständige Anleitung im Issue</string>
-    <string name="report_root_refused">Root verweigert. Erlaube Vector in deinem Root-Manager und versuche es erneut%1$s</string>
     <string name="home_custom_build">Eigener Build — neuer als master</string>
     <string name="language_title">Sprache</string>
     <string name="language_system">Systemstandard</string>
@@ -402,4 +387,17 @@
         <item quantity="one">Letzter %1$d Monat</item>
         <item quantity="other">Letzte %1$d Monate</item>
     </plurals>
+    <string name="status_refresh">Aktualisieren</string>
+    <string name="status_root">Root-Implementierung</string>
+    <string name="status_root_none">Keine erkannt</string>
+    <string name="status_root_multiple">Mehrere erkannt</string>
+    <string name="status_dex2oat_inlining">Dex2oat-Inlining</string>
+    <string name="status_value_enabled">Aktiviert</string>
+    <string name="status_value_disabled">Deaktiviert</string>
+    <string name="crash_share_failed">Der Absturzbericht konnte nicht geteilt werden</string>
+    <string name="settings_help">Hilfe</string>
+    <string name="settings_canary">Canary-Builds</string>
+    <string name="update_build_stamp">Build-Kennung</string>
+    <string name="update_catalog_unavailable">Der Versionsverlauf ist nicht verfügbar.</string>
+    <string name="help_framework_disconnected">Der Manager ist nicht mit dem Framework verbunden.</string>
 </resources>

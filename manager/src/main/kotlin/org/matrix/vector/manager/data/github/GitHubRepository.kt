@@ -27,7 +27,8 @@ class GitHubRepository(
     private val windowMonthsProvider: () -> Int = { DEFAULT_WINDOW_MONTHS },
 ) {
 
-    private val snapshotFile = File(cacheDir, "github_feed.json")
+    private val cachePrefix = "github_${REPO.replace('/', '_')}"
+    private val snapshotFile = File(cacheDir, "${cachePrefix}_feed.json")
     private val peopleFile = File(cacheDir, "github_people.json")
 
     /**
@@ -43,7 +44,7 @@ class GitHubRepository(
      * wrong in any way a reader cares about — so serving a stale one indefinitely is the correct
      * behaviour, not a fallback.
      */
-    private val repoFile = File(cacheDir, "github_repo.json")
+    private val repoFile = File(cacheDir, "${cachePrefix}_repo.json")
 
     /**
      * The whole history, once it has been walked.
@@ -54,8 +55,8 @@ class GitHubRepository(
      */
     private val archive by lazy {
         CommitArchive(
-            File(cacheDir, "github_history.ndjson"),
-            File(cacheDir, "github_history_state.json"),
+            File(cacheDir, "${cachePrefix}_history.ndjson"),
+            File(cacheDir, "${cachePrefix}_history_state.json"),
             json,
         )
     }
@@ -113,10 +114,7 @@ class GitHubRepository(
             // rest of history comes from [archive], which [backfill] fills in a few pages at a time
             // across sessions. The line under the feed says how far back the answer actually
             // reaches, rather than claiming the project began there.
-            val months = windowMonthsProvider().coerceIn(0, 60)
-            val windowStart =
-                if (months == 0) 0L
-                else System.currentTimeMillis() / 1000 - months * DAYS_PER_MONTH * 24L * 60 * 60
+            val windowStart = activityWindowStart()
             // One read, however this call ends. The same text answers two questions — which fields
             // a successful fetch could not supply, and what to render when there was no fetch at
             // all — and re-reading it for the second would be a second pass over the file for an
@@ -413,7 +411,7 @@ class GitHubRepository(
          *
          * Stored for the same reason as the total: it comes from a second request, and a cached
          * read makes none — so without it the "take part" numbers would be missing on every launch
-         * that deliberately does not fetch, which is most of them. `github_repo.json` owns the copy
+         * that deliberately does not fetch, which is most of them. The repo cache owns the copy
          * that is preferred on read; this one stays as the fallback behind it.
          */
         val repo: GhRepo? = null,
@@ -704,6 +702,12 @@ class GitHubRepository(
             .onFailure { e -> logW("update: github release list unavailable", e) }
             .getOrNull()
 
+    internal fun activityWindowStart(): Long {
+        val months = windowMonthsProvider().coerceIn(0, 60)
+        return if (months == 0) 0L
+        else System.currentTimeMillis() / 1000 - months * DAYS_PER_MONTH * 24L * 60 * 60
+    }
+
     /**
      * The issues that have been closed as done, newest first.
      *
@@ -723,19 +727,19 @@ class GitHubRepository(
      * covers the span between any two builds a reader could be choosing between; older than that
      * and the number stops mattering because the reader is being told to update, not to test.
      */
-    suspend fun closedIssues(freshness: Freshness = Freshness.Revalidate): List<ClosedIssue> =
+    suspend fun closedIssues(freshness: Freshness = Freshness.Revalidate): List<ClosedIssue>? =
         withContext(Dispatchers.IO) {
             val url = "$API/$REPO/issues?state=closed&per_page=100&sort=updated&direction=desc"
             val body =
                 runCatching { get(url, freshness) }
                     .onFailure { e -> logW("canary: closed issue list unavailable", e) }
-                    .getOrNull() ?: return@withContext emptyList()
+                    .getOrNull() ?: return@withContext null
 
             runCatching { json.decodeFromString<List<GhIssue>>(body) }
                 .onFailure { e -> logE("canary: closed issue list unreadable", e) }
-                .getOrDefault(emptyList())
-                .filter { !it.isPullRequest && it.stateReason == "completed" }
-                .mapNotNull { issue ->
+                .getOrNull()
+                ?.filter { !it.isPullRequest && it.stateReason == "completed" }
+                ?.mapNotNull { issue ->
                     val closed = parseIso8601(issue.closedAt ?: return@mapNotNull null)
                     ClosedIssue(
                         number = issue.number,
@@ -744,7 +748,7 @@ class GitHubRepository(
                         htmlUrl = issue.htmlUrl,
                     )
                 }
-                .sortedByDescending { it.closedAtEpoch }
+                ?.sortedByDescending { it.closedAtEpoch }
         }
 
     /**
@@ -767,14 +771,14 @@ class GitHubRepository(
      * answer filtered, not a second question.
      */
     suspend fun frameworkReleases(freshness: Freshness = Freshness.Revalidate):
-        List<FrameworkRelease> =
+        List<FrameworkRelease>? =
         withContext(Dispatchers.IO) {
-            val body = releaseListJson(freshness) ?: return@withContext emptyList()
+            val body = releaseListJson(freshness) ?: return@withContext null
 
             runCatching { json.decodeFromString<List<GhRelease>>(body) }
                 .onFailure { e -> logE("update: release list unreadable", e) }
-                .getOrDefault(emptyList())
-                .mapNotNull { release ->
+                .getOrNull()
+                ?.mapNotNull { release ->
                     val canary = release.prerelease && release.tagName.startsWith(CANARY_TAG_PREFIX)
                     FrameworkRelease(
                         tag = release.tagName,
@@ -802,7 +806,7 @@ class GitHubRepository(
                                 },
                     )
                 }
-                .sortedByDescending { it.versionCode }
+                ?.sortedByDescending { it.versionCode }
         }
 
     /**
@@ -924,12 +928,9 @@ class GitHubRepository(
             .getOrDefault(0L)
 
     companion object {
-        const val OWNER = "JingMatrix"
-        const val REPO = "$OWNER/Vector"
+        private const val OWNER = "LyraVoid"
+        const val REPO = "$OWNER/VectorX"
         const val REPO_URL = "https://github.com/$REPO"
-        const val ISSUES_URL = "$REPO_URL/issues"
-        const val PULLS_URL = "$REPO_URL/pulls"
-        const val DISCUSSIONS_URL = "$REPO_URL/discussions"
 
         /**
          * The Actions page, filtered the way the project README's build badge filters it.

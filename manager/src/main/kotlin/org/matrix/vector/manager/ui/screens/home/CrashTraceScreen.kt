@@ -1,21 +1,13 @@
 package org.matrix.vector.manager.ui.screens.home
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import android.content.Intent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,98 +15,73 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
 import kotlinx.coroutines.launch
+import org.matrix.vector.manager.BuildConfig
 import org.matrix.vector.manager.R
-import org.matrix.vector.ui.R as UiR
 import org.matrix.vector.manager.data.log.CrashRecorder
 import org.matrix.vector.manager.data.log.CrashReport
+import org.matrix.vector.ui.R as UiR
 import org.matrix.vector.ui.SnackbarTone
-import org.matrix.vector.ui.logs.StackTrace
-import org.matrix.vector.ui.logs.stackTraceItems
-import org.matrix.vector.ui.SharedSnackbarHost
-import org.matrix.vector.manager.BuildConfig
 import org.matrix.vector.ui.copyToClipboard
+import org.matrix.vector.ui.logs.stackTraceItems
 import org.matrix.vector.ui.show
+import org.matrix.vector.ui.store.TonalCard
 
-/**
- * The newest crash, read as a list rather than as a wall of text.
- *
- * The trace itself is [StackTrace]'s doing, and the reasoning about how it is laid out lives
- * there; this screen is the header above it and the copy action beside it.
- *
- * The record is read here rather than passed through the route, because the process is quite likely
- * to have died since the card was drawn — that is, after all, the subject.
- */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CrashTraceScreen(onNavigateBack: () -> Unit) {
     val context = LocalContext.current
-    val report = remember { CrashRecorder.newest(context) }
+    val report = remember(context) { CrashRecorder.newest(context) }
+    val raw = remember(context) { CrashRecorder.read(context) }
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copied = stringResource(UiR.string.copied)
     val frameCopied = stringResource(UiR.string.crash_frame_copied)
+    val shareFailed = stringResource(R.string.crash_share_failed)
 
-    Scaffold(
-        snackbarHost = { SharedSnackbarHost(snackbars) },
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.crash_trace)) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
+    DiagnosticPage(
+        title = stringResource(R.string.crash_trace),
+        onNavigateBack = onNavigateBack,
+        snackbars = snackbars,
+        actions = {
+            DiagnosticAction(Icons.Rounded.ContentCopy, UiR.string.action_copy_all, enabled = raw != null) {
+                if (raw != null) {
+                    copyToClipboard(context, raw, BuildConfig.MANAGER_PACKAGE_NAME)
+                    scope.launch { snackbars.show(copied, SnackbarTone.Success) }
+                }
+            }
+            DiagnosticAction(Icons.Rounded.Share, UiR.string.logs_share, enabled = raw != null) {
+                if (raw != null) {
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, raw)
                     }
-                },
-                actions = {
-                    // Every record, not the one on screen. The screen shows the newest because
-                    // that is the one being asked about, but a crash loop writes several and a
-                    // maintainer wants all of them; and this stays enabled when the newest could
-                    // not be parsed, since a record we failed to read is exactly the one worth
-                    // getting off the device by hand.
-                    IconButton(
-                        onClick = {
-                            copyToClipboard(context, CrashRecorder.read(context).orEmpty(), BuildConfig.MANAGER_PACKAGE_NAME)
-                            scope.launch { snackbars.show(copied, SnackbarTone.Success) }
-                        }
-                    ) {
-                        Icon(
-                            Icons.Rounded.ContentCopy,
-                            contentDescription = stringResource(UiR.string.action_copy_all),
-                        )
+                    runCatching {
+                        context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.onFailure {
+                        scope.launch { snackbars.show(shareFailed, SnackbarTone.Failure) }
                     }
-                },
-            )
+                }
+            }
         },
-    ) { padding ->
+    ) {
         if (report == null || report.sections.isEmpty()) {
-            Text(
-                stringResource(R.string.crash_unreadable),
-                modifier = Modifier.padding(padding).padding(20.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            return@Scaffold
-        }
-
-        LazyColumn(
-            modifier = Modifier.padding(padding),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-        ) {
-            item(key = "when") {
+            item("unreadable") {
                 Text(
-                    crashWhen(report),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = stringResource(R.string.crash_unreadable),
+                    kind = CouiTextKind.ItemSummary,
+                    modifier = Modifier.padding(horizontal = 14.dp),
                 )
-                Text(
-                    report.build,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Spacer(Modifier.height(12.dp))
+            }
+        } else {
+            item("header") {
+                TonalCard {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(text = crashWhen(report), kind = CouiTextKind.ItemTitle)
+                        Text(text = report.build, kind = CouiTextKind.ItemSummary)
+                    }
+                }
             }
             stackTraceItems(report.sections) { frame ->
                 copyToClipboard(context, frame.line, BuildConfig.MANAGER_PACKAGE_NAME)
@@ -124,13 +91,6 @@ fun CrashTraceScreen(onNavigateBack: () -> Unit) {
     }
 }
 
-/**
- * When it happened, and on which thread — shared with the card on the status screen.
- *
- * The thread is dropped rather than left blank when the record does not name one. Only a record
- * written before the header carried a thread is in that state, and it outlives the update that
- * changed the format, since the crashes are kept in the cache directory.
- */
 @Composable
 internal fun crashWhen(report: CrashReport): String =
     if (report.thread.isEmpty()) report.at

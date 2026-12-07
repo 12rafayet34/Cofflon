@@ -45,7 +45,6 @@
     <string name="info_not_injected">Не впроваджено</string>
     <string name="status_notification">Сповіщення про стан</string>
     <string name="status_notification_summary">Постійне сповіщення, яке показує, що Vector працює.</string>
-    <string name="home_test_canary">Спробувати canary</string>
     <string name="home_open_issue">Повідомити про проблему</string>
 
     <string name="home_with_coauthor">%1$s і %2$s</string>
@@ -194,6 +193,8 @@
     </plurals>
     <string name="canary_open_actions">Відкрити на GitHub</string>
     <string name="canary_none">Збірок canary ще не опубліковано.</string>
+    <string name="canary_builds_unavailable">Не вдалося прочитати відомості про збірки зі сховища.</string>
+    <string name="canary_history_unavailable">Не вдалося прочитати історію комітів або закриті завдання зі сховища.</string>
     <string name="canary_what_title">Що таке canary</string>
     <string name="canary_what_body">Поточний стан master, зібраний і перевірений лише CI. Виправлення потрапляють сюди за дні або тижні до того, як дійдуть до випуску.</string>
     <string name="canary_keep_body">Зберігаються %1$d найсвіжіших, і з будь-якої сторінки збірки можна перейти між ними або повернутися до останнього випуску. Тут немає дороги в один бік.</string>
@@ -214,23 +215,7 @@
     <string name="canary_diverged">Ваша збірка має номер найсвіжішої canary, але зібрана не з неї. Встановіть її, щоб точно знати, що ви тестуєте.</string>
     <string name="canary_after_release">У вас випуск, новіший за всі canary в цьому списку. Наступну canary буде зібрано поверх нього.</string>
     <string name="canary_build">canary %1$d</string>
-    <string name="canary_report_title">Щось знайшли?</string>
-    <string name="canary_report_body">Збій у canary — саме те, заради чого її й запускають: звіт перетворює його на виправлення. Якщо ви шукаєте помилку, беріть Debug-архів: він пише значно більше, і саме це потрібно для звіту.</string>
     <string name="scope_recommended_only">Те, що просить модуль</string>
-    <string name="report_title">Перш ніж повідомляти</string>
-    <string name="report_step_canary">Спершу спробуйте найновіший canary</string>
-    <string name="report_step_canary_body">Можливо, це вже виправлено, а супровідникам для допомоги потрібна саме зневаджувальна збірка. Тримайтеся master — збірки з pull request нестабільні.</string>
-    <string name="report_step_zygisk">Не на Magisk? Оновіть Zygisk</string>
-    <string name="report_step_zygisk_body">Прошийте найновішу реалізацію Zygisk, у зневаджувальній збірці, якщо така є.</string>
-    <string name="report_step_logs">Додайте журнали</string>
-    <string name="report_step_logs_body">Повідомлення без журналів — це розмова, що починається спочатку. Тут обидва журнали записуються в zip, який можна прикріпити.</string>
-    <string name="report_step_crashed">Якщо Zygisk аварійно завершився</string>
-    <string name="report_step_crashed_body">Попросити zip у служби вже не вийде, але файли вона все одно записала. Root прочитає їх навіть тоді, коли більше ніщо не може.</string>
-    <string name="report_open_tracker">Відкрити трекер задач</string>
-    <string name="report_save_with_root">Зберегти теку журналів (потрібен root)</string>
-    <string name="report_saved_to">Збережено до %1$s</string>
-    <string name="report_see_guide">Повний посібник у задачі</string>
-    <string name="report_root_refused">Root відхилено. Дозвольте Vector у своєму root-менеджері й спробуйте ще раз%1$s</string>
     <string name="home_custom_build">Власна збірка — попереду master</string>
     <string name="language_title">Мова</string>
     <string name="language_system">Як у системі</string>
@@ -436,4 +421,17 @@
         <item quantity="many">Останні %1$d місяців</item>
         <item quantity="other">Останні %1$d місяця</item>
     </plurals>
+    <string name="status_refresh">Оновити</string>
+    <string name="status_root">Реалізація root</string>
+    <string name="status_root_none">Не виявлено</string>
+    <string name="status_root_multiple">Виявлено кілька</string>
+    <string name="status_dex2oat_inlining">Вбудовування методів dex2oat</string>
+    <string name="status_value_enabled">Увімкнено</string>
+    <string name="status_value_disabled">Вимкнено</string>
+    <string name="crash_share_failed">Не вдалося поділитися звітом про збій</string>
+    <string name="settings_help">Довідка</string>
+    <string name="settings_canary">Збірки Canary</string>
+    <string name="update_build_stamp">Ідентифікатор збірки</string>
+    <string name="update_catalog_unavailable">Історія випусків недоступна.</string>
+    <string name="help_framework_disconnected">Менеджер не підключено до фреймворку.</string>
 </resources>

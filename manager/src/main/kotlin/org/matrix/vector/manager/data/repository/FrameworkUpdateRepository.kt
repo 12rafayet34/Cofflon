@@ -3,6 +3,8 @@ package org.matrix.vector.manager.data.repository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.matrix.vector.manager.data.github.FrameworkRelease
 import org.matrix.vector.manager.data.github.GitHubRepository
 import org.matrix.vector.manager.data.model.buildStamp
@@ -32,47 +34,43 @@ class FrameworkUpdateRepository(private val github: GitHubRepository) {
 
     private val _state = MutableStateFlow(FrameworkUpdateState())
     val state: StateFlow<FrameworkUpdateState> = _state.asStateFlow()
+    private val refreshLock = Mutex()
 
     suspend fun refresh(
         installedVersionCode: Long,
         installedCommit: String? = null,
         freshness: GitHubRepository.Freshness = GitHubRepository.Freshness.Revalidate,
-    ) {
-        if (installedVersionCode <= 0) return
+    ) = refreshLock.withLock {
         val releases = github.frameworkReleases(freshness)
-        if (releases.isEmpty()) return
+        val catalog = releases.orEmpty()
 
-        val newestStable = releases.firstOrNull { !it.isCanary }
+        val newestStable = catalog.firstOrNull { !it.isCanary }
         val onCanary =
-            releases.any { it.isCanary && it.versionCode == installedVersionCode } ||
+            catalog.any { it.isCanary && it.versionCode == installedVersionCode } ||
                 (newestStable != null && installedVersionCode > newestStable.versionCode)
 
         // A canary reader is offered whichever is newer; a release reader is offered no canary.
-        val newest = releases.filter { onCanary || !it.isCanary }.maxByOrNull { it.versionCode }
+        val newest = catalog.filter { onCanary || !it.isCanary }.maxByOrNull { it.versionCode }
 
         _state.value =
             FrameworkUpdateState(
                 installedVersionCode = installedVersionCode,
                 installedCommit = installedCommit,
-                available = newest?.takeIf { it.versionCode > installedVersionCode },
+                available = newest?.takeIf { installedVersionCode > 0 && it.versionCode > installedVersionCode },
                 // Every published build, not only the newest and not only this channel's: the same
                 // list that answers "is there anything newer" also answers "what could I go back
                 // to" — a question people ask after a build breaks something for them — and "which
                 // build was that row on the canary page", which is a question only the other
                 // channel can answer.
-                catalog = releases.sortedByDescending { it.versionCode },
+                catalog = catalog.sortedByDescending { it.versionCode },
+                catalogStatus = if (releases == null) CatalogStatus.Unavailable else CatalogStatus.Available,
                 onCanary = onCanary,
             )
     }
 }
 
-/**
- * What is known about framework updates right now.
- *
- * [available] is null both when nothing newer exists and before anything has been fetched. Nothing
- * asks the two apart: the screens that read this show an update when there is one and say nothing
- * when there is not, which is the same answer either way.
- */
+enum class CatalogStatus { Pending, Available, Unavailable }
+
 data class FrameworkUpdateState(
     val installedVersionCode: Long = 0,
     /**
@@ -94,6 +92,7 @@ data class FrameworkUpdateState(
      * they were already running.
      */
     val catalog: List<FrameworkRelease> = emptyList(),
+    val catalogStatus: CatalogStatus = CatalogStatus.Pending,
     /** Whether the running build is itself a canary, by the rule the repository documents. */
     val onCanary: Boolean = false,
 ) {

@@ -2,9 +2,11 @@ package org.matrix.vector.manager.ui.screens.update
 
 import org.matrix.vector.manager.data.repository.ReleaseDirection
 import org.matrix.vector.manager.data.github.FrameworkRelease
+import org.matrix.vector.manager.data.github.GitHubRepository
 import org.matrix.vector.manager.data.github.ZipVariant
 import org.matrix.vector.manager.data.github.CanaryArtifact
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.collectLatest
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,16 +23,16 @@ import org.matrix.vector.manager.logE
 import org.matrix.vector.manager.logW
 
 /** Which root implementation is in charge, and whether it can be flashed through. */
-data class RootState(val code: Int = IManagerService.ROOT_UNKNOWN) {
+data class RootState(val code: Int = IManagerService.ROOT_UNKNOWN, val connected: Boolean = false) {
 
     // Named implementations only. ROOT_UNKNOWN is also what a binder proxy returns for a
     // transaction the daemon does not implement, so it has to refuse rather than guess at an
     // installer to hand the zip to.
     val canFlash: Boolean
         get() =
-            code == IManagerService.ROOT_MAGISK ||
+            connected && (code == IManagerService.ROOT_MAGISK ||
                 code == IManagerService.ROOT_KERNELSU ||
-                code == IManagerService.ROOT_APATCH
+                code == IManagerService.ROOT_APATCH)
 
     /**
      * The sentence to show when flashing is not possible.
@@ -42,7 +44,8 @@ data class RootState(val code: Int = IManagerService.ROOT_UNKNOWN) {
      */
     @androidx.compose.runtime.Composable
     fun label(): String? =
-        when (code) {
+        if (!connected) androidx.compose.ui.res.stringResource(org.matrix.vector.manager.R.string.help_framework_disconnected)
+        else when (code) {
             IManagerService.ROOT_MULTIPLE ->
                 androidx.compose.ui.res.stringResource(
                     org.matrix.vector.manager.R.string.update_root_multiple
@@ -71,15 +74,15 @@ class FrameworkUpdateViewModel : ViewModel() {
 
     private val settings = ServiceLocator.settings
 
-    private val explicit = MutableStateFlow<Long?>(null)
+    private val explicitVersion = MutableStateFlow<Long?>(null)
+    private val explicitTag = MutableStateFlow<String?>(null)
 
     /**
      * The release the screen is about.
      *
      * Defaults to whatever is worth offering — the update if there is one, otherwise the newest
      * build on this reader's channel, which is usually the installed one — and follows an explicit
-     * choice once made. Held as a version code rather than the object so a refresh that returns
-     * fresh instances does not silently drop the selection.
+     * choice once made. A history row is identified by tag, and a navigation argument by version code.
      *
      * The pin is resolved against the whole catalogue, both channels, while the defaults stay on
      * the reader's own. Asking is not the same as being offered: someone on a release build who
@@ -88,10 +91,12 @@ class FrameworkUpdateViewModel : ViewModel() {
      * stable release instead.
      */
     val selected: StateFlow<FrameworkRelease?> =
-        combine(update, explicit) { state, pinned ->
-                pinned?.let { code -> state.catalog.firstOrNull { it.versionCode == code } }
-                    ?: state.available
-                    ?: state.history.firstOrNull()
+        combine(update, explicitVersion, explicitTag) { state, pinnedVersion, pinnedTag ->
+                when {
+                    pinnedTag != null -> state.catalog.firstOrNull { it.tag == pinnedTag }
+                    pinnedVersion != null -> state.catalog.firstOrNull { it.versionCode == pinnedVersion }
+                    else -> state.available ?: state.history.firstOrNull()
+                }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -125,7 +130,7 @@ class FrameworkUpdateViewModel : ViewModel() {
             )
 
     fun select(release: FrameworkRelease) {
-        explicit.value = release.versionCode
+        explicitTag.value = release.tag
     }
 
     /**
@@ -138,7 +143,7 @@ class FrameworkUpdateViewModel : ViewModel() {
      * whenever that arrives.
      */
     fun select(versionCode: Long) {
-        explicit.value = versionCode
+        explicitVersion.value = versionCode
     }
 
     /**
@@ -169,25 +174,47 @@ class FrameworkUpdateViewModel : ViewModel() {
     private val _root = MutableStateFlow(RootState())
     val root: StateFlow<RootState> = _root.asStateFlow()
 
+    private val _installedVersion = MutableStateFlow<String?>(null)
+    val installedVersion: StateFlow<String?> = _installedVersion.asStateFlow()
+
+    private val _installedStamp = MutableStateFlow<String?>(null)
+    val installedStamp: StateFlow<String?> = _installedStamp.asStateFlow()
+
+    private val _retrying = MutableStateFlow(false)
+    val retrying: StateFlow<Boolean> = _retrying.asStateFlow()
+
     init {
         viewModelScope.launch {
-            // One log for the requests these blocks make. They all fail from the same unreachable
-            // binder, so only the one that decides what the screen says is recorded; the build
-            // stamp takes its default in silence.
-            val code =
-                daemon.getRootImplementation().getOrElse { e ->
-                    logW("update: root implementation unreadable, screen will say it is unknown", e)
+            ServiceLocator.service.collectLatest { service ->
+                _root.value = RootState()
+                _installedVersion.value = null
+                _installedStamp.value = null
+                val connected = service?.asBinder()?.isBinderAlive == true
+                val code = if (connected) daemon.getRootImplementation().getOrElse { e ->
+                    logW("update: root implementation unreadable", e)
                     IManagerService.ROOT_UNKNOWN
-                }
-            _root.value = RootState(code)
+                } else IManagerService.ROOT_UNKNOWN
+                _root.value = RootState(code, connected)
+                val installed = if (connected) daemon.getFrameworkVersionCode().getOrNull() ?: 0L else 0L
+                val name = if (connected) daemon.getFrameworkVersionName().getOrNull()?.takeIf { it.isNotBlank() } else null
+                _installedVersion.value = if (installed > 0) name?.let { "$it ($installed)" } ?: installed.toString() else name
+                val stamp = if (connected) daemon.getBuildStamp().getOrNull() else null
+                _installedStamp.value = stamp
+                updates.refresh(installed, stamp)
+            }
         }
+    }
+
+    fun retry() {
+        if (_retrying.value) return
+        _retrying.value = true
         viewModelScope.launch {
-            val installed =
-                daemon.getFrameworkVersionCode().getOrElse { e ->
-                    logW("update: installed framework version unavailable, update check skipped", e)
-                    0L
-                }
-            updates.refresh(installed, daemon.getBuildStamp().getOrNull())
+            try {
+                val installed = daemon.getFrameworkVersionCode().getOrNull() ?: 0L
+                updates.refresh(installed, daemon.getBuildStamp().getOrNull(), GitHubRepository.Freshness.Force)
+            } finally {
+                _retrying.value = false
+            }
         }
     }
 
@@ -200,6 +227,7 @@ class FrameworkUpdateViewModel : ViewModel() {
      * the daemon had quietly finished.
      */
     fun flash() {
+        if (!root.value.canFlash || !daemon.isAlive || update.value.installedVersionCode <= 0) return
         val zip =
             chosenZip.value
                 ?: run {

@@ -74,7 +74,10 @@ import org.matrix.vector.ui.theme.ThemeMode
 import org.matrix.vector.ui.R as UiR
 
 @Composable
-fun SettingsScreen(onRearrangePanels: () -> Unit) {
+fun SettingsScreen(
+    onRearrangePanels: () -> Unit,
+    onOpenCanary: () -> Unit,
+) {
     val listState = rememberLazyListState()
     val snackbars = remember { SnackbarHostState() }
     val backupActions = rememberSettingsBackupActions(snackbars)
@@ -160,6 +163,11 @@ fun SettingsScreen(onRearrangePanels: () -> Unit) {
             }
             item("navigation") {
                 SettingsGroup(R.string.settings_navigation) { NavigationSettings(onRearrangePanels) }
+            }
+            item("help") {
+                SettingsGroup(R.string.settings_help) {
+                    SettingAction(R.string.settings_canary, onOpenCanary)
+                }
             }
         }
     }
