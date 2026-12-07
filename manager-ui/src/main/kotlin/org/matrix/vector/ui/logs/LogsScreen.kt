@@ -69,10 +69,10 @@ import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
+import org.matrix.vector.ui.SnackbarDuration
+import org.matrix.vector.ui.SharedSnackbarHost
+import org.matrix.vector.ui.SnackbarHostState
+import org.matrix.vector.ui.SnackbarResult
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -109,8 +109,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.itos.coui.button.Button
-import com.itos.coui.button.CouiButtonStyle
 import com.itos.coui.dialog.CouiDialogAction
 import com.itos.coui.dialog.CouiDialogDefaults
 import com.itos.coui.dialog.Dialog
@@ -309,19 +307,7 @@ fun LogsScreen(
             }
         },
         floatingActionButton = {
-            SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) { data ->
-                Row(
-                    modifier = Modifier.padding(12.dp).background(CouiTheme.colorScheme.menuSurface, CouiShape(20.dp))
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(text = data.visuals.message, kind = CouiTextKind.ItemSummary, modifier = Modifier.weight(1f))
-                    data.visuals.actionLabel?.let { label ->
-                        Button(text = label, onClick = data::performAction, style = CouiButtonStyle.Transparent)
-                    }
-                }
-            }
+            SharedSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter))
         },
     ) { innerPadding ->
         Column(

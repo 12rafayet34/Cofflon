@@ -1,167 +1,154 @@
 package org.matrix.vector.ui
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Snackbar
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarVisuals
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.itos.coui.button.Button
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text
+import com.itos.coui.theme.CouiTheme
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import org.matrix.vector.ui.navigation.LocalPanelNavigationHeight
 
-/**
- * What a message is telling you, which decides how it looks.
- *
- * A snackbar that says "force stopped" and a snackbar that says "could not uninstall" should not be
- * the same object — the second one is a failure the user has to react to, and making both a plain
- * grey bar means neither registers.
- */
-enum class SnackbarTone {
-    /** Something happened. Nothing to react to. */
-    Neutral,
-    /** It worked. */
-    Success,
-    /** It is happening now and will take a while. */
-    Working,
-    /** It did not work. */
-    Failure,
+enum class SnackbarTone { Neutral, Success, Working, Failure }
+
+enum class SnackbarDuration(internal val millis: Long) {
+    Short(4_000), Long(10_000), Indefinite(kotlin.Long.MAX_VALUE),
 }
 
-/** A message with a tone attached, carried through the standard [SnackbarHostState] channel. */
-class TonedSnackbarVisuals(
-    override val message: String,
-    val tone: SnackbarTone = SnackbarTone.Neutral,
-    override val duration: SnackbarDuration =
-        if (tone == SnackbarTone.Failure) SnackbarDuration.Long else SnackbarDuration.Short,
-) : SnackbarVisuals {
-    override val actionLabel: String? = null
-    override val withDismissAction: Boolean = false
+enum class SnackbarResult { Dismissed, ActionPerformed }
+
+class SnackbarData internal constructor(
+    internal val message: String,
+    internal val actionLabel: String?,
+    internal val duration: SnackbarDuration,
+    internal val tone: SnackbarTone,
+) {
+    internal val result = CompletableDeferred<SnackbarResult>()
+
+    fun dismiss() { result.complete(SnackbarResult.Dismissed) }
+
+    internal fun performAction() { result.complete(SnackbarResult.ActionPerformed) }
 }
 
-/** Shows a toned message, replacing whatever is on screen. */
-suspend fun SnackbarHostState.show(message: String, tone: SnackbarTone = SnackbarTone.Neutral) {
-    currentSnackbarData?.dismiss()
-    showSnackbar(TonedSnackbarVisuals(message, tone))
-}
+@Stable
+class SnackbarHostState {
+    private val queue = Mutex()
+    var currentSnackbarData by mutableStateOf<SnackbarData?>(null)
+        private set
 
-/**
- * The managers' snackbar.
- *
- * Material's default is a dark slab with a hard 4dp corner: inverse-surface, so it is dark on a
- * light theme and light on a dark one. That inversion is deliberate in the spec and wrong here — a
- * message that is the opposite colour to everything around it reads as belonging to the system
- * rather than to the app showing it.
- *
- * So it sits on the app's own raised surface and earns its prominence from elevation and shape
- * instead of from inversion, and leads with an icon so the outcome is legible before the sentence
- * is read.
- */
-@Composable
-fun SharedSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
-    SnackbarHost(hostState = hostState, modifier = modifier) { data ->
-        val visuals = data.visuals as? TonedSnackbarVisuals
-        val tone = visuals?.tone ?: SnackbarTone.Neutral
-        val colors = MaterialTheme.colorScheme
-
-        val container =
-            when (tone) {
-                SnackbarTone.Failure -> colors.errorContainer
-                else -> colors.surfaceContainerHighest
-            }
-        val content =
-            when (tone) {
-                SnackbarTone.Failure -> colors.onErrorContainer
-                else -> colors.onSurface
-            }
-        val accent =
-            when (tone) {
-                SnackbarTone.Success -> colors.primary
-                SnackbarTone.Failure -> colors.error
-                else -> colors.primary
-            }
-
-        // Lifted rather than inverted: it still reads as laid over the screen without being the
-        // opposite colour to it.
-        Snackbar(
-            modifier = Modifier.padding(horizontal = 12.dp).shadow(6.dp, RoundedCornerShape(20.dp)),
-            shape = RoundedCornerShape(20.dp),
-            containerColor = container,
-            contentColor = content,
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier =
-                        Modifier.size(28.dp)
-                            .clip(CircleShape)
-                            .background(accent.copy(alpha = 0.18f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ToneIcon(tone = tone, tint = accent)
-                }
-                Spacer(Modifier.width(12.dp))
-                Text(text = data.visuals.message, style = MaterialTheme.typography.bodyMedium)
-            }
+    suspend fun showSnackbar(
+        message: String,
+        actionLabel: String? = null,
+        duration: SnackbarDuration = if (actionLabel == null) SnackbarDuration.Short else SnackbarDuration.Indefinite,
+        tone: SnackbarTone = SnackbarTone.Neutral,
+    ): SnackbarResult = queue.withLock {
+        val data = SnackbarData(message, actionLabel, duration, tone)
+        currentSnackbarData = data
+        try {
+            data.result.await()
+        } finally {
+            currentSnackbarData = null
         }
     }
 }
 
-@Composable
-private fun ToneIcon(tone: SnackbarTone, tint: Color) {
-    val icon: ImageVector =
-        when (tone) {
-            SnackbarTone.Success -> Icons.Rounded.CheckCircle
-            SnackbarTone.Failure -> Icons.Rounded.ErrorOutline
-            SnackbarTone.Working -> Icons.Rounded.Bolt
-            SnackbarTone.Neutral -> Icons.Rounded.Info
-        }
+suspend fun SnackbarHostState.show(message: String, tone: SnackbarTone = SnackbarTone.Neutral) {
+    currentSnackbarData?.dismiss()
+    showSnackbar(message, duration = if (tone == SnackbarTone.Failure) SnackbarDuration.Long else SnackbarDuration.Short, tone = tone)
+}
 
-    if (tone == SnackbarTone.Working) {
-        // Work that takes ten seconds needs to look like it is still happening; a static icon on a
-        // message that says "optimizing" is indistinguishable from one that has stalled.
-        val spin = rememberInfiniteTransition(label = "working")
-        val angle by
-            spin.animateFloat(
-                initialValue = 0f,
-                targetValue = 360f,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(1600, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart,
-                    ),
-                label = "workingAngle",
-            )
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp).rotate(angle))
-    } else {
-        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp))
+@Composable
+fun SharedSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifier) {
+    val data = hostState.currentSnackbarData
+    val accessibility = LocalAccessibilityManager.current
+    LaunchedEffect(data, accessibility) {
+        if (data != null && data.duration != SnackbarDuration.Indefinite) {
+            val timeout = accessibility?.calculateRecommendedTimeoutMillis(
+                data.duration.millis, containsIcons = true, containsText = true, containsControls = data.actionLabel != null,
+            ) ?: data.duration.millis
+            delay(timeout)
+            data.dismiss()
+        }
+    }
+
+    val visibility = remember { MutableTransitionState(false) }
+    var displayed by remember { mutableStateOf<SnackbarData?>(null) }
+    LaunchedEffect(data) {
+        if (data != null) displayed = data
+        visibility.targetState = data != null
+    }
+    val barHeight = LocalPanelNavigationHeight.current
+    val bottom = if (barHeight > 0.dp) Modifier.padding(bottom = barHeight)
+        else Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+    AnimatedVisibility(
+        visibleState = visibility,
+        modifier = modifier.then(bottom).padding(horizontal = 16.dp).padding(bottom = 16.dp),
+        enter = fadeIn(tween(180)) + slideInVertically(tween(180)) { it / 4 },
+        exit = fadeOut(tween(120)) + slideOutVertically(tween(120)) { it / 4 },
+    ) {
+        val message = displayed ?: return@AnimatedVisibility
+        val colors = CouiTheme.colorScheme
+        val icon = when (message.tone) {
+            SnackbarTone.Neutral -> Icons.Rounded.Info
+            SnackbarTone.Success -> Icons.Rounded.CheckCircle
+            SnackbarTone.Working -> Icons.Rounded.Bolt
+            SnackbarTone.Failure -> Icons.Rounded.ErrorOutline
+        }
+        Row(
+            Modifier.background(colors.menuSurface, CouiShape(20.dp)).semantics {
+                liveRegion = LiveRegionMode.Polite
+                dismiss { message.dismiss(); true }
+            }.padding(horizontal = 16.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(icon, null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(colors.accentOnSurface))
+            Text(text = message.message, kind = CouiTextKind.ItemSummary, color = colors.onSurface, modifier = Modifier.weight(1f, fill = false))
+            message.actionLabel?.let { label ->
+                Button(text = label, onClick = message::performAction, style = CouiButtonStyle.Transparent)
+            }
+        }
     }
 }

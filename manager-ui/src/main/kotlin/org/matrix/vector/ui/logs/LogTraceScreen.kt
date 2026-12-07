@@ -12,8 +12,8 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.ContentCopy
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
+import org.matrix.vector.ui.SharedSnackbarHost
+import org.matrix.vector.ui.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,7 +53,7 @@ fun LogTraceScreen(text: String, onNavigateBack: () -> Unit) {
     val frameCopied = stringResource(R.string.crash_frame_copied)
 
     Scaffold(
-        floatingActionButton = { SnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) },
+        floatingActionButton = { SharedSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) },
         topBar = {
             LargeTopAppBar(
                 title = { BasicText(stringResource(R.string.logs_trace_title), style = LocalCouiTextStyle.current) },
