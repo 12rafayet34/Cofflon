@@ -4,7 +4,9 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -13,6 +15,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
@@ -20,6 +23,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,6 +70,7 @@ import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.TopAppBar
 import org.matrix.vector.manager.R
 import org.matrix.vector.manager.ui.screens.modules.ModuleIconButton
+import kotlin.math.abs
 
 /**
  * GitHub, inside Vector.
@@ -98,22 +103,28 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
     val dark = CouiTheme.isDark
     val colors = CouiTheme.colorScheme
     val surface = colors.surface
-
-    var progress by remember { mutableIntStateOf(0) }
-    var title by remember { mutableStateOf("") }
-    var host by remember { mutableStateOf(Uri.parse(url).host.orEmpty()) }
-    var secure by remember { mutableStateOf(url.startsWith("https")) }
-    var barVisible by remember { mutableStateOf(true) }
-    var canGoForward by remember { mutableStateOf(false) }
-    var failed by remember { mutableStateOf(false) }
-    var pageLoading by remember { mutableStateOf(false) }
-
-    // Both the page's colour scheme and whether it may reach the network at all are decided by the
-    // context this is built with, and cannot be changed afterwards. See [forWebView].
     val themedContext = remember(dark) { context.forWebView(dark) }
 
+    var progress by remember(themedContext, url) { mutableIntStateOf(5) }
+    var title by remember(themedContext, url) { mutableStateOf("") }
+    var host by remember(themedContext, url) { mutableStateOf(Uri.parse(url).host.orEmpty()) }
+    var secure by remember(themedContext, url) { mutableStateOf(url.startsWith("https")) }
+    var barVisible by remember(themedContext, url) { mutableStateOf(true) }
+    var canGoForward by remember(themedContext, url) { mutableStateOf(false) }
+    var failed by remember(themedContext, url) { mutableStateOf(false) }
+    var pageLoading by remember(themedContext, url) { mutableStateOf(true) }
+    var contentReady by remember(themedContext, url) { mutableStateOf(false) }
+
+    fun startLoading() {
+        failed = false
+        pageLoading = true
+        progress = 5
+        contentReady = false
+        barVisible = true
+    }
+
     val webView =
-        remember(themedContext) {
+        remember(themedContext, url) {
             WebView(themedContext).apply {
                 layoutParams =
                     ViewGroup.LayoutParams(
@@ -136,12 +147,39 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                     WebSettingsCompat.setAlgorithmicDarkeningAllowed(settings, true)
                 }
 
-                // Past the first 120px only, and with a 12px deadband either way, so the bar does
-                // not flicker on the small offsets a tap or a settling fling produces.
-                setOnScrollChangeListener { _, _, scrollY, _, oldScrollY ->
-                    val delta = scrollY - oldScrollY
-                    if (delta > 12 && scrollY > 120) barVisible = false
-                    else if (delta < -12) barVisible = true
+                val touchSlop = ViewConfiguration.get(themedContext).scaledTouchSlop
+                var touchY = 0f
+                var dragDirection = 0
+                var scrollAnchor = 0
+                var loadId = 0L
+                setOnTouchListener { view, event ->
+                    when (event.actionMasked) {
+                        MotionEvent.ACTION_DOWN -> {
+                            touchY = event.rawY
+                            dragDirection = 0
+                            scrollAnchor = view.scrollY
+                        }
+                        MotionEvent.ACTION_MOVE -> if (event.pointerCount == 1) {
+                            val distance = touchY - event.rawY
+                            if (abs(distance) > touchSlop) {
+                                val direction = if (distance > 0) 1 else -1
+                                if (direction != dragDirection) scrollAnchor = view.scrollY
+                                dragDirection = direction
+                                touchY = event.rawY
+                            }
+                        }
+                        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL,
+                        MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_POINTER_UP -> dragDirection = 0
+                    }
+                    false
+                }
+                setOnScrollChangeListener { view, _, scrollY, _, _ ->
+                    if (scrollY <= 120) barVisible = true
+                    else if (contentReady && !pageLoading && !failed && view.canScrollVertically(-1)) {
+                        val delta = scrollY - scrollAnchor
+                        if (dragDirection > 0 && delta > 12) barVisible = false
+                        else if (dragDirection < 0 && delta < -12) barVisible = true
+                    }
                 }
 
                 webChromeClient = object : WebChromeClient() {
@@ -168,14 +206,14 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                                 }
                                 return true
                             }
+                            if (request.isForMainFrame) barVisible = true
                             return false
                         }
 
                         override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) {
-                            failed = false
-                            pageLoading = true
-                            progress = 5
-                            barVisible = true
+                            loadId++
+                            dragDirection = 0
+                            startLoading()
                             title = ""
                             url?.let {
                                 host = Uri.parse(it).host.orEmpty()
@@ -184,10 +222,20 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                         }
 
                         override fun onPageFinished(view: WebView, url: String?) {
+                            if (url != view.url) return
                             progress = 100
                             pageLoading = false
-                            if (!failed) title = view.title.orEmpty()
                             canGoForward = view.canGoForward()
+                            if (failed) return
+                            title = view.title.orEmpty()
+                            view.postVisualStateCallback(loadId, object : WebView.VisualStateCallback() {
+                                override fun onComplete(requestId: Long) {
+                                    if (requestId == loadId && !pageLoading && !failed) {
+                                        contentReady = true
+                                        dragDirection = 0
+                                    }
+                                }
+                            })
                         }
 
                         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
@@ -195,28 +243,36 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                         }
 
                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                            if (request.isForMainFrame) {
-                                failed = true
-                                progress = 100
-                                pageLoading = false
-                                barVisible = true
-                                secure = false
-                            }
+                            if (!request.isForMainFrame) return
+                            failed = true
+                            progress = 100
+                            pageLoading = false
+                            contentReady = false
+                            barVisible = true
+                            secure = false
                         }
                     }
                 loadUrl(url)
             }
         }
 
+    val reload = {
+        startLoading()
+        webView.reload()
+    }
     val goBack = {
+        barVisible = true
         if (webView.canGoBack()) webView.goBack() else onNavigateBack()
     }
     BackHandler(onBack = goBack)
 
     val toolbarBackdrop = rememberCouiBackdrop()
     Column(Modifier.fillMaxSize().background(surface).windowInsetsPadding(WindowInsets.safeDrawing)) {
+        val canAutoHide = contentReady && !pageLoading && !failed
+        val toolbarVisibility = remember(canAutoHide) { MutableTransitionState(true) }
+        toolbarVisibility.targetState = !canAutoHide || barVisible
         AnimatedVisibility(
-            visible = barVisible,
+            visibleState = toolbarVisibility,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
@@ -226,7 +282,7 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                     title = {
                         Column {
                             Text(
-                                text = title.ifBlank { host },
+                                text = title.ifBlank { host.ifBlank { url } },
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 kind = CouiTextKind.TopBar,
@@ -260,10 +316,13 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                         ModuleIconButton(
                             icon = Icons.AutoMirrored.Rounded.ArrowForward,
                             label = stringResource(R.string.web_forward),
-                            onClick = { if (webView.canGoForward()) webView.goForward() },
+                            onClick = {
+                                barVisible = true
+                                if (webView.canGoForward()) webView.goForward()
+                            },
                             enabled = canGoForward,
                         )
-                        ModuleIconButton(Icons.Rounded.Refresh, stringResource(R.string.status_refresh), onClick = webView::reload)
+                        ModuleIconButton(Icons.Rounded.Refresh, stringResource(R.string.status_refresh), onClick = reload)
                         ModuleIconButton(
                             icon = Icons.AutoMirrored.Rounded.OpenInNew,
                             label = stringResource(R.string.web_open_external),
@@ -291,7 +350,7 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
         Column(Modifier.weight(1f).fillMaxWidth()) {
             // A hairline that only exists while loading; no permanent divider to break the plane.
             val shown by animateFloatAsState(
-                targetValue = if (pageLoading && progress < 100) 1f else 0f,
+                targetValue = if (pageLoading) 1f else 0f,
                 label = "webProgressAlpha",
             )
             if (shown > 0f) {
@@ -316,9 +375,9 @@ fun WebScreen(url: String, onNavigateBack: () -> Unit) {
                 }
                 if (failed) {
                     Box(Modifier.fillMaxSize().background(surface), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Text(text = stringResource(R.string.web_load_failed), kind = CouiTextKind.ItemTitle, color = colors.onSurface)
-                            Button(text = stringResource(R.string.retry), onClick = webView::reload)
+                            Button(text = stringResource(R.string.retry), onClick = reload)
                         }
                     }
                 }
