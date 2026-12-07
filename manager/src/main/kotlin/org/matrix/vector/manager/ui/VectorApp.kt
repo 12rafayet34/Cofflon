@@ -21,8 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.EntryProviderScope
@@ -39,6 +41,7 @@ import org.matrix.vector.manager.di.ServiceLocator
 import org.matrix.vector.manager.ui.navigation.Canary
 import org.matrix.vector.manager.ui.navigation.CrashTrace
 import org.matrix.vector.manager.ui.navigation.DeepLink
+import org.matrix.vector.manager.ui.navigation.DetailRootContentKey
 import org.matrix.vector.manager.ui.navigation.FrameworkUpdate
 import org.matrix.vector.manager.ui.navigation.Logs
 import org.matrix.vector.manager.ui.navigation.LogTrace
@@ -49,6 +52,9 @@ import org.matrix.vector.manager.ui.navigation.SystemStatus
 import org.matrix.vector.manager.ui.navigation.TOP_LEVEL_DESTINATIONS
 import org.matrix.vector.manager.ui.navigation.TopLevelRoute
 import org.matrix.vector.manager.ui.navigation.Web
+import org.matrix.vector.manager.ui.navigation.detailPop
+import org.matrix.vector.manager.ui.navigation.detailPush
+import org.matrix.vector.manager.ui.navigation.rememberDetailMotion
 import org.matrix.vector.manager.ui.screens.canary.CanaryScreen
 import org.matrix.vector.manager.ui.screens.home.CrashTraceScreen
 import org.matrix.vector.manager.ui.screens.home.HomeScreen
@@ -164,16 +170,21 @@ fun VectorApp() {
                         }
                     }
                 }
-                NavDisplay(
-                    backStack = listOf(TopLevelRoute.Home) + backStack.drop(1),
-                    onBack = { navigator.back() },
-                    entryDecorators = listOf(
-                        rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberViewModelStoreNavEntryDecorator(),
-                    ),
-                    entryProvider = entryProvider { registerRoutes(navigator) },
-                )
             }
+            val direction = if (LocalLayoutDirection.current == LayoutDirection.Ltr) 1 else -1
+            NavDisplay(
+                backStack = listOf(TopLevelRoute.Home) + backStack.drop(1),
+                onBack = { navigator.back() },
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberViewModelStoreNavEntryDecorator(),
+                    rememberDetailMotion(),
+                ),
+                transitionSpec = { detailPush(direction) },
+                popTransitionSpec = { detailPop(direction) },
+                predictivePopTransitionSpec = { detailPop(direction, predictive = true) },
+                entryProvider = entryProvider { registerRoutes(navigator) },
+            )
             if (showBar) {
                 Box(Modifier.align(Alignment.BottomCenter).onSizeChanged { barHeightPx = it.height }) {
                     PanelNavigationBar(
@@ -211,7 +222,7 @@ private fun RootPage(route: NavKey, open: (NavKey) -> Unit) {
 }
 
 private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
-    entry<TopLevelRoute.Home> {}
+    entry<TopLevelRoute.Home>(clazzContentKey = { DetailRootContentKey }) {}
     entry<Logs> {
         val logSource = remember { VectorLogSource() }
         LogsScreen(
