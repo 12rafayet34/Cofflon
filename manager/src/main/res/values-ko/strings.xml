@@ -12,6 +12,7 @@
     <string name="about_project_home">프로젝트 홈페이지</string>
     <string name="about_report_issue">문제 신고</string>
     <string name="about_license">오픈 소스 라이선스</string>
+    <string name="about_release_channel">릴리스 채널</string>
     <string name="nav_logs">로그</string>
 
     <string name="panels_done">완료</string>

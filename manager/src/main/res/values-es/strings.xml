@@ -12,6 +12,7 @@
     <string name="about_project_home">Página del proyecto</string>
     <string name="about_report_issue">Informar de un problema</string>
     <string name="about_license">Licencia de código abierto</string>
+    <string name="about_release_channel">Canal de lanzamientos</string>
     <string name="nav_logs">Registros</string>
 
     <string name="panels_done">Listo</string>

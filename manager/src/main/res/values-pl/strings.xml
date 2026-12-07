@@ -20,6 +20,7 @@
     <string name="about_project_home">Strona projektu</string>
     <string name="about_report_issue">Zgłoś problem</string>
     <string name="about_license">Licencja otwartego oprogramowania</string>
+    <string name="about_release_channel">Kanał nowych wersji</string>
     <string name="nav_logs">Dzienniki</string>
     <!-- Rearranging the panels, and the ball that can stand in for the bar -->
     <string name="panels_done">Gotowe</string>

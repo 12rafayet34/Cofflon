@@ -12,6 +12,7 @@
     <string name="about_project_home">Page du projet</string>
     <string name="about_report_issue">Signaler un problème</string>
     <string name="about_license">Licence libre</string>
+    <string name="about_release_channel">Canal de publication</string>
     <string name="nav_logs">Journaux</string>
 
     <string name="panels_done">Terminé</string>

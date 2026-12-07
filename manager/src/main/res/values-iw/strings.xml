@@ -16,6 +16,7 @@
     <string name="about_project_home">דף הבית של המיזם</string>
     <string name="about_report_issue">דיווח על בעיה</string>
     <string name="about_license">רישיון קוד פתוח</string>
+    <string name="about_release_channel">ערוץ פרסום גרסאות</string>
     <string name="nav_logs">יומנים</string>
 
     <string name="panels_done">סיום</string>

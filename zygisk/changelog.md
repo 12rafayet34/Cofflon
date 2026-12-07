@@ -1,4 +1,4 @@
-Vector 2.2 is a hotfix for 2.1, and it brings libxposed API 102 — where a module can be swapped out without taking the process down with it.
+The following release notes are from upstream Vector 2.2, a hotfix for 2.1 that brings libxposed API 102 — where a module can be swapped out without taking the process down with it.
 
 > [!IMPORTANT]
 > If you installed the manager as a separate app, uninstall it before updating: a 2.1 manager cannot talk to a 2.2 daemon. A parasitic manager needs nothing.

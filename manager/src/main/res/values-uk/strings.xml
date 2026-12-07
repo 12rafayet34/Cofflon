@@ -12,6 +12,7 @@
     <string name="about_project_home">Сторінка проєкту</string>
     <string name="about_report_issue">Повідомити про проблему</string>
     <string name="about_license">Ліцензія відкритого ПЗ</string>
+    <string name="about_release_channel">Канал публікації версій</string>
     <string name="nav_logs">Журнали</string>
 
     <string name="panels_done">Готово</string>

@@ -12,6 +12,7 @@
     <string name="about_project_home">الصفحة الرئيسية للمشروع</string>
     <string name="about_report_issue">الإبلاغ عن مشكلة</string>
     <string name="about_license">ترخيص المصدر المفتوح</string>
+    <string name="about_release_channel">قناة الإصدارات</string>
     <string name="nav_logs">السجلات</string>
 
     <string name="panels_done">تمّ</string>

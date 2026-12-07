@@ -11,6 +11,7 @@
     <string name="about_project_home">Страница проекта</string>
     <string name="about_report_issue">Сообщить о проблеме</string>
     <string name="about_license">Лицензия открытого ПО</string>
+    <string name="about_release_channel">Канал публикации версий</string>
     <string name="nav_logs">Журнал</string>
 
     <string name="panels_done">Готово</string>

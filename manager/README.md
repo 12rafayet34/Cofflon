@@ -1,4 +1,4 @@
-# Vector Manager
+# Cofflon Manager
 
 The manager app: Jetpack Compose, one activity, configuring the root daemon over Binder. It holds
 no privilege of its own — everything it does to the device, it asks the daemon to do. It replaces
@@ -89,7 +89,7 @@ asserting the old meaning until someone notices, which can be a long time.
 The version code is `git rev-list --count refs/remotes/origin/master`, so a branch build and a
 master build can share one; `module.prop` and the status page carry a build stamp, which is often
 the only way to tell two builds apart on a device. It names where the build came from as well as
-what it was built from. The commit leads and what follows says where: `93d66473-JingMatrix-Vector`
+what it was built from. The commit leads and what follows says where: `96461e21-LyraVoid-Cofflon`
 for a CI build, the bare `93d66473` for a local one, and `93d66473+thinkpad` — the machine that made
 it — when the tree was not clean.
 

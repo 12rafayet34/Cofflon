@@ -36,6 +36,7 @@ import org.matrix.vector.manager.ui.screens.home.DiagnosticPage
 import org.matrix.vector.ui.store.TonalCard
 
 private const val LICENSE_URL = "https://www.gnu.org/copyleft/gpl.html"
+private const val RELEASE_CHANNEL_URL = "https://t.me/Cofflon"
 
 @Composable
 internal fun AboutScreen(onNavigateBack: () -> Unit, onOpenUrl: (String) -> Unit) {
@@ -56,6 +57,8 @@ internal fun AboutScreen(onNavigateBack: () -> Unit, onOpenUrl: (String) -> Unit
                 AboutLinkRow(stringResource(R.string.about_report_issue)) { onOpenUrl("$projectUrl/issues") }
                 Divider()
                 AboutLinkRow(stringResource(R.string.about_license)) { onOpenUrl(LICENSE_URL) }
+                Divider()
+                AboutLinkRow(stringResource(R.string.about_release_channel)) { onOpenUrl(RELEASE_CHANNEL_URL) }
             }
         }
         item(key = "credits") {

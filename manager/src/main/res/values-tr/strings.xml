@@ -12,6 +12,7 @@
     <string name="about_project_home">Proje ana sayfası</string>
     <string name="about_report_issue">Sorun bildir</string>
     <string name="about_license">Açık kaynak lisansı</string>
+    <string name="about_release_channel">Sürüm kanalı</string>
     <string name="nav_logs">Günlükler</string>
 
     <string name="panels_done">Bitti</string>

@@ -16,6 +16,7 @@
     <string name="about_project_home">Beranda proyek</string>
     <string name="about_report_issue">Laporkan masalah</string>
     <string name="about_license">Lisensi sumber terbuka</string>
+    <string name="about_release_channel">Kanal rilis</string>
     <string name="nav_logs">Log</string>
 
     <string name="panels_done">Selesai</string>

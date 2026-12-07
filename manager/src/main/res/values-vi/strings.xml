@@ -12,6 +12,7 @@
     <string name="about_project_home">Trang chủ dự án</string>
     <string name="about_report_issue">Báo cáo sự cố</string>
     <string name="about_license">Giấy phép mã nguồn mở</string>
+    <string name="about_release_channel">Kênh phát hành</string>
     <string name="nav_logs">Nhật ký</string>
 
     <string name="panels_done">Xong</string>

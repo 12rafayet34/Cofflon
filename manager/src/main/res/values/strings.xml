@@ -21,6 +21,7 @@
     <string name="about_project_home">Project home</string>
     <string name="about_report_issue">Report an issue</string>
     <string name="about_license">Open-source license</string>
+    <string name="about_release_channel">Release channel</string>
     <string name="nav_logs">Logs</string>
 
     <!-- Rearranging the panels, and the ball that can stand in for the bar -->
