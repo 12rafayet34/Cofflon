@@ -415,4 +415,10 @@
     <string name="action_install_other_user_prompt_app">Виберіть користувача, для якого встановити застосунок.</string>
     <string name="action_installed_other_user">Встановлено для %1$s.</string>
     <string name="action_install_other_user_failed">Не вдалося встановити для %1$s.</string>
+    <string name="scope_enable_module">Увімкнути модуль</string>
+    <string name="scope_more_actions">Інші дії</string>
+    <string name="scope_recommended_app">Рекомендовано</string>
+    <string name="scope_no_daemon">Vector не запущено, тому область недоступна.</string>
+    <string name="modules_select_module">Вибрати модуль</string>
+    <string name="modules_card_version">Версія: %1$s (%2$d)</string>
 </resources>

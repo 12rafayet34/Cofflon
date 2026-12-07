@@ -435,4 +435,10 @@
     <string name="action_install_other_user_prompt_app">Wybierz użytkownika, dla którego zainstalować tę aplikację.</string>
     <string name="action_installed_other_user">Zainstalowano dla %1$s.</string>
     <string name="action_install_other_user_failed">Nie udało się zainstalować dla %1$s.</string>
+    <string name="scope_enable_module">Włącz moduł</string>
+    <string name="scope_more_actions">Więcej działań</string>
+    <string name="scope_recommended_app">Polecane</string>
+    <string name="scope_no_daemon">Vector nie działa, więc zakres jest niedostępny.</string>
+    <string name="modules_select_module">Wybierz moduł</string>
+    <string name="modules_card_version">Wersja: %1$s (%2$d)</string>
 </resources>

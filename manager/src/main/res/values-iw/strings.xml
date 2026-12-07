@@ -399,4 +399,10 @@
     <string name="action_install_other_user_prompt_app">בחר את המשתמש שעבורו להתקין את האפליקציה הזאת.</string>
     <string name="action_installed_other_user">הותקן עבור %1$s.</string>
     <string name="action_install_other_user_failed">לא ניתן היה להתקין עבור %1$s.</string>
+    <string name="scope_enable_module">הפעל מודול</string>
+    <string name="scope_more_actions">פעולות נוספות</string>
+    <string name="scope_recommended_app">מומלץ</string>
+    <string name="scope_no_daemon">Vector אינו פועל, ולכן ההיקף אינו זמין.</string>
+    <string name="modules_select_module">בחר מודול</string>
+    <string name="modules_card_version">גרסה: %1$s (%2$d)</string>
 </resources>

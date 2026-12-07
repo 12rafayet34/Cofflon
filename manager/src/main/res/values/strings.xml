@@ -201,6 +201,9 @@
     <string name="scope_backup_done">Scope saved.</string>
     <string name="scope_backup_failed">Could not read or write that file.</string>
     <string name="scope_select">Selection</string>
+    <string name="scope_enable_module">Enable module</string>
+    <string name="scope_more_actions">More actions</string>
+    <string name="scope_recommended_app">Recommended</string>
     <string name="scope_sort">Sort</string>
     <string name="scope_modules">Other modules</string>
     <string name="scope_include_new_apps">Add new apps automatically</string>
@@ -216,6 +219,7 @@
     <string name="scope_sort_name">By name</string>
     <string name="scope_search_hint">Search apps</string>
     <string name="scope_no_match">No app matches that search or filter.</string>
+    <string name="scope_no_daemon">Vector is not running, so the scope is unavailable.</string>
     <string name="scope_system_apps">System apps</string>
     <string name="scope_games">Games</string>
     <string name="scope_recommended">Requested by this module</string>
@@ -280,6 +284,8 @@
     <string name="scope_origin_chosen">Your choice</string>
     <string name="scope_origin_derived">Always in scope</string>
     <string name="modules_selection_clear">Clear the selection</string>
+    <string name="modules_select_module">Select module</string>
+    <string name="modules_card_version">Version: %1$s (%2$d)</string>
     <plurals name="modules_selected">
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>

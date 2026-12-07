@@ -407,4 +407,10 @@
     <string name="action_install_other_user_prompt_app">اختر المستخدم الذي تريد تثبيت هذا التطبيق له.</string>
     <string name="action_installed_other_user">تم التثبيت لـ %1$s.</string>
     <string name="action_install_other_user_failed">تعذّر التثبيت لـ %1$s.</string>
+    <string name="scope_enable_module">تفعيل الوحدة</string>
+    <string name="scope_more_actions">إجراءات أخرى</string>
+    <string name="scope_recommended_app">موصى به</string>
+    <string name="scope_no_daemon">Vector غير قيد التشغيل، لذا يتعذر قراءة النطاق.</string>
+    <string name="modules_select_module">اختر وحدة</string>
+    <string name="modules_card_version">الإصدار: %1$s (%2$d)</string>
 </resources>

@@ -1,9 +1,25 @@
 package org.matrix.vector.manager.ui.screens.modules
 
-import org.matrix.vector.ui.REACH_ICON_SIZE
-import org.matrix.vector.ui.UpdatableVersion
-import org.matrix.vector.ui.ModuleRow as SharedModuleRow
-import org.matrix.vector.ui.ApiBadge as SharedApiBadge
+import android.os.Build
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.BasicText
+import com.itos.coui.layout.Scaffold as CouiScaffold
+import com.itos.coui.layout.CouiPageDefaults
+import com.itos.coui.layout.rememberCouiImeInsets
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.Menu
+import com.itos.coui.segmentbutton.SegmentedControl
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
+import com.itos.coui.theme.CouiColor
+import com.itos.coui.theme.CouiTheme
+import com.itos.coui.theme.LocalCouiTextStyle
+import com.itos.coui.topappbar.LargeTopAppBar
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -24,48 +40,33 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.SettingsBackupRestore
 import androidx.compose.material.icons.rounded.Block
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FilterList
-import androidx.compose.material.icons.rounded.Android
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.SaveAlt
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Tab
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,7 +82,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -114,14 +114,12 @@ import org.matrix.vector.ui.R as UiR
 import org.matrix.vector.manager.data.model.InstalledModule
 import org.matrix.vector.manager.di.ServiceLocator
 import org.matrix.vector.ui.AppIcon
+import org.matrix.vector.ui.contextClickable
 import org.matrix.vector.manager.ui.components.PackageActionSheet
 import org.matrix.vector.ui.SnackbarTone
 import org.matrix.vector.ui.SharedSnackbarHost
 import org.matrix.vector.ui.show
 import org.matrix.vector.manager.ui.components.PackageActionResult
-import org.matrix.vector.ui.PanelHeader
-import org.matrix.vector.ui.SearchField
-import org.matrix.vector.ui.theme.Mono
 import androidx.compose.material3.Surface
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -137,17 +135,6 @@ class ModulesViewModelFactory : ViewModelProvider.Factory {
             as T
 }
 
-/**
- * The module list.
- *
- * Its first job is to answer *what is running*, so enabled modules sort to the top, a disabled row
- * is dimmed and the module's own name carries the state in its colour — legible from the shape of
- * the list itself, not only from the position of a switch. The header says the same thing
- * numerically, and the filter turns it into a question that can be asked directly.
- *
- * Each row also carries the module's **reach**: which apps it is scoped to, as icons. That is the
- * fact behind most trips into the scope editor, so showing it here saves the trip.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModulesScreen(
@@ -161,7 +148,6 @@ fun ModulesScreen(
     val filter by viewModel.filter.collectAsStateWithLifecycle()
     val sort by viewModel.sort.collectAsStateWithLifecycle()
     val facts by viewModel.facts.collectAsStateWithLifecycle()
-    val counts by viewModel.counts.collectAsStateWithLifecycle()
     val daemonAvailable by viewModel.daemonAvailable.collectAsStateWithLifecycle()
     val scanFailed by viewModel.scanFailed.collectAsStateWithLifecycle()
 
@@ -268,79 +254,78 @@ fun ModulesScreen(
             }
         }
 
-    Scaffold(snackbarHost = { SharedSnackbarHost(snackbars) }) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).fillMaxSize()) {
-            // Hoisted above the header: the count in it is the *visible* profile's, so the header
-            // has to know which page is showing. Aggregating across profiles made "4 of 6 active"
-            // describe a set the user was not looking at.
-            val pagerState = rememberPagerState(pageCount = { tabs.size })
-            val visible = tabs.getOrNull(pagerState.currentPage)
-            // The sheet lives outside the pager, so it needs the current page's answer handed to
-            // it rather than reading the whole device's.
-            val present = visible?.modules?.map { it.packageName }?.toSet().orEmpty()
-            val visibleUpgradable = upgradable intersect present
-            val visibleMutedUpgradable = mutedUpgradable intersect present
-
-            // Inside the Column so the per-profile sets are in scope; a modal sheet draws in its
-            // own window, so where it sits in the tree costs nothing.
+    val pagerState = rememberPagerState(pageCount = { tabs.size })
+    val currentPage = pagerState.currentPage.coerceAtMost(tabs.lastIndex.coerceAtLeast(0))
+    CouiScaffold(
+        modifier = Modifier.windowInsetsPadding(rememberCouiImeInsets()),
+        topBar = {
+            Column {
+                LargeTopAppBar(
+                    title = { BasicText(stringResource(R.string.nav_modules), style = LocalCouiTextStyle.current) },
+                    actions = {
+                        ModuleFilterButton(filter, viewModel::setFilter, sort, viewModel::setSort)
+                        ModuleToolbarButton(Icons.Rounded.SettingsBackupRestore, stringResource(R.string.modules_restore)) {
+                            restoreLauncher.launch(arrayOf("*/*"))
+                        }
+                        ModuleToolbarButton(Icons.Rounded.SaveAlt, stringResource(R.string.modules_backup)) {
+                            backupLauncher.launch("vector-modules.bak")
+                        }
+                    },
+                    windowInsets = moduleBarInsets,
+                )
+                ModuleSearch(
+                    query, viewModel::setQuery, stringResource(R.string.modules_search_hint),
+                    Modifier.padding(vertical = 8.dp),
+                )
+            }
+        },
+        floatingActionButton = { SharedSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) },
+    ) { innerPadding ->
+        Column(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding).fillMaxSize()) {
             if (showUpdates) {
+                val present = tabs.getOrNull(currentPage)?.modules?.map { it.packageName }?.toSet().orEmpty()
                 ModuleUpdatesSheet(
                     entries = storeEntries,
-                    upgradable = visibleUpgradable,
-                    mutedUpgradable = visibleMutedUpgradable,
+                    upgradable = upgradable intersect present,
+                    mutedUpgradable = mutedUpgradable intersect present,
                     channel = StoreChannel.of(updateChannel),
                     onStart = viewModel::startUpdates,
                     onDismiss = { showUpdates = false },
                 )
             }
 
-            // The selection bar takes the title and description rows and nothing else, so the
-            // search field below stays exactly where the thumb left it and the list does not jump
-            // the moment a module is picked up. Filling the whole header would leave one row of
-            // controls floating in a band of colour half the height of the header.
-            ModulesHeader(
-                active = visible?.modules?.count { it.isEnabled } ?: counts.first,
-                total = visible?.modules?.size ?: counts.second,
-                onBackup = { backupLauncher.launch("vector-modules.bak") },
-                onRestore = { restoreLauncher.launch(arrayOf("*/*")) },
-                titleOverlay =
-                    if (selection.isEmpty()) null
-                    else {
-                        {
-                            SelectionBar(
-                                count = selection.size,
-                                onClose = viewModel::clearSelection,
-                                onEnable = {
-                                    viewModel.setSelectedEnabled(true) { outcome ->
-                                        reportBatch(
-                                            batchResult(
-                                                R.plurals.modules_batch_enabled,
-                                                R.plurals.modules_batch_already_on,
-                                                R.plurals.modules_batch_all_already_on,
-                                                outcome,
-                                            )
-                                        )
-                                    }
-                                },
-                                onDisable = {
-                                    viewModel.setSelectedEnabled(false) { outcome ->
-                                        reportBatch(
-                                            batchResult(
-                                                R.plurals.modules_batch_disabled,
-                                                R.plurals.modules_batch_already_off,
-                                                R.plurals.modules_batch_all_already_off,
-                                                outcome,
-                                            )
-                                        )
-                                    }
-                                },
-                                onBackup = { selectionBackupLauncher.launch("vector-modules.bak") },
-                                onUninstall = { confirmUninstall = true },
+            if (selection.isNotEmpty()) {
+                SelectionBar(
+                    count = selection.size,
+                    onClose = viewModel::clearSelection,
+                    onEnable = {
+                        viewModel.setSelectedEnabled(true) { outcome ->
+                            reportBatch(
+                                batchResult(
+                                    R.plurals.modules_batch_enabled,
+                                    R.plurals.modules_batch_already_on,
+                                    R.plurals.modules_batch_all_already_on,
+                                    outcome,
+                                )
                             )
                         }
                     },
-                search = { ModulesSearch(query, viewModel, filter, sort) },
-            )
+                    onDisable = {
+                        viewModel.setSelectedEnabled(false) { outcome ->
+                            reportBatch(
+                                batchResult(
+                                    R.plurals.modules_batch_disabled,
+                                    R.plurals.modules_batch_already_off,
+                                    R.plurals.modules_batch_all_already_off,
+                                    outcome,
+                                )
+                            )
+                        }
+                    },
+                    onBackup = { selectionBackupLauncher.launch("vector-modules.bak") },
+                    onUninstall = { confirmUninstall = true },
+                )
+            }
 
             // No blocking spinner: the pull-to-refresh indicator already reports the reload, and
             // a full-screen spinner on every route in made the list flash.
@@ -351,7 +336,7 @@ fun ModulesScreen(
                 return@Column
             }
 
-            if (tabs.isEmpty() || tabs.all { it.modules.isEmpty() }) {
+            if (tabs.isEmpty()) {
                 // Pullable like the list is, because this is the state that most needs a retry:
                 // a scan the daemon could not answer says to pull, and there would otherwise be
                 // nothing here to pull. It costs the other two states nothing.
@@ -382,18 +367,12 @@ fun ModulesScreen(
             }
 
             if (tabs.size > 1) {
-                PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
-                    tabs.forEachIndexed { index, tab ->
-                        Tab(
-                            selected = pagerState.currentPage == index,
-                            onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                            text = { Text(tab.user.name, fontWeight = FontWeight.Medium) },
-                        )
-                    }
+                ModuleUserSegments(tabs, currentPage) { index ->
+                    scope.launch { pagerState.animateScrollToPage(index) }
                 }
             }
 
-            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+            HorizontalPager(state = pagerState, modifier = Modifier.fillMaxSize(), key = { tabs[it].user.id }) { page ->
               // Pull to re-read the installed packages and the daemon's enabled set. A module
               // installed or removed outside the manager is the common case, and the broadcast
               // that catches it does not fire for every route in.
@@ -404,16 +383,12 @@ fun ModulesScreen(
                 onRefresh = { viewModel.loadModules(refresh = true) },
               ) {
                 val modules = tabs[page].modules
-                // Sections only make sense when the order is by state. Under any other sort the
-                // groups would interleave, and a header that lies about what follows it is worse
-                // than no header.
-                val sectioned = sort == ModuleSort.EnabledFirst && query.isBlank()
-
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = 4.dp, bottom = 20.dp),
+                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    item(key = "updates") {
+                    if (modules.any { it.packageName in upgradable } || updateQueue.total > 0) item(key = "updates") {
                         UpdateLine(
                             // Counted against the modules on *this* page. A profile has its own
                             // set of installed modules, and a count carried over from another one
@@ -425,28 +400,13 @@ fun ModulesScreen(
                             onAcknowledge = viewModel::acknowledgeUpdates,
                         )
                     }
-                    if (sectioned) {
-                        val active = modules.filter { it.isEnabled }
-                        val inactive = modules.filterNot { it.isEnabled }
-
-                        if (active.isNotEmpty()) {
-                            stickyHeader(key = "h:active") {
-                                SectionHeader(stringResource(R.string.modules_section_active), active.size)
-                            }
-                            moduleRows(active, facts, selection, upgradable, onModuleClick, onOpenStore, viewModel::toggleSelected, ::report)
+                    if (modules.isEmpty()) {
+                        item(key = "empty") {
+                            EmptyState(daemonAvailable, scanFailed, query.isNotBlank() || filter != ModuleFilter.All,
+                                Modifier.fillParentMaxSize())
                         }
-                        if (inactive.isNotEmpty()) {
-                            stickyHeader(key = "h:inactive") {
-                                SectionHeader(
-                                    stringResource(R.string.modules_section_inactive),
-                                    inactive.size,
-                                )
-                            }
-                            moduleRows(inactive, facts, selection, upgradable, onModuleClick, onOpenStore, viewModel::toggleSelected, ::report)
-                        }
-                    } else {
-                        moduleRows(modules, facts, selection, upgradable, onModuleClick, onOpenStore, viewModel::toggleSelected, ::report)
                     }
+                    moduleRows(modules, facts, selection, upgradable, onModuleClick, onOpenStore, viewModel::toggleSelected, ::report)
                 }
               }
             }
@@ -533,7 +493,7 @@ private fun SelectionBar(
         tonalElevation = 3.dp,
     ) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(start = 4.dp, end = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onClose) {
@@ -580,29 +540,43 @@ private fun SelectionAction(
     }
 }
 
-/** The module search field, as the header's third row. */
 @Composable
-private fun ModulesSearch(
-    query: String,
-    viewModel: ModulesViewModel,
-    filter: ModuleFilter,
-    sort: ModuleSort,
+private fun ModuleUserSegments(
+    tabs: List<UserModulesState>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
 ) {
-    SearchField(
-        query = query,
-        onQueryChange = viewModel::setQuery,
-        placeholder = stringResource(R.string.modules_search_hint),
-    ) {
-        ModuleFilterButton(
-            filter = filter,
-            onFilterChange = viewModel::setFilter,
-            sort = sort,
-            onSortChange = viewModel::setSort,
+    val modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp).padding(bottom = 8.dp)
+    val colors = CouiTheme.colorScheme
+    val cardColor = CouiPageDefaults.themeColors().card
+    if (Build.VERSION.SDK_INT >= 34) {
+        SegmentedControl(
+            modifier = modifier.border(1.dp, colors.outlineVariant, CouiShape(24.dp)),
+            labels = tabs.map { it.user.name },
+            selectedIndex = selectedIndex,
+            onSelected = onSelected,
+            containerColor = colors.background,
+            indicatorColor = cardColor,
         )
+    } else {
+        Row(modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            tabs.forEachIndexed { index, tab ->
+                val selected = index == selectedIndex
+                val shape = CouiShape(16.dp)
+                Box(
+                    Modifier.weight(1f).clip(shape)
+                        .then(if (selected) Modifier.background(cardColor) else Modifier.border(1.dp, colors.outlineVariant, shape))
+                        .selectable(selected = selected, role = Role.Tab, onClick = { onSelected(index) })
+                        .padding(12.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CouiText(text = tab.user.name, kind = CouiTextKind.ItemTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
     }
 }
 
-/** The filter menu that lives in the search field's trailing slot. */
 @Composable
 private fun ModuleFilterButton(
     filter: ModuleFilter,
@@ -611,126 +585,29 @@ private fun ModuleFilterButton(
     onSortChange: (ModuleSort) -> Unit,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
-    val filtering = filter != ModuleFilter.All || sort != ModuleSort.EnabledFirst
-
     Box {
-        IconButton(onClick = { menuOpen = true }) {
-            BadgedBox(
-                badge = {
-                    // A filter that narrows the list must never be silent — an empty list with
-                    // no visible cause reads as "nothing installed".
-                    if (filtering) Badge(modifier = Modifier.size(6.dp))
+        ModuleToolbarButton(Icons.Rounded.FilterList, stringResource(R.string.modules_filter)) { menuOpen = true }
+        Menu(
+            expanded = menuOpen,
+            onDismissRequest = { menuOpen = false },
+            items = ModuleFilter.entries.map { option ->
+                CouiMenuItem<Any>(option, stringResource(option.labelRes()), selected = option == filter)
+            } + ModuleSort.entries.map { option ->
+                CouiMenuItem<Any>(option, stringResource(option.labelRes()), selected = option == sort,
+                    dividerBefore = option == ModuleSort.entries.first())
+            },
+            onItemClick = {
+                menuOpen = false
+                when (val option = it.value) {
+                    is ModuleFilter -> onFilterChange(option)
+                    is ModuleSort -> onSortChange(option)
                 }
-            ) {
-                Icon(
-                    Icons.Rounded.FilterList,
-                    contentDescription = stringResource(R.string.modules_filter),
-                    tint =
-                        if (filtering) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-LocalizedOverlay {
-
-            ModuleFilter.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(option.labelRes())) },
-                    trailingIcon = {
-                        if (option == filter) Icon(Icons.Rounded.Check, contentDescription = null)
-                    },
-                    onClick = {
-                        onFilterChange(option)
-                        menuOpen = false
-                    },
-                )
-            }
-            HorizontalDivider()
-            ModuleSort.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(stringResource(option.labelRes())) },
-                    trailingIcon = {
-                        if (option == sort) Icon(Icons.Rounded.Check, contentDescription = null)
-                    },
-                    onClick = {
-                        onSortChange(option)
-                        menuOpen = false
-                    },
-                )
-            }
-        }
-}
+            },
+            showSelectionCheckmark = true,
+        )
     }
 }
 
-@Composable
-private fun ModulesHeader(
-    active: Int,
-    total: Int,
-    onBackup: () -> Unit,
-    onRestore: () -> Unit,
-    modifier: Modifier = Modifier,
-    titleOverlay: (@Composable () -> Unit)? = null,
-    search: @Composable () -> Unit,
-) {
-    PanelHeader(
-        title = stringResource(R.string.nav_modules),
-        modifier = modifier,
-        titleOverlay = titleOverlay,
-        actions = {
-            // Both shown rather than hidden behind an overflow. There are exactly two, they are
-            // opposites, and a menu holding two items costs a tap to say what a glance could.
-            //
-            // Deliberately *not* a mirrored pair: at 24dp two mirror images of the same shape read
-            // as one shape, and telling them apart means stopping to work out which way the arrow
-            // points. Two different pictures instead — a tray to save into, and the platform's own
-            // restore glyph — each naming the outcome rather than the mechanism. Nothing here
-            // uploads anywhere either; the file goes wherever the document picker is pointed.
-            IconButton(onClick = onRestore) {
-                Icon(
-                    Icons.Rounded.SettingsBackupRestore,
-                    contentDescription = stringResource(R.string.modules_restore),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            IconButton(onClick = onBackup) {
-                Icon(
-                    Icons.Rounded.SaveAlt,
-                    contentDescription = stringResource(R.string.modules_backup),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        description = {
-            if (total > 0) {
-                Text(
-                    text = stringResource(R.string.modules_active_of, active, total),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        },
-        search = search,
-    )
-}
-
-/**
- * A module, as a row.
- *
- * No card and no tinted background. Three states have to be distinguishable at a glance — running,
- * off, and asking for an API the framework does not provide — and painting the whole row for each
- * would turn the list into stacked blocks of colour fighting the icons and the text. **The
- * module's own name carries the state instead**: the accent colour when it is running, muted when
- * it is off, the error colour when the framework is too old for it.
- *
- * The icon is left exactly as the module ships it. Wrapping it in a coloured well would make every
- * module look like it belonged to Vector rather than to its author.
- *
- * Two columns for the three questions the row answers: what it is (icon, and the API it needs),
- * and what it does (name and description). How it is configured — the version and the reach — is
- * laid over the second column rather than given a third, as the Box below explains.
- */
 @Composable
 private fun ModuleRow(
     module: InstalledModule,
@@ -742,14 +619,15 @@ private fun ModuleRow(
     onLongClick: () -> Unit,
     onOpenStore: () -> Unit,
 ) {
-    val colors = MaterialTheme.colorScheme
+    val colors = CouiTheme.colorScheme
     val incompatible = facts?.incompatible == true
+    val error = if (CouiTheme.isDark) CouiColor.Night.RED else CouiColor.Day.RED
 
     val nameColor by
         animateColorAsState(
             when {
-                incompatible -> colors.error
-                module.isEnabled -> colors.primary
+                incompatible -> error
+                module.isEnabled -> colors.onSurface
                 else -> colors.onSurfaceVariant
             },
             label = "moduleNameColor",
@@ -757,13 +635,10 @@ private fun ModuleRow(
 
     val brokenSince = facts?.apiBrokenSince
     val loadFailure = facts?.loadFailure
-    // A state the module is in stands in for the description: a load failure first (a module that
-    // cannot load is doing nothing, and unsaid that looks like a switch that turned itself off),
-    // then an incompatibility, then the quieter caution that the API moved underneath it.
     val note: (@Composable () -> Unit)? =
         if (loadFailure != null) {
             {
-                Text(
+                CouiText(
                     text =
                         stringResource(
                             when (loadFailure) {
@@ -774,109 +649,80 @@ private fun ModuleRow(
                                 else -> R.string.modules_load_unusable
                             }
                         ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.error,
+                    kind = CouiTextKind.ItemSummary,
+                    color = error,
                 )
             }
         } else if (incompatible) {
             {
-                Text(
+                CouiText(
                     text =
                         stringResource(
                             if (module.isLegacy) R.string.modules_incompatible_legacy
                             else R.string.modules_incompatible,
                             module.minVersion,
                         ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.error,
+                    kind = CouiTextKind.ItemSummary,
+                    color = error,
                 )
             }
         } else if (brokenSince != null) {
             {
-                Text(
+                CouiText(
                     text = stringResource(R.string.modules_api_behind, module.apiVersion, brokenSince),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.tertiary,
+                    kind = CouiTextKind.ItemSummary,
+                    color = colors.onSurfaceVariant,
                 )
             }
         } else null
 
-    // Who this module touches, handed to the row as data — the row itself draws it bottom-right. The
-    // framework is a scope target with no launcher icon, so it rides in as the leading mark rather
-    // than becoming part of a number; an empty, framework-less scope passes nothing and the row
-    // reserves no band.
-    val scopePreview = facts?.scopePreview.orEmpty()
-    SharedModuleRow(
-        icon = {
-            AppIcon(
-                applicationInfo = module.applicationInfo,
-                contentDescription = null,
-                size = ICON_SIZE,
-            )
-        },
-        name = module.appName,
-        versionName = module.versionName,
-        description = module.description,
-        apiBadge = { ApiBadge(module = module, incompatible = incompatible) },
-        nameColor = nameColor,
-        hasUpdate = hasUpdate,
-        onVersionClick = if (hasUpdate) onOpenStore else null,
-        dimmed = !module.isEnabled && !incompatible,
-        selected = selected,
-        onIconClick = onIconClick,
-        onIconLongClick = onLongClick,
-        onClick = onClick,
-        onLongClick = onLongClick,
-        note = note,
-        reachLeading =
-            if (facts?.scopeFramework == true) {
-                {
-                    Icon(
-                        Icons.Rounded.Android,
-                        contentDescription = stringResource(R.string.modules_scope_framework),
-                        tint = colors.primary,
-                        modifier = Modifier.size(REACH_ICON_SIZE),
+    ModuleTonalCard(Modifier.contextClickable(onClick = onClick, onLongClick = onLongClick)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                AppIcon(
+                    applicationInfo = module.applicationInfo,
+                    contentDescription = null,
+                    modifier = Modifier.clip(CouiShape(12.dp)).combinedClickable(
+                        onClick = onIconClick, onLongClick = onLongClick, role = Role.Checkbox,
+                        onClickLabel = stringResource(R.string.modules_select_module),
+                    ),
+                    size = 48.dp,
+                )
+                Column(Modifier.weight(1f).align(Alignment.CenterVertically)) {
+                    CouiText(
+                        text = if (module.userId == 0) module.appName else "${module.appName} (${module.userId})",
+                        kind = CouiTextKind.ItemTitle,
+                        color = nameColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    CouiText(
+                        modifier = if (hasUpdate) Modifier.clickable(onClick = onOpenStore) else Modifier,
+                        text = stringResource(R.string.modules_card_version, module.versionName.ifBlank { "—" }, module.versionCode),
+                        kind = CouiTextKind.ItemSummary,
+                        color = if (hasUpdate) CouiTheme.colorScheme.accentOnSurface else CouiTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-            } else null,
-        reachIcons =
-            scopePreview.map { info ->
-                { AppIcon(applicationInfo = info, contentDescription = null, size = REACH_ICON_SIZE) }
-            },
-        reachCount = (facts?.scopeCount ?: 0).coerceAtLeast(0),
-    )
+                if (selected) Icon(Icons.Rounded.CheckCircle, null, tint = CouiTheme.colorScheme.accentOnSurface)
+                ModulePill(
+                    when {
+                        module.isLegacy -> "legacy"
+                        module.declaresApiVersion -> "API ${module.apiVersion}"
+                        else -> "API ?"
+                    },
+                )
+            }
+            if (module.description.isNotBlank()) {
+                CouiText(text = module.description, kind = CouiTextKind.ItemSummary,
+                    color = CouiTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+            note?.invoke()
+        }
+    }
 }
 
-/**
- * The size the module's icon is drawn at, matching the shared row's own icon slot.
- *
- * Comfortably a touch target — it is the selection handle — while leaving the width a larger icon
- * would take to the column that holds the name and the description, where the reading happens.
- */
-private val ICON_SIZE = 48.dp
-
-/**
- * `API 101` / `Xposed 93`, with the scale small and quiet and the number carrying the colour.
- *
- * The scale name is context that rarely changes; the number is the fact being checked. A module
- * that declares no API at all shows `API ?` rather than a sentence — it is the same shape as every
- * other badge, so the missing value reads as missing rather than as a different kind of thing.
- */
-@Composable
-private fun ApiBadge(module: InstalledModule, incompatible: Boolean) {
-    val undeclared = !module.declaresApiVersion
-    // Map the module's declared API onto the shared badge: an undeclared value shows "?" and takes
-    // the error treatment, the same as an incompatible one.
-    SharedApiBadge(
-        label =
-            stringResource(
-                if (module.isLegacy) R.string.modules_api_scale_legacy
-                else R.string.modules_api_scale_modern
-            ),
-        value = if (undeclared) "?" else module.apiVersion.toString(),
-        incompatible = incompatible || undeclared,
-    )
-}
 
 @Composable
 private fun EmptyState(
@@ -891,10 +737,10 @@ private fun EmptyState(
                 Icons.Rounded.Extension,
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
-                tint = MaterialTheme.colorScheme.outline,
+                tint = CouiTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(12.dp))
-            Text(
+            CouiText(
                 text =
                     stringResource(
                         when {
@@ -906,7 +752,8 @@ private fun EmptyState(
                             else -> R.string.modules_empty
                         }
                     ),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                kind = CouiTextKind.ItemSummary,
+                color = CouiTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }
@@ -928,7 +775,6 @@ private fun ModuleSort.labelRes(): Int =
         ModuleSort.WidestScope -> R.string.modules_sort_scope
     }
 
-/** Emits one row per module, plus its divider. */
 private fun androidx.compose.foundation.lazy.LazyListScope.moduleRows(
     modules: List<InstalledModule>,
     facts: Map<ModuleKey, ModuleFacts>,
@@ -950,12 +796,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.moduleRows(
             onOpenStore = { onOpenStore(module.packageName) },
             onSelect = { onSelect(module) },
             onAction = onAction,
-        )
-        // Inset from both ends. A full-bleed rule cuts the list into slabs; a short one reads as
-        // a breath between rows, which is all it is for.
-        HorizontalDivider(
-            modifier = Modifier.padding(start = 108.dp, end = 32.dp),
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
         )
     }
 }
@@ -1019,29 +859,6 @@ private fun ModuleListItem(
     }
 }
 
-/** A pinned label saying which half of the list you are in, and how big it is. */
-@Composable
-private fun SectionHeader(title: String, count: Int) {
-    Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = count.toString(),
-                style = Mono,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
 
 /**
  * The one line in the panel that says how many modules are behind, and how the run is going.

@@ -383,4 +383,10 @@
     <string name="action_install_other_user_prompt_app">Bu uygulamanın yükleneceği kullanıcıyı seçin.</string>
     <string name="action_installed_other_user">%1$s için yüklendi.</string>
     <string name="action_install_other_user_failed">%1$s için yüklenemedi.</string>
+    <string name="scope_enable_module">Modülü etkinleştir</string>
+    <string name="scope_more_actions">Diğer işlemler</string>
+    <string name="scope_recommended_app">Önerilen</string>
+    <string name="scope_no_daemon">Vector çalışmıyor, bu yüzden kapsam kullanılamıyor.</string>
+    <string name="modules_select_module">Modül seç</string>
+    <string name="modules_card_version">Sürüm: %1$s (%2$d)</string>
 </resources>

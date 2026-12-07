@@ -383,4 +383,10 @@
     <string name="action_install_other_user_prompt_app">Choisissez l’utilisateur pour lequel installer cette appli.</string>
     <string name="action_installed_other_user">Installé pour %1$s.</string>
     <string name="action_install_other_user_failed">Impossible d’installer pour %1$s.</string>
+    <string name="scope_enable_module">Activer le module</string>
+    <string name="scope_more_actions">Plus d’actions</string>
+    <string name="scope_recommended_app">Recommandé</string>
+    <string name="scope_no_daemon">Vector n’est pas en cours d’exécution, le périmètre est donc indisponible.</string>
+    <string name="modules_select_module">Sélectionner un module</string>
+    <string name="modules_card_version">Version : %1$s (%2$d)</string>
 </resources>

@@ -1,25 +1,34 @@
 package org.matrix.vector.manager.ui.screens.modules
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.unit.DpOffset
+import com.itos.coui.checkbox.Checkbox as CouiCheckbox
+import com.itos.coui.button.Button as CouiButton
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.layout.Item
+import com.itos.coui.layout.Scaffold as CouiScaffold
+import com.itos.coui.layout.rememberCouiImeInsets
+import com.itos.coui.menu.CouiMenuItem
+import com.itos.coui.menu.Menu
+import com.itos.coui.shape.CouiShape
+import com.itos.coui.switch.Switch as CouiSwitch
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
+import com.itos.coui.theme.CouiTheme
+import com.itos.coui.theme.LocalCouiTextStyle
+import com.itos.coui.topappbar.LargeTopAppBar
+import androidx.compose.ui.draw.clip
 import org.matrix.vector.manager.ui.screens.modules.ScopeViewModel.Companion.SYSTEM_FRAMEWORK_PACKAGE
 import androidx.compose.foundation.interaction.DragInteraction
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.DoneAll
-import androidx.compose.material.icons.automirrored.rounded.PlaylistAdd
-import androidx.compose.material.icons.rounded.RemoveDone
-import androidx.compose.material.icons.rounded.SettingsBackupRestore
-import androidx.compose.material.icons.rounded.SaveAlt
-import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.ui.graphics.vector.ImageVector
-import org.matrix.vector.ui.ChoiceRow
-import org.matrix.vector.ui.SheetAction
-import org.matrix.vector.ui.SheetHeading
-import org.matrix.vector.ui.ToggleRow
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -41,37 +50,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.border
 import org.matrix.vector.ui.contextClickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.Launch
-import androidx.compose.material.icons.rounded.Checklist
-import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.automirrored.rounded.Sort
-import androidx.compose.material3.Button
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -81,7 +72,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -89,7 +79,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -100,7 +89,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import org.matrix.vector.ui.SharedAlertDialog
-import org.matrix.vector.manager.ui.theme.LocalizedOverlay
 import org.matrix.vector.manager.R
 import org.matrix.vector.manager.data.model.AppInfo
 import org.matrix.vector.manager.di.ServiceLocator
@@ -110,9 +98,6 @@ import org.matrix.vector.ui.SharedSnackbarHost
 import org.matrix.vector.ui.show
 import org.matrix.vector.manager.ui.components.PackageActionResult
 import org.matrix.vector.manager.ui.components.PackageActionSheet
-import org.matrix.vector.ui.SearchField
-import org.matrix.vector.ui.ScrollingLabel
-import org.matrix.vector.ui.theme.Mono
 
 class ScopeViewModelFactory(private val packageName: String, private val userId: Int) :
     ViewModelProvider.Factory {
@@ -138,7 +123,6 @@ class ScopeViewModelFactory(private val packageName: String, private val userId:
  * draft the user builds up, and applying is a deliberate act with its size stated — *3 to add, 1
  * to remove*.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScopeScreen(
     packageName: String,
@@ -160,6 +144,7 @@ fun ScopeScreen(
     val reversed by viewModel.reverseSort.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
     val hasCompanion by viewModel.hasCompanion.collectAsStateWithLifecycle()
+    val daemon by ServiceLocator.service.collectAsStateWithLifecycle()
 
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -254,82 +239,70 @@ fun ScopeScreen(
     // first. Declared here it wins over the navigator's own back handling.
     BackHandler { attemptBack() }
 
-    Scaffold(
+    CouiScaffold(
+        modifier = Modifier.windowInsetsPadding(rememberCouiImeInsets()),
         topBar = {
-            // One line: back, who this is about, and the switch. A large two-line bar would spend
-            // a fifth of the screen restating a name the user has just tapped, on a screen whose
-            // whole job is a long list.
-            TopAppBar(
+          Column {
+            LargeTopAppBar(
                 title = {
-                    Column {
-                        // The column is a fixed slice of one row, and module names are not.
-                        // Rather than truncate the end of a name — often exactly the part that
-                        // distinguishes two builds of the same module — it scrolls itself.
-                        ScrollingLabel(
-                            text = state.moduleName,
-                            style =
-                                MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                        )
-                        Text(
-                            text = packageName,
-                            style = Mono,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            // A package name is read from both ends: the head says who publishes
-                            // it, the tail says which one it is. Ellipsising the middle keeps both
-                            // — "org.matrix…chromext" — where cutting the end would throw away the
-                            // only part that distinguishes it. Static, so the line above is the
-                            // only thing on this bar that ever moves.
-                            overflow = TextOverflow.MiddleEllipsis,
-                        )
-                    }
+                    BasicText(state.moduleName.ifBlank { packageName }, style = LocalCouiTextStyle.current,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
                 navigationIcon = {
-                    IconButton(onClick = ::attemptBack) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.ArrowBack,
-                            contentDescription = stringResource(R.string.back),
-                        )
-                    }
+                    ModuleToolbarButton(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), ::attemptBack)
                 },
                 actions = {
-                    // The master switch, in the bar rather than in a card competing with the app
-                    // list: it is the single most consequential control on the screen. What an
-                    // overflow menu would hold here lives in the search field instead, next to the
-                    // list it acts on.
-                    Switch(
-                        checked = state.isEnabled,
-                        onCheckedChange = { enable ->
-                            haptics.performHapticFeedback(
-                                if (enable) HapticFeedbackType.ToggleOn
-                                else HapticFeedbackType.ToggleOff
-                            )
-                            viewModel.setModuleEnabled(enable)
-                        },
-                        modifier = Modifier.padding(end = 12.dp),
+                    ScopeSortPopup(sortOrder, reversed, viewModel::setSort, viewModel::toggleReverse)
+                    ScopeFilterPopup(
+                        showSystem = showSystem,
+                        showGames = showGames,
+                        showModules = showModules,
+                        hasRecommended = !state.recommended.isEmpty,
+                        recommendedOnly = recommendedOnly,
+                        onToggleRecommendedOnly = { viewModel.setRecommendedOnly(!recommendedOnly) },
+                        locked = state.recommended.staticScope,
+                        onLockedClick = { scope.launch { snackbars.show(staticScopeNotice) } },
+                        onToggleSystem = { viewModel.showSystemApps.value = !showSystem },
+                        onToggleGames = { viewModel.showGames.value = !showGames },
+                        onToggleModules = { viewModel.setShowModules(!showModules) },
+                    )
+                    ScopeActionsPopup(
+                        hasRecommended = !state.recommended.isEmpty,
+                        includeNewApps = state.includeNewApps,
+                        hasCompanion = hasCompanion == true,
+                        actionsEnabled = daemon != null && !applying && !state.loading,
+                        onOpenCompanion = viewModel::openModule,
+                        onUseRecommended = viewModel::useRecommended,
+                        onSelectAll = viewModel::selectAllVisible,
+                        onSelectNone = viewModel::clearAllVisible,
+                        onIncludeNewApps = viewModel::setIncludeNewApps,
+                        onBackup = { scopeBackupLauncher.launch("$packageName-scope.json") },
+                        onRestore = { scopeRestoreLauncher.launch(arrayOf("*/*")) },
                     )
                 },
+                windowInsets = moduleBarInsets,
             )
-        },
-        snackbarHost = { SharedSnackbarHost(snackbars) },
-        // The module's own screen, in the corner rather than in the bar. The bar holds what the
-        // screen *is* — whose scope, and whether it runs — and this is a departure from it: it
-        // leaves for somewhere else.
-        floatingActionButton = {
-            // Only when there is something behind it. A module with no companion and no launcher
-            // entry — which is most of them — would otherwise carry a button whose whole function
-            // is to report that it has nothing to do.
-            if (hasCompanion == true) {
-                FloatingActionButton(onClick = viewModel::openModule) {
-                    Icon(
-                        Icons.AutoMirrored.Rounded.Launch,
-                        contentDescription = stringResource(R.string.action_open_companion),
-                    )
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
+                val canToggle = daemon != null && !state.loading && !applying
+                ModuleTonalCard(Modifier.toggleable(
+                    value = state.isEnabled,
+                    enabled = canToggle,
+                    role = Role.Switch,
+                    onValueChange = { enable ->
+                        haptics.performHapticFeedback(if (enable) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                        viewModel.setModuleEnabled(enable)
+                    },
+                )) {
+                    Item(trailing = { CouiSwitch(checked = state.isEnabled, onCheckedChange = null, enabled = canToggle) }) {
+                        CouiText(text = stringResource(R.string.scope_enable_module), kind = CouiTextKind.ItemTitle)
+                    }
                 }
             }
+            ModuleSearch(query, { viewModel.searchQuery.value = it }, stringResource(R.string.scope_search_hint),
+                Modifier.padding(vertical = 8.dp))
+          }
         },
+        floatingActionButton = { SharedSnackbarHost(snackbars, Modifier.align(Alignment.BottomCenter)) },
         bottomBar = {
             // Appears only when the draft differs from what the daemon holds, so the count is
             // stated exactly when there is one.
@@ -348,50 +321,7 @@ fun ScopeScreen(
             }
         },
     ) { padding ->
-        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
-            SearchField(
-                query = query,
-                onQueryChange = { viewModel.searchQuery.value = it },
-                placeholder = stringResource(R.string.scope_search_hint),
-                modifier = Modifier.padding(horizontal = 16.dp),
-            ) {
-                // Everything that changes *what the list shows or contains* lives here, beside
-                // the list it acts on, rather than behind an overflow menu in the title bar.
-                ScopeSelectMenu(
-                    hasRecommended = !state.recommended.isEmpty,
-                    includeNewApps = state.includeNewApps,
-                    multipleUsers = state.multipleUsers,
-                    onUseRecommended = viewModel::useRecommended,
-                    onSelectAll = viewModel::selectAllVisible,
-                    onSelectNone = viewModel::clearAllVisible,
-                    onIncludeNewApps = viewModel::setIncludeNewApps,
-                    onBackup = { scopeBackupLauncher.launch("$packageName-scope.json") },
-                    onRestore = { scopeRestoreLauncher.launch(arrayOf("*/*")) },
-                )
-                ScopeFilterMenu(
-                    showSystem = showSystem,
-                    showGames = showGames,
-                    showModules = showModules,
-                    hasRecommended = !state.recommended.isEmpty,
-                    recommendedOnly = recommendedOnly,
-                    onToggleRecommendedOnly = {
-                        viewModel.setRecommendedOnly(!recommendedOnly)
-                    },
-                    locked = state.recommended.staticScope,
-                    onLockedClick = { scope.launch { snackbars.show(staticScopeNotice) } },
-                    onToggleSystem = { viewModel.showSystemApps.value = !showSystem },
-                    onToggleGames = { viewModel.showGames.value = !showGames },
-                    onToggleModules = { viewModel.setShowModules(!showModules) },
-                )
-                ScopeSortMenu(
-                    sort = sortOrder,
-                    reversed = reversed,
-                    onSort = viewModel::setSort,
-                    onReverse = viewModel::toggleReverse,
-                )
-            }
-
-            Spacer(Modifier.height(10.dp))
+        Column(modifier = Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
 
             // Every installed package, with its label and its icon, read through the package
             // manager: on a phone with a few hundred of them that is a visible wait, and without
@@ -406,6 +336,11 @@ fun ScopeScreen(
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
+                return@Column
+            }
+
+            if (daemon == null) {
+                ScopeEmptyState(R.string.scope_no_daemon)
                 return@Column
             }
 
@@ -437,7 +372,8 @@ fun ScopeScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 12.dp),
+                contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 items(apps, key = { "${it.packageName}:${it.userId}" }) { app ->
                     AppRow(
@@ -450,15 +386,7 @@ fun ScopeScreen(
                         // that and made the declared scope all or nothing: a module naming three
                         // apps could be given all three from the selection menu or none, and one
                         // of them never, with no way to drop one afterwards either.
-                        enabled = !app.isImplicitInScope,
-                        origin =
-                            when {
-                                app.isImplicitInScope -> ScopeOrigin.Derived
-                                state.recommended.staticScope && app.isRecommended ->
-                                    ScopeOrigin.Locked
-                                app.isRecommended -> ScopeOrigin.Requested
-                                else -> ScopeOrigin.Chosen
-                            },
+                        enabled = !app.isImplicitInScope && !applying,
                         // The framework's note only on a device that has more than one user:
                         // someone editing a work profile module's scope has no other way to know
                         // that this target is not scoped to their profile, but on a single-user
@@ -586,285 +514,8 @@ fun ScopeScreen(
     }
 }
 
-/**
- * Everything that changes the *selection*, in the search field's trailing slot.
- *
- * A sheet rather than a dropdown, as elsewhere in the app: these entries are sentences, not words.
- * "Sélectionner tout ce qui est affiché" does not fit the width a menu gives itself, so in French
- * every second row wraps and the menu reads as a paragraph. A sheet has the full width, and it can
- * carry the leading icons that tell an action from a setting.
- */
 @Composable
-private fun ScopeSelectMenu(
-    hasRecommended: Boolean,
-    includeNewApps: Boolean,
-    /**
-     * Whether the device has more than one user — the only case where the switch needs to say
-     * whose apps it means. On a single-user device that distinction is one the reader cannot act
-     * on, so the shorter sentence stays, as the framework row above does.
-     */
-    multipleUsers: Boolean,
-    onUseRecommended: () -> Unit,
-    onSelectAll: () -> Unit,
-    onSelectNone: () -> Unit,
-    onIncludeNewApps: (Boolean) -> Unit,
-    onBackup: () -> Unit,
-    onRestore: () -> Unit,
-) {
-    var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) {
-        Icon(
-            Icons.Rounded.Checklist,
-            contentDescription = stringResource(R.string.scope_select),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    if (open) {
-        ScopeSheet(
-            stringResource(R.string.scope_select),
-            Icons.Rounded.Checklist,
-            { open = false },
-        ) {
-            if (hasRecommended) {
-                SheetAction(
-                    title = stringResource(R.string.scope_use_recommended),
-                    icon = Icons.Rounded.AutoAwesome,
-                    onClick = {
-                        onUseRecommended()
-                        open = false
-                    },
-                )
-            }
-            SheetAction(
-                title = stringResource(R.string.scope_select_visible),
-                icon = Icons.Rounded.DoneAll,
-                onClick = {
-                    onSelectAll()
-                    open = false
-                },
-            )
-            SheetAction(
-                title = stringResource(R.string.scope_clear_visible),
-                icon = Icons.Rounded.RemoveDone,
-                onClick = {
-                    onSelectNone()
-                    open = false
-                },
-            )
-            // The one entry in this sheet that changes the *future* of the scope rather than its
-            // present, so its label says exactly that and not something narrower.
-            ToggleRow(
-                title = stringResource(R.string.scope_include_new_apps),
-                subtitle =
-                    stringResource(
-                        if (multipleUsers) R.string.scope_include_new_apps_summary_user
-                        else R.string.scope_include_new_apps_summary
-                    ),
-                icon = Icons.AutoMirrored.Rounded.PlaylistAdd,
-                checked = includeNewApps,
-                onCheckedChange = onIncludeNewApps,
-            )
-
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-
-            // This module's scope alone, separate from the whole-list backup on the module
-            // screen — useful when moving one module's configuration between devices.
-            SheetAction(
-                title = stringResource(R.string.scope_backup),
-                icon = Icons.Rounded.SaveAlt,
-                onClick = {
-                    onBackup()
-                    open = false
-                },
-            )
-            SheetAction(
-                title = stringResource(R.string.scope_restore),
-                icon = Icons.Rounded.SettingsBackupRestore,
-                onClick = {
-                    onRestore()
-                    open = false
-                },
-            )
-        }
-    }
-}
-
-/**
- * What the list *contains*.
- *
- * All three were in the legacy manager and all three earn their place: system apps are usually
- * noise but occasionally the target, games are bulk, and other modules are installed apps that are
- * rarely what you are hooking.
- *
- * Chips rather than rows: these are short, all of one kind, and several are on at once — which a
- * column of ticks states less clearly than a row of filled chips.
- */
-@Composable
-private fun ScopeFilterMenu(
-    showSystem: Boolean,
-    showGames: Boolean,
-    showModules: Boolean,
-    hasRecommended: Boolean,
-    recommendedOnly: Boolean,
-    onToggleRecommendedOnly: () -> Unit,
-    locked: Boolean,
-    onLockedClick: () -> Unit,
-    onToggleSystem: () -> Unit,
-    onToggleGames: () -> Unit,
-    onToggleModules: () -> Unit,
-) {
-    var open by remember { mutableStateOf(false) }
-    // Anything other than the defaults must not be silent — and "other than the defaults" is the
-    // point, because the defaults themselves hide system apps and other modules. Asking whether
-    // anything is hidden would light the mark on a device nobody had touched, which says nothing.
-    // It matters because these choices survive the visit: returning to a list filtered the way you
-    // left it a week ago is exactly when you need telling.
-    val filtering =
-        !locked &&
-            (showSystem != ScopeViewModel.DEFAULT_SHOW_SYSTEM ||
-                showGames != ScopeViewModel.DEFAULT_SHOW_GAMES ||
-                showModules != ScopeViewModel.DEFAULT_SHOW_MODULES ||
-                recommendedOnly)
-
-    // Under a static scope the list is already exactly the module's own fixed set, so there is
-    // nothing to filter. The control stays present but visibly dead, and says why when pressed —
-    // removing it entirely would just raise the same question silently.
-    IconButton(onClick = { if (locked) onLockedClick() else open = true }) {
-        BadgedBox(badge = { if (filtering) Badge(modifier = Modifier.size(6.dp)) }) {
-            Icon(
-                Icons.Rounded.FilterList,
-                contentDescription = stringResource(R.string.modules_filter),
-                tint =
-                    when {
-                        locked -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
-                        filtering -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-            )
-        }
-    }
-    if (open) {
-        ScopeSheet(
-            stringResource(R.string.modules_filter),
-            Icons.Rounded.FilterList,
-            { open = false },
-        ) {
-            if (hasRecommended) {
-                // The static-scope view, on request. Offered only when the module has actually
-                // asked for something — otherwise it would narrow the list to nothing.
-                ChoiceRow {
-                    FilterChip(
-                        selected = recommendedOnly,
-                        onClick = { onToggleRecommendedOnly() },
-                        label = { Text(stringResource(R.string.scope_recommended_only)) },
-                    )
-                }
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            }
-            // Off while the module's own request is what the list is answering. That question has
-            // one answer — what it asked for, and what it has been given — and these three can
-            // only subtract from it: Chrome is a system app, so a module asking for Chrome would
-            // show an empty list to anyone who had not also turned system apps on. Greyed rather
-            // than hidden, so the reader can see the settings are still there and why they are not
-            // in play.
-            ChoiceRow {
-                FilterChip(
-                    selected = showSystem,
-                    enabled = !recommendedOnly,
-                    onClick = { onToggleSystem() },
-                    label = { Text(stringResource(R.string.scope_system_apps)) },
-                )
-                FilterChip(
-                    selected = showGames,
-                    enabled = !recommendedOnly,
-                    onClick = { onToggleGames() },
-                    label = { Text(stringResource(R.string.scope_games)) },
-                )
-                FilterChip(
-                    selected = showModules,
-                    enabled = !recommendedOnly,
-                    onClick = { onToggleModules() },
-                    label = { Text(stringResource(R.string.scope_modules)) },
-                )
-            }
-        }
-    }
-}
-
-/** What order it is in: every [ScopeSort], and a reverse toggle over whichever is chosen. */
-@Composable
-private fun ScopeSortMenu(
-    sort: ScopeSort,
-    reversed: Boolean,
-    onSort: (ScopeSort) -> Unit,
-    onReverse: () -> Unit,
-) {
-    var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }) {
-        Icon(
-            Icons.AutoMirrored.Rounded.Sort,
-            contentDescription = stringResource(R.string.scope_sort),
-            tint =
-                if (sort != ScopeSort.Relevance || reversed) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-    if (open) {
-        ScopeSheet(
-            stringResource(R.string.scope_sort),
-            Icons.AutoMirrored.Rounded.Sort,
-            { open = false },
-        ) {
-            ChoiceRow {
-                ScopeSort.entries.forEach { option ->
-                    FilterChip(
-                        selected = option == sort,
-                        onClick = { onSort(option) },
-                        label = { Text(stringResource(option.labelRes())) },
-                    )
-                }
-            }
-            HorizontalDivider(Modifier.padding(vertical = 8.dp))
-            ToggleRow(
-                title = stringResource(R.string.scope_sort_reverse),
-                icon = Icons.Rounded.SwapVert,
-                checked = reversed,
-                onCheckedChange = { onReverse() },
-            )
-        }
-    }
-}
-
-/** The shell all three of this screen's sheets share, so they cannot drift apart. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ScopeSheet(
-    title: String,
-    icon: ImageVector,
-    onDismiss: () -> Unit,
-    content: @Composable () -> Unit,
-) {
-    val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        LocalizedOverlay {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
-                SheetHeading(title, icon)
-                content()
-            }
-        }
-    }
-}
-
-
-/**
- * Why the list is empty, which the list itself can never say.
- *
- * Search and the two filter sheets sit directly above, and any of them can narrow this to nothing —
- * so an empty area under them reads as a screen that failed rather than as a question that was
- * asked and answered.
- */
-@Composable
-private fun ScopeEmptyState() {
+private fun ScopeEmptyState(message: Int = R.string.scope_no_match) {
     Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
@@ -874,81 +525,20 @@ private fun ScopeEmptyState() {
                 tint = MaterialTheme.colorScheme.outline,
             )
             Spacer(Modifier.height(12.dp))
-            Text(
-                text = stringResource(R.string.scope_no_match),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            CouiText(
+                text = stringResource(message),
+                kind = CouiTextKind.ItemSummary,
+                color = CouiTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
         }
     }
 }
 
-/**
- * How a row came to be in the scope, which decides the ring around its icon.
- *
- * Different mechanisms can put an app in a module's scope and they behave differently when the
- * world changes — two are the module naming a target, one is only ever what you ticked, and one is
- * the framework's own doing. Rendered as an identical checkbox, a row the module asked for looks
- * exactly like a row someone went and found for themselves.
- *
- * There is deliberately no "auto-included" origin. The include-new-apps setting reacts to packages
- * installed *from now on*, and nothing records how an app already in the scope got there, so any
- * such label would be a guess. It is explained in the sheet, where it is a property of the module
- * rather than a claim about a row.
- */
-private enum class ScopeOrigin {
-    /**
-     * The module asked for it and fixed the list it came from: no app it did not name reaches this
-     * screen. Which of the ones it did name are in the scope is still the user's — the daemon
-     * refuses only targets beyond the declared set, and takes any subset of it.
-     */
-    Locked,
-    /** The module asked for it, and it is the user's choice. */
-    Requested,
-    /** Nothing asked for it; it is in the scope because someone ticked it. */
-    Chosen,
-    /**
-     * The framework put it there, and no row in the scope table records it.
-     *
-     * A legacy module's own app: the daemon derives that target every time it rebuilds its
-     * configuration, so the tick is neither the user's nor the module's to give.
-     */
-    Derived,
-}
-
-@Composable
-private fun ScopeOrigin.color(): Color =
-    when (this) {
-        // Locked and Requested are the same claim by the module — it named this app — and the tick
-        // beside either is the reader's to give or to take back, so they share the colour that
-        // invites a tap. It matters most under a static scope, where the list is the declared set
-        // and so every row of it is Locked: an outline meaning "not yours to change" would be
-        // saying that about every row of a list the reader is expected to work through. What is
-        // fixed there is which apps may be listed at all, which is a property of the list and not
-        // of any row in it — the caption says so, and the dead filter button and its snackbar say
-        // it in full.
-        ScopeOrigin.Locked,
-        ScopeOrigin.Requested -> MaterialTheme.colorScheme.primary
-        ScopeOrigin.Chosen -> Color.Transparent
-        // The one ring that does mean "not yours": a derived row is the only row on this screen
-        // that refuses a tap, because nothing here writes it and nothing here can take it away. The
-        // disabled-ish outline says so before the caption below it does.
-        ScopeOrigin.Derived -> MaterialTheme.colorScheme.outline
-    }
-
-private fun ScopeOrigin.labelRes(): Int =
-    when (this) {
-        ScopeOrigin.Locked -> R.string.scope_origin_locked
-        ScopeOrigin.Requested -> R.string.scope_recommended
-        ScopeOrigin.Chosen -> R.string.scope_origin_chosen
-        ScopeOrigin.Derived -> R.string.scope_origin_derived
-    }
-
 @Composable
 private fun AppRow(
     app: AppInfo,
     enabled: Boolean,
-    origin: ScopeOrigin,
     /**
      * A sentence under the package name, for a row whose behaviour a label cannot carry.
      *
@@ -962,11 +552,8 @@ private fun AppRow(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     val haptics = LocalHapticFeedback.current
-    val ring = origin.color()
-
-    ListItem(
-        modifier =
-            Modifier.contextClickable(
+    ModuleTonalCard(
+        Modifier.contextClickable(
                     onClick = { if (enabled) onToggle(!app.isSelectedInScope) },
                     onLongClick = {
                         // The long press is where re-optimize lives, and re-optimize is the fix
@@ -975,51 +562,39 @@ private fun AppRow(
                         menuOpen = true
                     },
                 )
-                .semantics { role = Role.Checkbox },
-        leadingContent = {
-            // The ring is drawn outside the icon rather than tinting it: an app icon is the user's
-            // own landmark for finding a row and recolouring it would destroy that.
-            AppIcon(
-                applicationInfo = app.applicationInfo,
-                contentDescription = null,
-                size = 36.dp,
-                modifier =
-                    Modifier.border(width = 2.dp, color = ring, shape = CircleShape).padding(4.dp),
-            )
-        },
-        supportingContent = {
-            Column {
-                Text(
-                    ScopeViewModel.displayPackageName(app.packageName),
-                    style = Mono,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (origin != ScopeOrigin.Chosen) {
-                    Text(
-                        text = stringResource(origin.labelRes()),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ring,
-                    )
-                }
-                // Why this row does not behave like the rest: the framework is one process shared
-                // by every user, and a legacy module's own app is in the scope without anyone
-                // having put it there. Both are things a checkbox cannot say.
+            .semantics {
+                role = Role.Checkbox
+                toggleableState = ToggleableState(app.isSelectedInScope)
+            },
+    ) {
+        val secondary = CouiTheme.colorScheme.onSurfaceVariant
+        Item(
+            icon = { AppIcon(app.applicationInfo, null, Modifier.clip(CouiShape(12.dp)), 48.dp) },
+            iconSize = 48.dp,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+            summary = {
+                CouiText(text = ScopeViewModel.displayPackageName(app.packageName), kind = CouiTextKind.ItemSummary,
+                    color = secondary, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
                 if (note != null) {
-                    Text(
-                        text = stringResource(note),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    CouiText(text = stringResource(note), kind = CouiTextKind.GroupFooter, color = secondary)
+                }
+            },
+            trailing = {
+                Row(Modifier.padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    if (app.isRecommended) ModulePill(stringResource(R.string.scope_recommended_app))
+                    CouiCheckbox(
+                        checked = app.isSelectedInScope,
+                        enabled = enabled,
+                        shape = CircleShape,
+                        borderShape = CircleShape,
                     )
                 }
-            }
-        },
-        trailingContent = { Checkbox(checked = app.isSelectedInScope, onCheckedChange = null) },
-        colors =
-            ListItemDefaults.colors(
-                containerColor = Color.Transparent
-            ),
-    ) { Text(app.appName) }
+            },
+        ) {
+            CouiText(text = app.appName, kind = CouiTextKind.ItemTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
     if (menuOpen) {
         PackageActionSheet(
             packageName = app.packageName,
@@ -1042,7 +617,7 @@ private fun ApplyBar(
     onDiscard: () -> Unit,
     onApply: () -> Unit,
 ) {
-    Surface(tonalElevation = 3.dp, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    ModuleTonalCard {
         Row(
             // The bar is the last child of the window, and this screen is a detail screen: the
             // navigation container is hidden here, so nothing above has reserved the system bars
@@ -1060,23 +635,21 @@ private fun ApplyBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(
+                CouiText(
                     text = stringResource(R.string.scope_pending, added, removed),
-                    style = MaterialTheme.typography.labelLarge,
+                    kind = CouiTextKind.ItemTitle,
                 )
-                Text(
+                CouiText(
                     text = stringResource(R.string.scope_apply_effect),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    kind = CouiTextKind.GroupFooter,
+                    color = CouiTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.width(8.dp))
-            TextButton(onClick = onDiscard, enabled = !applying) {
-                Text(stringResource(R.string.scope_discard))
-            }
-            Button(onClick = onApply, enabled = !applying) {
-                Text(stringResource(R.string.scope_apply))
-            }
+            CouiButton(text = stringResource(R.string.scope_discard), onClick = onDiscard, enabled = !applying,
+                style = CouiButtonStyle.Transparent)
+            CouiButton(text = stringResource(R.string.scope_apply), onClick = onApply, enabled = !applying,
+                style = CouiButtonStyle.Primary)
         }
     }
 }
@@ -1089,3 +662,91 @@ private fun ScopeSort.labelRes(): Int =
         ScopeSort.InstallTime -> R.string.scope_sort_installed
         ScopeSort.UpdateTime -> R.string.scope_sort_updated
     }
+
+@Composable
+private fun ScopeSortPopup(sort: ScopeSort, reversed: Boolean, onSort: (ScopeSort) -> Unit, onReverse: () -> Unit) {
+    val items = listOf(ScopeSort.Name, ScopeSort.PackageName, ScopeSort.InstallTime, ScopeSort.UpdateTime, ScopeSort.Relevance)
+        .map { option -> CouiMenuItem<ScopeSort?>(option, stringResource(option.labelRes()), selected = sort == option) } +
+        CouiMenuItem<ScopeSort?>(null, stringResource(R.string.scope_sort_reverse), selected = reversed, dividerBefore = true)
+    ScopeToolbarMenu(Icons.AutoMirrored.Rounded.Sort, R.string.scope_sort, items) { option ->
+        if (option == null) onReverse() else onSort(option)
+    }
+}
+
+@Composable
+private fun ScopeFilterPopup(
+    showSystem: Boolean,
+    showGames: Boolean,
+    showModules: Boolean,
+    hasRecommended: Boolean,
+    recommendedOnly: Boolean,
+    onToggleRecommendedOnly: () -> Unit,
+    locked: Boolean,
+    onLockedClick: () -> Unit,
+    onToggleSystem: () -> Unit,
+    onToggleGames: () -> Unit,
+    onToggleModules: () -> Unit,
+) {
+    val items = listOf(
+        CouiMenuItem(onToggleSystem, stringResource(R.string.scope_system_apps), selected = showSystem, enabled = !recommendedOnly),
+        CouiMenuItem(onToggleModules, stringResource(R.string.scope_modules), selected = showModules, enabled = !recommendedOnly),
+        CouiMenuItem(onToggleGames, stringResource(R.string.scope_games), selected = showGames, enabled = !recommendedOnly),
+    ) + if (hasRecommended) listOf(
+        CouiMenuItem(onToggleRecommendedOnly, stringResource(R.string.scope_recommended_only), selected = recommendedOnly,
+            dividerBefore = true),
+    ) else emptyList()
+    if (locked) ModuleToolbarButton(Icons.Rounded.Tune, stringResource(R.string.modules_filter), onLockedClick)
+    else ScopeToolbarMenu(Icons.Rounded.Tune, R.string.modules_filter, items, dismissOnClick = false) { it() }
+}
+
+@Composable
+private fun ScopeActionsPopup(
+    hasRecommended: Boolean,
+    includeNewApps: Boolean,
+    hasCompanion: Boolean,
+    actionsEnabled: Boolean,
+    onOpenCompanion: () -> Unit,
+    onUseRecommended: () -> Unit,
+    onSelectAll: () -> Unit,
+    onSelectNone: () -> Unit,
+    onIncludeNewApps: (Boolean) -> Unit,
+    onBackup: () -> Unit,
+    onRestore: () -> Unit,
+) {
+    val items = buildList {
+        if (hasRecommended) add(CouiMenuItem(onUseRecommended, stringResource(R.string.scope_use_recommended), enabled = actionsEnabled))
+        add(CouiMenuItem(onSelectNone, stringResource(R.string.scope_clear_visible), enabled = actionsEnabled))
+        add(CouiMenuItem(onBackup, stringResource(R.string.scope_backup), dividerBefore = true, enabled = actionsEnabled))
+        add(CouiMenuItem(onRestore, stringResource(R.string.scope_restore), enabled = actionsEnabled))
+        add(CouiMenuItem(onSelectAll, stringResource(R.string.scope_select_visible), dividerBefore = true, enabled = actionsEnabled))
+        add(CouiMenuItem({ onIncludeNewApps(!includeNewApps) }, stringResource(R.string.scope_include_new_apps),
+            selected = includeNewApps, enabled = actionsEnabled))
+        if (hasCompanion) add(CouiMenuItem(onOpenCompanion, stringResource(R.string.action_open_companion)))
+    }
+    ScopeToolbarMenu(Icons.Rounded.MoreVert, R.string.scope_more_actions, items) { it() }
+}
+
+@Composable
+private fun <T> ScopeToolbarMenu(
+    icon: ImageVector,
+    label: Int,
+    items: List<CouiMenuItem<T>>,
+    dismissOnClick: Boolean = true,
+    onItemClick: (T) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        ModuleToolbarButton(icon, stringResource(label)) { open = true }
+        Menu(
+            expanded = open,
+            onDismissRequest = { open = false },
+            items = items,
+            onItemClick = {
+                if (dismissOnClick) open = false
+                onItemClick(it.value)
+            },
+            showSelectionCheckmark = true,
+            offset = DpOffset(0.dp, 4.dp),
+        )
+    }
+}
