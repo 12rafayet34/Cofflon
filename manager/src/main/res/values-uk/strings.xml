@@ -6,6 +6,12 @@
     <string name="nav_home">Головна</string>
     <string name="nav_modules">Модулі</string>
     <string name="about_title">Про програму</string>
+    <string name="about_section_build">Відомості про збірку</string>
+    <string name="about_section_links">Посилання</string>
+    <string name="about_section_credits">Подяки</string>
+    <string name="about_project_home">Сторінка проєкту</string>
+    <string name="about_report_issue">Повідомити про проблему</string>
+    <string name="about_license">Ліцензія відкритого ПЗ</string>
     <string name="nav_logs">Журнали</string>
 
     <string name="panels_done">Готово</string>

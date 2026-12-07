@@ -10,6 +10,12 @@
     <string name="nav_home">בית</string>
     <string name="nav_modules">מודולים</string>
     <string name="about_title">אודות</string>
+    <string name="about_section_build">פרטי הבנייה</string>
+    <string name="about_section_links">קישורים</string>
+    <string name="about_section_credits">תודות</string>
+    <string name="about_project_home">דף הבית של המיזם</string>
+    <string name="about_report_issue">דיווח על בעיה</string>
+    <string name="about_license">רישיון קוד פתוח</string>
     <string name="nav_logs">יומנים</string>
 
     <string name="panels_done">סיום</string>

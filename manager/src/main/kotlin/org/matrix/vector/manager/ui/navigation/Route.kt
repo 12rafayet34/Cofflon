@@ -48,6 +48,8 @@ sealed interface TopLevelRoute : Route {
 
 @Serializable data object SystemStatus : Route
 
+@Serializable data object About : Route
+
 /**
  * The newest recorded crash, frame by frame.
  *

@@ -6,6 +6,12 @@
     <string name="nav_home">الرئيسية</string>
     <string name="nav_modules">الوحدات</string>
     <string name="about_title">حول</string>
+    <string name="about_section_build">معلومات البناء</string>
+    <string name="about_section_links">الروابط</string>
+    <string name="about_section_credits">شكر وتقدير</string>
+    <string name="about_project_home">الصفحة الرئيسية للمشروع</string>
+    <string name="about_report_issue">الإبلاغ عن مشكلة</string>
+    <string name="about_license">ترخيص المصدر المفتوح</string>
     <string name="nav_logs">السجلات</string>
 
     <string name="panels_done">تمّ</string>

@@ -6,6 +6,12 @@
     <string name="nav_home">Trang chính</string>
     <string name="nav_modules">Mô-đun</string>
     <string name="about_title">Giới thiệu</string>
+    <string name="about_section_build">Thông tin bản dựng</string>
+    <string name="about_section_links">Liên kết</string>
+    <string name="about_section_credits">Lời cảm ơn</string>
+    <string name="about_project_home">Trang chủ dự án</string>
+    <string name="about_report_issue">Báo cáo sự cố</string>
+    <string name="about_license">Giấy phép mã nguồn mở</string>
     <string name="nav_logs">Nhật ký</string>
 
     <string name="panels_done">Xong</string>

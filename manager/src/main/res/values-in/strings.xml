@@ -10,6 +10,12 @@
     <string name="nav_home">Beranda</string>
     <string name="nav_modules">Modul</string>
     <string name="about_title">Tentang</string>
+    <string name="about_section_build">Informasi kompilasi</string>
+    <string name="about_section_links">Tautan</string>
+    <string name="about_section_credits">Ucapan terima kasih</string>
+    <string name="about_project_home">Beranda proyek</string>
+    <string name="about_report_issue">Laporkan masalah</string>
+    <string name="about_license">Lisensi sumber terbuka</string>
     <string name="nav_logs">Log</string>
 
     <string name="panels_done">Selesai</string>

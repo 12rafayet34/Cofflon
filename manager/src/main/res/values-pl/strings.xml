@@ -14,6 +14,12 @@
     <string name="nav_home">Start</string>
     <string name="nav_modules">Moduły</string>
     <string name="about_title">O aplikacji</string>
+    <string name="about_section_build">Informacje o kompilacji</string>
+    <string name="about_section_links">Odnośniki</string>
+    <string name="about_section_credits">Podziękowania</string>
+    <string name="about_project_home">Strona projektu</string>
+    <string name="about_report_issue">Zgłoś problem</string>
+    <string name="about_license">Licencja otwartego oprogramowania</string>
     <string name="nav_logs">Dzienniki</string>
     <!-- Rearranging the panels, and the ball that can stand in for the bar -->
     <string name="panels_done">Gotowe</string>

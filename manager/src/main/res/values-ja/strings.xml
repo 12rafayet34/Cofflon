@@ -6,6 +6,12 @@
     <string name="nav_home">ホーム</string>
     <string name="nav_modules">モジュール</string>
     <string name="about_title">アプリについて</string>
+    <string name="about_section_build">ビルド情報</string>
+    <string name="about_section_links">リンク</string>
+    <string name="about_section_credits">謝辞</string>
+    <string name="about_project_home">プロジェクトのホームページ</string>
+    <string name="about_report_issue">問題を報告</string>
+    <string name="about_license">オープンソースライセンス</string>
     <string name="nav_logs">ログ</string>
 
     <string name="panels_done">完了</string>

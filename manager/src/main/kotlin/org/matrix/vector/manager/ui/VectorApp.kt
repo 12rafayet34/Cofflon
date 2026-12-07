@@ -38,6 +38,7 @@ import com.itos.coui.theme.CouiTheme
 import org.matrix.vector.manager.data.repository.VectorLogSource
 import org.matrix.vector.manager.data.repository.VectorStoreInstallHost
 import org.matrix.vector.manager.di.ServiceLocator
+import org.matrix.vector.manager.ui.navigation.About
 import org.matrix.vector.manager.ui.navigation.Canary
 import org.matrix.vector.manager.ui.navigation.CrashTrace
 import org.matrix.vector.manager.ui.navigation.DeepLink
@@ -55,6 +56,7 @@ import org.matrix.vector.manager.ui.navigation.Web
 import org.matrix.vector.manager.ui.navigation.detailPop
 import org.matrix.vector.manager.ui.navigation.detailPush
 import org.matrix.vector.manager.ui.navigation.rememberDetailMotion
+import org.matrix.vector.manager.ui.screens.about.AboutScreen
 import org.matrix.vector.manager.ui.screens.canary.CanaryScreen
 import org.matrix.vector.manager.ui.screens.home.CrashTraceScreen
 import org.matrix.vector.manager.ui.screens.home.HomeScreen
@@ -205,6 +207,7 @@ private fun RootPage(route: NavKey, open: (NavKey) -> Unit) {
             onOpenLogs = { open(Logs) },
             onOpenUpdate = { versionCode -> open(FrameworkUpdate(versionCode)) },
             onOpenStatus = { open(SystemStatus) },
+            onOpenAbout = { open(About) },
         )
         TopLevelRoute.Settings -> SettingsScreen(
             onOpenCanary = { open(Canary) },
@@ -255,6 +258,12 @@ private fun EntryProviderScope<NavKey>.registerRoutes(navigator: Navigator) {
         SystemStatusScreen(
             onNavigateBack = { navigator.back() },
             onOpenCrash = { navigator.go(CrashTrace) },
+        )
+    }
+    entry<About> {
+        AboutScreen(
+            onNavigateBack = { navigator.back() },
+            onOpenUrl = { url -> navigator.go(Web(url)) },
         )
     }
     entry<CrashTrace> { CrashTraceScreen(onNavigateBack = { navigator.back() }) }

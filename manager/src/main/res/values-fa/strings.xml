@@ -6,6 +6,12 @@
     <string name="nav_home">خانه</string>
     <string name="nav_modules">ماژول‌ها</string>
     <string name="about_title">درباره</string>
+    <string name="about_section_build">اطلاعات ساخت</string>
+    <string name="about_section_links">پیوندها</string>
+    <string name="about_section_credits">سپاسگزاری</string>
+    <string name="about_project_home">صفحهٔ اصلی پروژه</string>
+    <string name="about_report_issue">گزارش مشکل</string>
+    <string name="about_license">مجوز متن‌باز</string>
     <string name="nav_logs">گزارش‌ها</string>
 
     <string name="panels_done">انجام شد</string>

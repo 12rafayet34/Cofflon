@@ -6,6 +6,12 @@
     <string name="nav_home">Accueil</string>
     <string name="nav_modules">Modules</string>
     <string name="about_title">À propos</string>
+    <string name="about_section_build">Informations de compilation</string>
+    <string name="about_section_links">Liens</string>
+    <string name="about_section_credits">Remerciements</string>
+    <string name="about_project_home">Page du projet</string>
+    <string name="about_report_issue">Signaler un problème</string>
+    <string name="about_license">Licence libre</string>
     <string name="nav_logs">Journaux</string>
 
     <string name="panels_done">Terminé</string>

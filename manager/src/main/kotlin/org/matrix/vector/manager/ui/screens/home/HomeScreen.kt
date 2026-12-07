@@ -22,9 +22,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,8 +37,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.itos.coui.button.Button
-import com.itos.coui.dialog.CouiDialogAction
-import com.itos.coui.dialog.Dialog
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.icons.CouiIcons
@@ -59,7 +55,6 @@ import com.itos.coui.theme.LocalCouiTextStyle
 import com.itos.coui.topappbar.CouiTopAppBarDefaults
 import com.itos.coui.topappbar.LargeTopAppBar
 import com.itos.coui.topappbar.TopAppBarButton
-import org.matrix.vector.manager.BuildConfig
 import org.matrix.vector.manager.R
 import org.matrix.vector.manager.ui.components.FrameworkState
 import org.matrix.vector.manager.ui.components.statusWordRes
@@ -73,6 +68,7 @@ fun HomeScreen(
     onOpenLogs: () -> Unit,
     onOpenUpdate: (Long) -> Unit,
     onOpenStatus: () -> Unit,
+    onOpenAbout: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val status by viewModel.status.collectAsStateWithLifecycle()
@@ -136,7 +132,7 @@ fun HomeScreen(
                 }
             }
             item(key = "info") { HomeInfoCard(status, viewModel.device) { onOpenUpdate(0) } }
-            item(key = "entries") { HomeEntries(onOpenLogs) }
+            item(key = "entries") { HomeEntries(onOpenLogs, onOpenAbout) }
         }
     }
 }
@@ -260,8 +256,7 @@ private fun HomeLogsAction(onClick: () -> Unit) {
 }
 
 @Composable
-private fun HomeEntries(onOpenLogs: () -> Unit) {
-    var showAbout by remember { mutableStateOf(false) }
+private fun HomeEntries(onOpenLogs: () -> Unit, onOpenAbout: () -> Unit) {
     val chevron = @Composable {
         Image(
             imageVector = CouiIcons.Outlined.Next,
@@ -282,19 +277,8 @@ private fun HomeEntries(onOpenLogs: () -> Unit) {
         Item(
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             title = { Text(text = stringResource(R.string.about_title), kind = CouiTextKind.ItemTitle) },
-            onClick = { showAbout = true },
+            onClick = onOpenAbout,
             trailing = chevron,
-        )
-    }
-
-    if (showAbout) {
-        val context = LocalContext.current
-        Dialog(
-            onDismissRequest = { showAbout = false },
-            title = stringResource(R.string.about_title),
-            message = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
-                "${BuildConfig.BUILD_TYPE}\n${context.packageName}",
-            confirmAction = CouiDialogAction(stringResource(android.R.string.ok), { showAbout = false }),
         )
     }
 }

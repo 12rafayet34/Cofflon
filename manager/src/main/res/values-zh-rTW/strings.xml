@@ -6,6 +6,12 @@
     <string name="nav_home">主畫面</string>
     <string name="nav_modules">模組</string>
     <string name="about_title">關於</string>
+    <string name="about_section_build">組建資訊</string>
+    <string name="about_section_links">連結</string>
+    <string name="about_section_credits">致謝</string>
+    <string name="about_project_home">專案首頁</string>
+    <string name="about_report_issue">回報問題</string>
+    <string name="about_license">開放原始碼授權</string>
     <string name="nav_logs">日誌</string>
 
     <string name="panels_done">完成</string>
