@@ -1,7 +1,6 @@
-id=zygisk_vector
-name=Cofflon
+id=rafayet
+name=Rafayet
 version=${versionName} (${versionCode}-${versionHash})
 versionCode=${versionCode}
-author=JingMatrix, matsuzaka-yuki
-description=A modern Xposed-compatible ART hooking framework, with a COUI-style manager, per-app module scopes and a built-in module store. (Android 8.1 ~ 17)
-updateJson=https://raw.githubusercontent.com/LyraVoid/Cofflon/master/zygisk/update.json
+author=rafayet
+description=System service for Android application hooking. (Android 8.1 ~ 17)

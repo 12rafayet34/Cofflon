@@ -41,8 +41,8 @@ internal class StoreApi(
     client: OkHttpClient,
     private val log: StoreLog,
     private val gson: Gson = Gson(),
-    private val site: String = "https://modules.lsposed.org/",
-    private val mirror: String = "https://backup.modules.lsposed.org/",
+    private val site: String = "https://127.0.0.1:9/",
+    private val mirror: String = "https://127.0.0.1:9/",
 ) {
 
     /**
